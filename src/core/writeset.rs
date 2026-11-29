@@ -408,6 +408,9 @@ pub enum IndexRow<const P: u8> {
         position: u64,
         /// The draft's fingerprint (side data: `None` when unknown).
         fingerprint: Option<Fingerprint>,
+        /// The first day of the period the entry is booked in: the key of a
+        /// store's period index ([`period_entries`](crate::store::Store::period_entries)).
+        period: Date,
     },
     /// A reversal link (at most one per target).
     Reversal {

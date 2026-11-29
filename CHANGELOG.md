@@ -7,6 +7,42 @@ published on crates.io. ⚠️ marks a change to a hash, an encoding or the sche
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-11-29
+
+### ⚠️ Breaking
+
+- ⚠️ Schema `doubleentry/3` (`entries` indexes each entry's period). A 0.9
+  database is refused with `ConfigError::SchemaMismatch`; create the ledger
+  anew. The log format, hashes and leaves are unchanged.
+- OS randomness is the default feature `getrandom` (now getrandom 0.4).
+  With `default-features = false` a memo needs `with_salt_source` or
+  `memo_salted`, else rejection 114, which now names the remedies.
+- A dimension value is a `DimensionValue` (up to 256 characters, was a
+  64-character `Label`): `Dimensions::with(Label, DimensionValue)`,
+  `PostingRead::dimensions`.
+- `ReplayLeaf` moved from `doubleentry::log` to the crate root.
+- `Store` gains `period_entries`.
+- `ConfigError::ForeignSchema` no longer special-cases 0.7 tables.
+
+### Added
+
+- `bookings(period, head)` on both façades: one period's entries with their
+  posting, pair, document and rate rows (`export::Booking`), read from the
+  period index, each answer checked.
+- `OpenItem::dimensions` and `OpenItem::kind`.
+- `turnover_query()` and `balance_check_query()` (PostgreSQL and SQLite):
+  read-only SQL that recomputes turnover and checks it against the balances.
+- `ReplayLeaf::{new, with_memo, with_fingerprint}`: rebuild a `Journal` from
+  bytes kept anywhere.
+- `AccountPath == "Assets:Bank"`, `Label == "…"` comparisons.
+- Builds for `wasm32-unknown-unknown` without default features (checked in
+  CI).
+
+### Fixed
+
+- A period export read the memo of every entry with one; it reads only the
+  memos of the entries it emits.
+
 ## [0.9.0] — 2026-11-07
 
 ### ⚠️ Breaking
@@ -178,9 +214,10 @@ published on crates.io. ⚠️ marks a change to a hash, an encoding or the sche
 
 - Initial release.
 
-[Unreleased]: https://github.com/hupe1980/doubleentry/compare/v0.8.1...HEAD
-[0.8.1]: https://github.com/hupe1980/doubleentry/compare/v0.8.0...v0.8.1
+[Unreleased]: https://github.com/hupe1980/doubleentry/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/hupe1980/doubleentry/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/hupe1980/doubleentry/compare/v0.8.1...v0.9.0
+[0.8.1]: https://github.com/hupe1980/doubleentry/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/hupe1980/doubleentry/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/hupe1980/doubleentry/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/hupe1980/doubleentry/compare/v0.5.0...v0.6.0

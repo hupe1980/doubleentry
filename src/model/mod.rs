@@ -82,7 +82,7 @@ pub use entry::{
     MemoCommitment, MemoSalt, PostAmount, Posting, Rate, Side,
 };
 pub use ids::{AccountHandle, EntryId, IdempotencyKey, LedgerId};
-pub use label::{Label, PeriodId};
+pub use label::{DimensionValue, Label, PeriodId};
 pub use path::AccountPath;
 pub use policy::LedgerPolicy;
 pub use record::{

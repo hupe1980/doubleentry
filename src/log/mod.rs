@@ -30,5 +30,4 @@ pub use proof::{
 };
 pub(crate) use tree::Tree;
 
-pub use crate::core::ReplayLeaf;
 pub use crate::model::BALANCE_LEAF_KIND;

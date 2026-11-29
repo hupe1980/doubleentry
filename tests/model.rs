@@ -505,20 +505,27 @@ fn us7_dimensions() {
     let label = |s: &str| Label::new(s).unwrap();
     let mut dims = Dimensions::new();
     for axis in ["h", "g", "f", "e", "d", "c", "b", "a"] {
-        dims = dims.with(label(axis), label("v")).unwrap();
+        dims = dims
+            .with(label(axis), doubleentry::DimensionValue::new("v").unwrap())
+            .unwrap();
     }
     assert_eq!(dims.len(), 8);
     assert_eq!(
-        dims.clone().with(label("z"), label("v")),
+        dims.clone()
+            .with(label("z"), doubleentry::DimensionValue::new("v").unwrap()),
         Err(ValueError::TooManyDimensions)
     );
     assert_eq!(
-        dims.clone().with(label("a"), label("w")),
+        dims.clone()
+            .with(label("a"), doubleentry::DimensionValue::new("w").unwrap()),
         Err(ValueError::DuplicateAxis)
     );
     let axes: Vec<&str> = dims.iter().map(|(axis, _)| axis.as_str()).collect();
     assert_eq!(axes, ["a", "b", "c", "d", "e", "f", "g", "h"]);
-    assert_eq!(dims.get(&label("c")), Some(&label("v")));
+    assert_eq!(
+        dims.get(&label("c")),
+        Some(&doubleentry::DimensionValue::new("v").unwrap())
+    );
     assert!(Dimensions::new().is_empty());
 }
 
@@ -992,7 +999,10 @@ mod serde_round_trips {
         round_trip(&AccountHandle::new(7).unwrap());
         round_trip(
             &Dimensions::new()
-                .with(Label::new("a").unwrap(), Label::new("b").unwrap())
+                .with(
+                    Label::new("a").unwrap(),
+                    doubleentry::DimensionValue::new("b").unwrap(),
+                )
                 .unwrap(),
         );
         round_trip(&Rate::parse(EUR, USD, "1.0873").unwrap());
@@ -1140,7 +1150,7 @@ proptest! {
         let mut dimensions = Dimensions::new();
         for (axis, value) in &pairs {
             dimensions = dimensions
-                .with(Label::new(axis).unwrap(), Label::new(value).unwrap())
+                .with(Label::new(axis).unwrap(), doubleentry::DimensionValue::new(value).unwrap())
                 .unwrap();
         }
         let rebuilt = dimensions
@@ -1178,5 +1188,70 @@ proptest! {
         prop_assert_eq!(back(&id), id);
         let rate = Rate::new(EUR, USD, mantissa, exponent).unwrap();
         prop_assert_eq!(back(&rate), rate);
+    }
+}
+
+/// konto (2026-11-29): a dimension value holds up to 256 characters (a
+/// contract reference, a remittance line); axes stay labels.
+mod dimension_values {
+    use doubleentry::error::ValueError;
+    use doubleentry::prelude::*;
+    use doubleentry::record::Record;
+    use doubleentry::{DimensionValue, Label, MemoSalt, Posting};
+
+    #[test]
+    fn the_limit_is_256_characters_after_nfc() {
+        assert!(DimensionValue::new("v".repeat(256)).is_ok());
+        assert!(matches!(
+            DimensionValue::new("v".repeat(257)),
+            Err(ValueError::TooLong { max: 256, .. })
+        ));
+        // 255 letters and one decomposed "é" (two scalar values) normalise
+        // to 256.
+        assert!(DimensionValue::new(format!("{}e\u{301}", "v".repeat(255))).is_ok());
+        assert!(Label::new("a".repeat(65)).is_err());
+        assert_eq!(
+            DimensionValue::new("mako:vertrag/V-77").unwrap(),
+            "mako:vertrag/V-77"
+        );
+    }
+
+    /// 029-consumer-feedback/SR-010: the limit holds on decode, too.
+    #[test]
+    fn a_leaf_with_a_longer_value_does_not_decode() {
+        let mut books = Journal::new(LedgerId::new("example.com/acme").unwrap())
+            .with_salt_source(|| MemoSalt([1; 16]));
+        books.declare_currency(EUR, 2, date!("2026-01-01")).unwrap();
+        books
+            .open("Assets:Bank", AccountKind::Asset, date!("2026-01-01"))
+            .unwrap();
+        books
+            .open("Income:Sales", AccountKind::Income, date!("2026-01-01"))
+            .unwrap();
+        books.define_months(2026, 1..=1).unwrap();
+        books
+            .record(
+                Entry::new("long", date!("2026-01-02"))
+                    .posting(
+                        Posting::debit("Assets:Bank", amount!("1.00"), EUR)
+                            .dimension("contract", "v".repeat(256)),
+                    )
+                    .credit("Income:Sales", amount!("1.00"), EUR),
+            )
+            .unwrap();
+        let leaf = books.leaves().last().unwrap().bytes.to_vec();
+        assert!(Record::<2>::decode(&leaf).is_ok());
+        let mut from = 256u64.to_le_bytes().to_vec();
+        from.extend(std::iter::repeat_n(b'v', 256));
+        let mut to = 257u64.to_le_bytes().to_vec();
+        to.extend(std::iter::repeat_n(b'v', 257));
+        let at = leaf
+            .windows(from.len())
+            .position(|window| window == from.as_slice())
+            .expect("the value's bytes");
+        let mut longer = leaf[..at].to_vec();
+        longer.extend(&to);
+        longer.extend(&leaf[at + from.len()..]);
+        assert!(Record::<2>::decode(&longer).is_err());
     }
 }

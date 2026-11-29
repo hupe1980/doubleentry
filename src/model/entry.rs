@@ -13,9 +13,9 @@ use core::fmt;
 use time::Date;
 
 use super::{
-    AccountHandle, AccountPath, Amount, Currency, Decode, DecodeError, Dimensions, Encode, EntryId,
-    EntryParts, IdempotencyKey, Label, LedgerId, PostingRecord, Reader, Sink, ValueError, Writer,
-    hex,
+    AccountHandle, AccountPath, Amount, Currency, Decode, DecodeError, DimensionValue, Dimensions,
+    Encode, EntryId, EntryParts, IdempotencyKey, Label, LedgerId, PostingRecord, Reader, Sink,
+    ValueError, Writer, hex,
 };
 use crate::log::hash::{TAG_FINGERPRINT, TAG_MEMO, tagged};
 
@@ -784,7 +784,7 @@ impl<const P: u8> Posting<P> {
     where
         X: TryInto<Label>,
         X::Error: Into<ValueError>,
-        Y: TryInto<Label>,
+        Y: TryInto<DimensionValue>,
         Y::Error: Into<ValueError>,
     {
         let added = axis
@@ -1042,14 +1042,17 @@ impl<const P: u8> Entry<P> {
 
     /// With a memo: 1–4 096 bytes, tabs and line breaks allowed, no other
     /// control character (an invalid memo is rejected as 108 `InvalidMemo`).
-    /// Its salt is supplied when the entry is recorded. The memo is the only
+    /// Its salt is drawn when the entry is recorded (feature `getrandom`, or
+    /// the façade's `with_salt_source`). The memo is the only
     /// free-text field (see the module docs).
     #[must_use]
     pub fn memo(self, text: impl Into<String>) -> Self {
         self.set_memo(text.into(), None)
     }
 
-    /// With a memo and the salt of its commitment.
+    /// With a memo and the salt of its commitment: 16 bytes from a
+    /// cryptographically secure generator (a guessable salt makes an erased
+    /// memo recoverable from its commitment).
     #[must_use]
     pub fn memo_salted(self, text: impl Into<String>, salt: MemoSalt) -> Self {
         self.set_memo(text.into(), Some(salt))

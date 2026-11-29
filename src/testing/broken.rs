@@ -13,8 +13,8 @@ use crate::model::{
 };
 use crate::store::{
     AccountRow, BalanceRead, EntryRef, Erasure, HoldRead, HoldRow, Leaf, LeafRead, LedgerInfo,
-    Memo, MemoryStore, Position, PostingCursor, PostingLine, PostingRead, ProjectionPage,
-    ProjectionRead, SealRow, Store, StoreError, StoredEntry, honest,
+    Memo, MemoryStore, PeriodEntry, PeriodEntryRead, Position, PostingCursor, PostingLine,
+    PostingRead, ProjectionPage, ProjectionRead, SealRow, Store, StoreError, StoredEntry, honest,
 };
 use crate::{HoldCursor, Page, PageRead};
 
@@ -196,6 +196,13 @@ impl<const P: u8> Store<P> for BrokenStore<P> {
         }
     }
 
+    async fn period_entries(
+        &self,
+        read: &PeriodEntryRead,
+    ) -> Result<Page<PeriodEntry, Position>, StoreError> {
+        self.inner.period_entries(read).await
+    }
+
     async fn memo(&self, id: EntryId) -> Result<Option<Memo>, StoreError> {
         if self.fault == Fault::LosesMemo {
             Ok(None)
@@ -287,6 +294,7 @@ impl<S: Store<P>, const P: u8> Store<P> for Flaky<S> {
         seal_nodes(period: &PeriodId, currency: Currency, layer: Layer, ids: &[(u32, u32)]) -> Option<Vec<Option<Hash>>>;
         balances(read: &BalanceRead) -> Page<(BalanceKey, Balance<P>), BalanceKey>;
         postings(read: &PostingRead) -> Page<PostingLine<P>, PostingCursor>;
+        period_entries(read: &PeriodEntryRead) -> Page<PeriodEntry, Position>;
         memo(id: EntryId) -> Option<Memo>;
         erase_memo(id: EntryId) -> Erasure;
     }

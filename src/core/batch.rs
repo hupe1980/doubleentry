@@ -143,6 +143,7 @@ impl<'a, V: StateView<P>, const P: u8> Pending<'a, V, P> {
                     id,
                     position,
                     fingerprint,
+                    ..
                 } => {
                     self.header.entries = self.header.entries.saturating_add(1);
                     self.keys.insert(

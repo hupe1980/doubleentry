@@ -27,7 +27,10 @@ fn handle(index: u32) -> AccountRef {
 
 fn segment(value: &str) -> Dimensions {
     Dimensions::new()
-        .with(Label::new("segment").unwrap(), Label::new(value).unwrap())
+        .with(
+            Label::new("segment").unwrap(),
+            doubleentry::DimensionValue::new(value).unwrap(),
+        )
         .unwrap()
 }
 

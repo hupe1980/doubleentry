@@ -8,8 +8,8 @@ use super::StoreError;
 use crate::core::{BalanceKey, ResolutionKind};
 use crate::log::Hash;
 use crate::model::{
-    AccountHandle, AccountKind, AccountPath, Amount, Balance, Currency, Dimensions, EntryId,
-    Fingerprint, IdempotencyKey, Label, LedgerId, MemoSalt, PeriodId, PostingRef, Record,
+    AccountHandle, AccountKind, AccountPath, Amount, Balance, Currency, DimensionValue, Dimensions,
+    EntryId, Fingerprint, IdempotencyKey, Label, LedgerId, MemoSalt, PeriodId, PostingRef, Record,
     RecordKind, Side,
 };
 
@@ -314,7 +314,7 @@ pub struct PostingRead {
     pub value: Option<RangeInclusive<Date>>,
     /// Only postings carrying every one of these (axis, value) pairs (at most
     /// eight).
-    pub dimensions: Vec<(Label, Label)>,
+    pub dimensions: Vec<(Label, DimensionValue)>,
     /// Only postings of entries of these kinds.
     pub kinds: KindFilter,
     /// The page.
@@ -415,6 +415,35 @@ pub enum Memo {
     },
     /// The memo was erased; its commitment stays in the leaf.
     Erased,
+}
+
+/// A request for the entries booked in one period
+/// ([`period_entries`](super::Store::period_entries)).
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct PeriodEntryRead {
+    /// The period.
+    pub period: PeriodId,
+    /// The page, by position.
+    pub page: PageRead<Position>,
+}
+
+impl PeriodEntryRead {
+    /// The entries of `period` on `page`.
+    #[must_use]
+    pub const fn new(period: PeriodId, page: PageRead<Position>) -> Self {
+        Self { period, page }
+    }
+}
+
+/// An entry of a period with its memo, as
+/// [`period_entries`](super::Store::period_entries) returns it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PeriodEntry {
+    /// The entry's leaf.
+    pub leaf: Leaf,
+    /// Its memo.
+    pub memo: Memo,
 }
 
 /// What [`erase_memo`](super::Store::erase_memo) did. None of the outcomes

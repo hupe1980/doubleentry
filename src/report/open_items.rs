@@ -8,7 +8,9 @@ use time::Date;
 
 use super::query::Selection;
 use crate::error::{IntegrityError, IntegrityKind};
-use crate::model::{Amount, ClearingAction, ClearingEvent, EntryId, PostingRef, Side, pad};
+use crate::model::{
+    Amount, ClearingAction, ClearingEvent, Dimensions, EntryId, Label, PostingRef, Side, pad,
+};
 use crate::store::PostingLine;
 
 /// A posting with an amount still open.
@@ -34,6 +36,10 @@ pub struct OpenItem<const P: u8 = 2> {
     pub applied: Amount<P>,
     /// `original − applied`, positive.
     pub residual: Amount<P>,
+    /// The posting's dimensions.
+    pub dimensions: Dimensions,
+    /// The entry's kind (`invoice`, `payment`, …), if it has one.
+    pub kind: Option<Label>,
 }
 
 impl<const P: u8> OpenItem<P> {
@@ -166,6 +172,8 @@ impl<'a, const P: u8> OpenItemsFold<'a, P> {
                     original: line.amount,
                     applied: cleared,
                     residual,
+                    dimensions: line.dimensions,
+                    kind: line.kind,
                 });
             }
         }

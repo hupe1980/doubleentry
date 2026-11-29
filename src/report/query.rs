@@ -9,7 +9,7 @@ use crate::PageRead;
 use crate::core::BalanceKey;
 use crate::error::QueryError;
 use crate::log::TreeHead;
-use crate::model::{AccountRef, Currency, Label, Layer, PeriodId, pad};
+use crate::model::{AccountRef, Currency, DimensionValue, Label, Layer, PeriodId, pad};
 use crate::store::{AccountRow, KindFilter, PostingCursor, PostingLine, PostingOrder, PostingRead};
 
 /// Which date of an entry a date window, a statement's order and its opening
@@ -294,7 +294,7 @@ impl BalanceQuery {
             .map(|clause| {
                 Ok((
                     label(&clause.axis)?,
-                    clause.value.as_deref().map(label).transpose()?,
+                    clause.value.as_deref().map(dimension_value).transpose()?,
                 ))
             })
             .collect::<Result<Vec<_>, QueryError>>()?;
@@ -375,6 +375,13 @@ fn label(text: &str) -> Result<Label, QueryError> {
     })
 }
 
+/// A dimension value of the query.
+fn dimension_value(text: &str) -> Result<DimensionValue, QueryError> {
+    DimensionValue::new(text).map_err(|_| QueryError::InvalidLabel {
+        text: text.to_owned(),
+    })
+}
+
 /// A query checked against the log size: what the façade still has to read
 /// before it is a [`Selection`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -437,7 +444,7 @@ pub(crate) struct Selection {
     end: Option<Date>,
     basis: DateBasis,
     layer: Layer,
-    clauses: Vec<(Label, Option<Label>)>,
+    clauses: Vec<(Label, Option<DimensionValue>)>,
     kinds: KindFilter,
     plan: Plan,
 }
@@ -523,7 +530,7 @@ impl Selection {
             DateBasis::Booking => (upto, None),
             DateBasis::Value => (None, upto),
         };
-        let matching: Vec<(Label, Label)> = self
+        let matching: Vec<(Label, DimensionValue)> = self
             .clauses
             .iter()
             .filter_map(|(axis, value)| Some((axis.clone(), value.clone()?)))
@@ -624,7 +631,10 @@ mod tests {
         let mut set = Dimensions::new();
         for (axis, value) in dimensions {
             set = set
-                .with(Label::new(axis).unwrap(), Label::new(value).unwrap())
+                .with(
+                    Label::new(axis).unwrap(),
+                    DimensionValue::new(value).unwrap(),
+                )
                 .unwrap();
         }
         PostingLine {

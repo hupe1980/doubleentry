@@ -196,7 +196,7 @@ SQL sum of money; the conformance suite checks every query form against the
 | `PositionBeyondHead` | `through_position` or a pinned head beyond the log |
 | `InvalidWindow` | `between` with a start after the end |
 | `UnknownPeriod` | `period` with an id no period has |
-| `InvalidLabel` | a period id or dimension name that is not a valid label |
+| `InvalidLabel` | a period id, dimension axis or dimension value that is not valid |
 | `UnknownAccount` | an account not registered in the prefix read |
 
 ## Limits

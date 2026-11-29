@@ -480,7 +480,7 @@ pub enum ConfigError {
 const SHOWN_TABLES: usize = 8;
 
 /// `the schema "s" holds tables that are not a doubleentry ledger: a, b (and
-/// N more)`, naming a doubleentry 0.7 ledger when its `ledger_meta` is there.
+/// N more)`.
 pub(crate) fn foreign_schema(schema: &str, tables: &[String]) -> String {
     let shown: Vec<&str> = tables
         .iter()
@@ -497,12 +497,6 @@ pub(crate) fn foreign_schema(schema: &str, tables: &[String]) -> String {
         .filter(|more| *more > 0)
     {
         text.push_str(&format!(" (and {more} more)"));
-    }
-    if tables.iter().any(|table| table == "ledger_meta") {
-        text.push_str(
-            "; it is a doubleentry 0.7 ledger, which this release cannot read: \
-             keep it with 0.7 and create this ledger in another schema",
-        );
     }
     text
 }
@@ -609,7 +603,7 @@ mod tests {
         });
         assert_eq!(
             format!("{config:?}"),
-            "configuration: the database holds the schema \"other/1\", not \"doubleentry/2\""
+            "configuration: the database holds the schema \"other/1\", not \"doubleentry/3\""
         );
         assert_eq!(config.code(), None);
     }
@@ -634,15 +628,14 @@ mod tests {
                 .ends_with(": a, b, c, d, e, f, g, h (and 2 more)"),
             "{many}"
         );
-        let old = ConfigError::ForeignSchema {
+        let foreign = ConfigError::ForeignSchema {
             schema: String::from("doubleentry"),
-            tables: tables(&["accounts", "ledger_meta"]),
+            tables: tables(&["accounts", "invoices"]),
         };
         assert_eq!(
-            old.to_string(),
+            foreign.to_string(),
             "the schema \"doubleentry\" holds tables that are not a doubleentry ledger: \
-             accounts, ledger_meta; it is a doubleentry 0.7 ledger, which this release cannot \
-             read: keep it with 0.7 and create this ledger in another schema"
+             accounts, invoices"
         );
         let error = Error::from(crate::store::StoreError::foreign_schema(
             "open",

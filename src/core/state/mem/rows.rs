@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 
 use super::{Line, MemState};
-use crate::core::{BalanceKey, EntryView};
+use crate::core::{BalanceKey, EntryView, StateView};
 use crate::log::leaf_hash;
 use crate::model::{Balance, ClearingAction, EntryId, Layer};
 use crate::store::cells::{
@@ -176,6 +176,8 @@ impl<const P: u8> MemState<P> {
                                 .kind
                                 .as_ref()
                                 .map_or(Cell::Null, |kind| text(kind.as_str())),
+                            self.period_at(parts.booking_date)
+                                .map_or(Cell::Null, |period| date(period.start)),
                         ])
                     },
                 ))

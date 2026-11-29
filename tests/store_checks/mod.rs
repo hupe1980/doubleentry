@@ -275,8 +275,14 @@ pub async fn us4_postings_pages_with_filters<S: Store<2>>(store: S) {
         layer: Layer::Settled,
     };
     let filters = vec![
-        (Label::new("region").unwrap(), Label::new("eu").unwrap()),
-        (Label::new("team").unwrap(), Label::new("a").unwrap()),
+        (
+            Label::new("region").unwrap(),
+            doubleentry::DimensionValue::new("eu").unwrap(),
+        ),
+        (
+            Label::new("team").unwrap(),
+            doubleentry::DimensionValue::new("a").unwrap(),
+        ),
     ];
     for order in [PostingOrder::Position, PostingOrder::Booking] {
         let mut found = Vec::new();
@@ -1094,4 +1100,80 @@ pub async fn payment_run<S: Store<2>>(store: S) {
     assert!(books.clear_batch(Vec::new()).await.unwrap().is_empty());
     assert_eq!(journal.head(), books.head().await.unwrap());
     books.audit().await.unwrap();
+}
+
+/// The recovery queries' fixture: a three-leg invoice, a payment and an
+/// open hold (pending), and what each query row must say, from the
+/// library's trial balances: (path, currency, layer) → (debit units,
+/// credit units, postings).
+pub async fn recovery_fixture<S: Store<2>>(
+    store: S,
+) -> (
+    doubleentry::Ledger<S>,
+    std::collections::BTreeMap<(String, String, String), (i128, i128, i64)>,
+) {
+    use doubleentry::{AccountKind, BalanceQuery, Entry, MemoSalt, amount, currency::EUR};
+    let books = doubleentry::Ledger::new(store, ledger())
+        .await
+        .unwrap()
+        .with_salt_source(|| MemoSalt([4; 16]));
+    let on = date!("2026-01-01");
+    books.declare_currency(EUR, 2, on).await.unwrap();
+    for (path, kind) in [
+        ("Assets:Bank", AccountKind::Asset),
+        ("Assets:Cash", AccountKind::Asset),
+        ("Assets:Receivables", AccountKind::Asset),
+        ("Income:Sales", AccountKind::Income),
+        ("Liabilities:VAT", AccountKind::Liability),
+    ] {
+        books.open(path, kind, on).await.unwrap();
+    }
+    books.define_months(2026, 1..=1).await.unwrap();
+    books
+        .record(
+            Entry::new("invoice", date!("2026-01-05"))
+                .debit("Assets:Receivables", amount!("119.00"), EUR)
+                .credit("Income:Sales", amount!("100.00"), EUR)
+                .credit("Liabilities:VAT", amount!("19.00"), EUR),
+        )
+        .await
+        .unwrap();
+    books
+        .record(
+            Entry::new("payment", date!("2026-01-20"))
+                .debit("Assets:Bank", amount!("119.00"), EUR)
+                .credit("Assets:Receivables", amount!("119.00"), EUR),
+        )
+        .await
+        .unwrap();
+    books
+        .record(
+            Entry::open_hold("hold", date!("2026-01-25"))
+                .debit("Assets:Cash", amount!("40.00"), EUR)
+                .credit("Assets:Bank", amount!("40.00"), EUR),
+        )
+        .await
+        .unwrap();
+    let mut expected = std::collections::BTreeMap::new();
+    for (query, layer) in [
+        (BalanceQuery::all(), "settled"),
+        (BalanceQuery::all().pending(), "pending"),
+    ] {
+        for row in books.trial_balance(&query).await.unwrap().rows() {
+            expected.insert(
+                (
+                    row.path.to_string(),
+                    row.currency.to_string(),
+                    layer.to_owned(),
+                ),
+                (
+                    row.balance.debit().to_minor(),
+                    row.balance.credit().to_minor(),
+                    i64::try_from(row.balance.postings()).unwrap(),
+                ),
+            );
+        }
+    }
+    assert!(expected.keys().any(|(_, _, layer)| layer == "pending"));
+    (books, expected)
 }

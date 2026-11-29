@@ -150,7 +150,8 @@ async fn another_scale_is_another_ledger() {
 
 /// `regress_f6_foreign_schema_is_refused` (PoC: F6): a database of another
 /// schema identifier is refused by `open` and `create`, naming it; a
-/// 0.7-style database is not created; nothing is changed either way.
+/// database with a foreign table is not created into; nothing is changed
+/// either way.
 #[tokio::test]
 // PoC: F6 poc_f6_migrate_over_a_0_6_database_is_silent_and_wrong
 async fn regress_f6_foreign_schema_is_refused() {
@@ -188,14 +189,13 @@ async fn regress_f6_foreign_schema_is_refused() {
     let mut connection = raw(&path).await;
     execute(
         &mut connection,
-        "CREATE TABLE ledger_meta (only_row INTEGER PRIMARY KEY, ledger_id TEXT)",
+        "CREATE TABLE ledger (only_row INTEGER PRIMARY KEY, ledger_id TEXT)",
     )
     .await
     .unwrap();
-    // A 0.7 ledger is named, not run into.
     let foreign = StoreErrorKind::ForeignSchema {
         schema: String::from("main"),
-        tables: vec![String::from("ledger_meta")],
+        tables: vec![String::from("ledger")],
     };
     assert_eq!(store.open().await.unwrap_err().kind(), &foreign);
     assert_eq!(
@@ -211,10 +211,6 @@ async fn regress_f6_foreign_schema_is_refused() {
         &error,
         Error::Config(ConfigError::ForeignSchema { .. })
     ));
-    assert!(
-        error.to_string().contains("doubleentry 0.7 ledger"),
-        "{error}"
-    );
 }
 
 /// A database file holding another application's tables is refused by
@@ -243,7 +239,6 @@ async fn foreign_tables_are_named_and_left_alone() {
             tables: vec![String::from("accounts"), String::from("invoices")],
         }
     );
-    assert!(!error.to_string().contains("0.7"), "{error}");
     let tables: Vec<String> = sqlx::query_scalar(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' \
          ORDER BY name",
@@ -262,8 +257,7 @@ async fn foreign_tables_are_named_and_left_alone() {
     Ledger::new(store, ledger()).await.unwrap();
 }
 
-/// A database of the previous schema identifier (0.8's `doubleentry/1`) is
-/// another schema: refused, never migrated.
+/// An older schema identifier is another schema: refused, never migrated.
 #[tokio::test]
 async fn the_previous_schema_identifier_is_refused() {
     let (_dir, path, store) = fresh_file().await;
@@ -272,7 +266,7 @@ async fn the_previous_schema_identifier_is_refused() {
         &mut connection,
         "CREATE TABLE meta (singleton INTEGER PRIMARY KEY, schema_id TEXT, ledger_id TEXT, \
          amount_scale INTEGER, genesis BLOB); \
-         INSERT INTO meta VALUES (1, 'doubleentry/1', 'example.com/acme', 2, zeroblob(32));",
+         INSERT INTO meta VALUES (1, 'doubleentry/2', 'example.com/acme', 2, zeroblob(32));",
     )
     .await
     .unwrap();
@@ -280,7 +274,7 @@ async fn the_previous_schema_identifier_is_refused() {
     assert!(
         matches!(
             &error,
-            Error::Config(ConfigError::SchemaMismatch { found }) if found == "doubleentry/1"
+            Error::Config(ConfigError::SchemaMismatch { found }) if found == "doubleentry/2"
         ),
         "{error:?}"
     );
@@ -649,7 +643,7 @@ async fn immutability_is_enforced_by_the_database() {
 
 /// Runs `tamper` on a populated ledger with its triggers dropped; the audit
 /// must then fail as an integrity failure.
-async fn audit_catches(tamper: &str) {
+async fn audit_catches(tamper: &str) -> String {
     let (_dir, path, store) = fresh_file().await;
     let (books, _) = populated(store).await;
     let mut db = raw(&path).await;
@@ -661,6 +655,7 @@ async fn audit_catches(tamper: &str) {
     );
     let error = books.audit().await.expect_err(tamper);
     assert!(matches!(error, Error::Integrity(_)), "{tamper}: {error}");
+    error.to_string()
 }
 
 /// SC-007: each tamper fixture makes `audit()` fail.
@@ -739,8 +734,9 @@ async fn regress_g5_forged_entry_fails_audit() {
     audit_catches(
         "INSERT INTO leaves (position, kind, bytes) SELECT (SELECT MAX(position) + 1 FROM leaves), kind, bytes \
          FROM leaves WHERE position = (SELECT MIN(position) FROM entries); \
-         INSERT INTO entries (position, ordinal, entry_id, idem_key, fingerprint) \
-         SELECT (SELECT MAX(position) FROM leaves), (SELECT MAX(ordinal) + 1 FROM entries), zeroblob(16), x'666f72676564', NULL",
+         INSERT INTO entries (position, ordinal, entry_id, idem_key, fingerprint, period) \
+         SELECT (SELECT MAX(position) FROM leaves), (SELECT MAX(ordinal) + 1 FROM entries), zeroblob(16), x'666f72676564', NULL, \
+         (SELECT MIN(first_day) FROM periods)",
     )
     .await;
 }
@@ -1192,4 +1188,120 @@ async fn kind_queries() {
 #[tokio::test]
 async fn payment_run() {
     store_checks::payment_run(fresh_file().await.2).await;
+}
+
+/// Runs a recovery query on a read-only connection.
+async fn read_only_rows(
+    path: &Path,
+    sql: &str,
+) -> Result<Vec<sqlx::sqlite::SqliteRow>, sqlx::Error> {
+    let mut connection = SqliteConnection::connect(&format!("{}?mode=ro", url(path)))
+        .await
+        .unwrap();
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+        .fetch_all(&mut connection)
+        .await
+}
+
+/// telco (2026-11-29), 029-consumer-feedback/SR-009: the published turnover
+/// query, read-only, equals the library's trial balances per account,
+/// currency and layer exactly; the check query is empty until a balance is
+/// edited, and then names it.
+#[tokio::test]
+async fn recovery_queries_recompute_the_turnover() {
+    let (_dir, path, store) = fresh_file().await;
+    let (_books, expected) = store_checks::recovery_fixture(store.clone()).await;
+    assert_eq!(
+        store.turnover_query(),
+        doubleentry::store::Sqlite::turnover_query()
+    );
+    let rows = read_only_rows(&path, &store.turnover_query())
+        .await
+        .unwrap();
+    let found: std::collections::BTreeMap<_, _> = rows
+        .iter()
+        .map(|row| {
+            assert_eq!(row.get::<i64, _>("scale"), 2);
+            (
+                (
+                    row.get::<String, _>("path"),
+                    row.get::<String, _>("currency"),
+                    row.get::<String, _>("layer"),
+                ),
+                (
+                    i128::from(row.get::<i64, _>("debit_units")),
+                    i128::from(row.get::<i64, _>("credit_units")),
+                    row.get::<i64, _>("postings"),
+                ),
+            )
+        })
+        .collect();
+    assert_eq!(found, expected);
+    assert!(
+        read_only_rows(&path, &store.balance_check_query())
+            .await
+            .unwrap()
+            .is_empty()
+    );
+
+    let mut db = raw(&path).await;
+    drop_triggers(&mut db).await;
+    execute(&mut db, "UPDATE balances SET postings = postings + 1 WHERE rowid = (SELECT MIN(rowid) FROM balances)")
+        .await
+        .unwrap();
+    let mismatches = read_only_rows(&path, &store.balance_check_query())
+        .await
+        .unwrap();
+    assert_eq!(mismatches.len(), 1);
+    let row = &mismatches[0];
+    assert_eq!(
+        row.get::<i64, _>("balance_postings"),
+        row.get::<i64, _>("posted_postings") + 1
+    );
+}
+
+/// 029-consumer-feedback/SR-009: an amount beyond 64 bits fails the SQLite
+/// query instead of rounding it.
+#[tokio::test]
+async fn recovery_query_refuses_what_sqlite_cannot_hold() {
+    use doubleentry::{AccountKind, Entry, MemoSalt, currency::EUR};
+    let (_dir, path, store) = fresh_file().await;
+    let books = Ledger::new(store.clone(), ledger())
+        .await
+        .unwrap()
+        .with_salt_source(|| MemoSalt([4; 16]));
+    let on = date!("2026-01-01");
+    books.declare_currency(EUR, 2, on).await.unwrap();
+    books
+        .open("Assets:Bank", AccountKind::Asset, on)
+        .await
+        .unwrap();
+    books
+        .open("Equity:Capital", AccountKind::Equity, on)
+        .await
+        .unwrap();
+    books.define_months(2026, 1..=1).await.unwrap();
+    let huge: doubleentry::Amount = "100000000000000000.00".parse().unwrap(); // 10¹⁹ units
+    books
+        .record(
+            Entry::new("capital", date!("2026-01-02"))
+                .debit("Assets:Bank", huge, EUR)
+                .credit("Equity:Capital", huge, EUR),
+        )
+        .await
+        .unwrap();
+    let error = read_only_rows(&path, &store.turnover_query())
+        .await
+        .unwrap_err();
+    assert!(error.to_string().contains("integer overflow"), "{error}");
+}
+
+/// 029-consumer-feedback/SR-005: an edited period index fails the audit.
+#[tokio::test]
+async fn an_edited_period_index_fails_the_audit() {
+    let error = audit_catches(
+        "UPDATE entries SET period = period + 1 WHERE position = (SELECT MIN(position) FROM entries)",
+    )
+    .await;
+    assert!(error.contains("the entries table"), "{error}");
 }

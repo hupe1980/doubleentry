@@ -13,9 +13,9 @@ use crate::model::{
 };
 use crate::store::{
     AccountRow, BalanceRead, BalanceScope, Cell, EntryRef, HoldCursor, HoldRead, HoldRow,
-    KindFilter, Leaf, LeafRead, Memo, Page, PageRead, Position, PostingCursor, PostingLine,
-    PostingOrder, PostingRead, ProjectionPage, ProjectionRead, ProjectionRow, SealRow, StoreError,
-    StoredEntry, bound, checked_limit, paged,
+    KindFilter, Leaf, LeafRead, Memo, Page, PageRead, PeriodEntry, PeriodEntryRead, Position,
+    PostingCursor, PostingLine, PostingOrder, PostingRead, ProjectionPage, ProjectionRead,
+    ProjectionRow, SealRow, StoreError, StoredEntry, bound, checked_limit, paged,
 };
 
 /// A leaf from a (position, kind, bytes) row.
@@ -767,5 +767,42 @@ pub(crate) async fn memo<D: Dialect, const P: u8>(
                 None => Memo::Erased,
             }),
         }
+    })
+}
+
+pub(crate) async fn period_entries<D: Dialect, const P: u8>(
+    store: &SqlStore<D, P>,
+    read: &PeriodEntryRead,
+) -> Result<Page<PeriodEntry, Position>, StoreError> {
+    let limit = read.page.checked_limit("period_entries")?;
+    read!(store, "period_entries", |session, size| {
+        let sql = session.sql;
+        let through = bound(read.page.through, size);
+        let args = vec![
+            codec::text(read.period.as_str()),
+            after(read.page.after)?,
+            codec::int(through)?,
+            fetch_limit(limit),
+        ];
+        let mut rows = session.fetch(&sql.shared.period_entries, args).await?;
+        let rows = rows
+            .iter_mut()
+            .map(|row| {
+                let leaf = leaf(row)?;
+                let memo = if row.int(3)? == 0 {
+                    Memo::None
+                } else {
+                    match row.opt_text(5)? {
+                        Some(text) => Memo::Kept {
+                            text: text.to_owned(),
+                            salt: row.salt(4)?,
+                        },
+                        None => Memo::Erased,
+                    }
+                };
+                Ok((leaf.position, PeriodEntry { leaf, memo }))
+            })
+            .collect::<Result<Vec<_>, StoreError>>()?;
+        paged(rows, limit, size, through)
     })
 }

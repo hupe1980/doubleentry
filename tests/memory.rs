@@ -168,8 +168,9 @@ mod third_party {
     use doubleentry::HoldCursor;
     use doubleentry::store::{
         AccountRow, BalanceRead, Done, EntryRef, Erasure, HoldRead, HoldRow, Leaf, LeafRead,
-        LedgerInfo, Memo, MemoryStore, Op, Position, PostingCursor, PostingLine, PostingRead,
-        ProjectionPage, ProjectionRead, SealRow, Store, StoreError, StoredEntry,
+        LedgerInfo, Memo, MemoryStore, Op, PeriodEntry, PeriodEntryRead, Position, PostingCursor,
+        PostingLine, PostingRead, ProjectionPage, ProjectionRead, SealRow, Store, StoreError,
+        StoredEntry,
     };
     use doubleentry::{
         AccountHandle, AccountRef, Balance, Currency, EntryId, Layer, Page, PageRead, PeriodId,
@@ -255,6 +256,12 @@ mod third_party {
             read: &PostingRead,
         ) -> Result<Page<PostingLine<2>, PostingCursor>, StoreError> {
             self.0.postings(read).await
+        }
+        async fn period_entries(
+            &self,
+            read: &PeriodEntryRead,
+        ) -> Result<Page<PeriodEntry, Position>, StoreError> {
+            self.0.period_entries(read).await
         }
         async fn memo(&self, id: EntryId) -> Result<Option<Memo>, StoreError> {
             self.0.memo(id).await

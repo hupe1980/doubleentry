@@ -868,7 +868,10 @@ fn an_exponent_above_the_precision_never_reaches_the_log() {
 // PoC: a3_model_dimensions_setter_keeps_stale_errors
 fn setting_dimensions_replaces_earlier_dimension_errors() {
     let dims = Dimensions::new()
-        .with(Label::new("project").unwrap(), Label::new("alpha").unwrap())
+        .with(
+            Label::new("project").unwrap(),
+            doubleentry::DimensionValue::new("alpha").unwrap(),
+        )
         .unwrap();
     let posting = Posting::<2>::debit("Assets:Cash", amount!("1.00"), EUR)
         .dimension(" bad", "x")
@@ -982,9 +985,15 @@ fn draft_fingerprints_cover_the_draft_as_given() {
 // PoC: a3_model_decode_mutation_fuzz_is_canonical
 fn mutated_leaves_decode_canonically_or_not_at_all() {
     let dims = Dimensions::new()
-        .with(Label::new("b").unwrap(), Label::new("é").unwrap())
+        .with(
+            Label::new("b").unwrap(),
+            doubleentry::DimensionValue::new("é").unwrap(),
+        )
         .unwrap()
-        .with(Label::new("a").unwrap(), Label::new("x").unwrap())
+        .with(
+            Label::new("a").unwrap(),
+            doubleentry::DimensionValue::new("x").unwrap(),
+        )
         .unwrap();
     let posting = |h, side, layer| PostingRecord::<2> {
         handle: handle(h),
@@ -1312,6 +1321,12 @@ mod wrong_stores {
             read: &PostingRead,
         ) -> Result<Page<PostingLine<2>, PostingCursor>, StoreError> {
             self.inner.postings(read).await
+        }
+        async fn period_entries(
+            &self,
+            read: &doubleentry::store::PeriodEntryRead,
+        ) -> Result<Page<doubleentry::store::PeriodEntry, Position>, StoreError> {
+            self.inner.period_entries(read).await
         }
         async fn memo(&self, id: EntryId) -> Result<Option<Memo>, StoreError> {
             self.inner.memo(id).await

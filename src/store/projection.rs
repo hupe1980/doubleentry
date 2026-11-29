@@ -415,6 +415,7 @@ impl ProjectionPart {
                 col!("entries", "idem_key", B),
                 col!("entries", "reverses", B),
                 col!("entries", "kind", T),
+                col!("entries", "period", I),
             ],
             Self::Memos => &[
                 col!("entries", "position", I),

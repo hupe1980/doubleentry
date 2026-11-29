@@ -64,6 +64,7 @@ let open = books.open_items(AR, EUR, &BalanceQuery::all())?;
 assert_eq!(open.len(), 1); // the payment is fully applied, the invoice is not
 assert_eq!((open[0].original, open[0].applied, open[0].residual), (amount!("1190.00"), amount!("500.00"), amount!("690.00")));
 assert_eq!(open[0].posting_ref(), debit);
+assert!(open[0].dimensions.is_empty() && open[0].kind.is_none()); // the posting's, with the item
 
 books.reset_clearing("RST-1", clearing.position, date!("2026-04-02"))?; // the payment bounced
 let march = books.open_items(AR, EUR, &BalanceQuery::through(date!("2026-03-31")))?;
@@ -71,6 +72,9 @@ assert_eq!(march.iter().map(|item| item.residual).collect::<Vec<_>>(), [amount!(
 let now = books.open_items(AR, EUR, &BalanceQuery::all())?;
 assert_eq!(now.iter().map(|item| item.residual).collect::<Vec<_>>(), [amount!("1190.00"), amount!("500.00")]);
 ```
+
+Each item carries its posting's dimensions and its entry's kind, so a contract
+reference in a dimension describes the item without a second read.
 
 `clear` returns a `Cleared` receipt: the clearing's position and whether it was
 a retry. A retry with the same key and arguments returns the original position,

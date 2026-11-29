@@ -677,6 +677,11 @@ fn no_sql_amount_aggregates() {
                 scan(&path, found);
                 continue;
             }
+            // The recovery queries are SQL for an operator to run; the
+            // crate never executes them and never reads a total from SQL.
+            if path.file_name().is_some_and(|name| name == "recovery.rs") {
+                continue;
+            }
             let text = std::fs::read_to_string(&path).unwrap().to_uppercase();
             for aggregate in ["SUM(", "AVG(", "TOTAL(", "SUM (", "AVG (", "TOTAL ("] {
                 if text.contains(aggregate) {
@@ -698,4 +703,77 @@ async fn reads_of_a_fixture_ledger_check_out() {
     let (books, fixture): (Ledger<MemoryStore>, Fixture) = fixture(MemoryStore::new()).await;
     books.audit().await.unwrap();
     assert_eq!(books.memo(fixture.erased).await.unwrap(), None);
+}
+
+#[path = "common/counting.rs"]
+mod counting;
+
+/// konto (2026-11-29): an open item carries its posting's dimensions and
+/// its entry's kind — a 256-character contract reference included — at no
+/// extra store read, on every store.
+async fn open_items_describe_themselves<S: Store<2>>(store: S) {
+    use doubleentry::{BalanceQuery, Entry, Label, LedgerId, MemoSalt, Posting, amount};
+    let store = counting::Counting::new(store);
+    let books =
+        doubleentry::Ledger::new(store.clone(), LedgerId::new("example.com/konto").unwrap())
+            .await
+            .unwrap()
+            .with_salt_source(|| MemoSalt([2; 16]));
+    let on = date!("2026-01-01");
+    books.declare_currency(EUR, 2, on).await.unwrap();
+    books
+        .open("Assets:Receivables", doubleentry::AccountKind::Asset, on)
+        .await
+        .unwrap();
+    books
+        .open("Income:Sales", doubleentry::AccountKind::Income, on)
+        .await
+        .unwrap();
+    books.define_months(2026, 1..=1).await.unwrap();
+    let reference = format!("mako:vertrag/{}", "V".repeat(243));
+    assert_eq!(reference.chars().count(), 256);
+    let bill = |n: u32| {
+        Entry::new(format!("bill-{n}"), date!("2026-01-05"))
+            .kind("invoice")
+            .posting(
+                Posting::debit("Assets:Receivables", amount!("119.00"), EUR)
+                    .dimension("contract", reference.as_str()),
+            )
+            .credit("Income:Sales", amount!("119.00"), EUR)
+    };
+    books.record(bill(1)).await.unwrap();
+    let query = BalanceQuery::default().matching("contract", &reference);
+    store.reset();
+    let one = books
+        .open_items("Assets:Receivables", EUR, &query)
+        .await
+        .unwrap();
+    let reads = store.total();
+    assert_eq!(one.len(), 1);
+    let item = &one[0];
+    let axis = Label::new("contract").unwrap();
+    assert_eq!(item.dimensions.get(&axis).unwrap(), reference.as_str());
+    assert_eq!(item.kind.as_ref().map(Label::as_str), Some("invoice"));
+    for n in 2..=5 {
+        books.record(bill(n)).await.unwrap();
+    }
+    store.reset();
+    let five = books
+        .open_items("Assets:Receivables", EUR, &query)
+        .await
+        .unwrap();
+    assert_eq!(five.len(), 5);
+    assert_eq!(store.total(), reads, "no read per item");
+}
+
+#[tokio::test]
+async fn open_items_carry_dimensions_and_kind() {
+    open_items_describe_themselves(MemoryStore::new()).await;
+    #[cfg(feature = "sqlite")]
+    open_items_describe_themselves(
+        doubleentry::store::SqlStore::sqlite("sqlite::memory:")
+            .await
+            .unwrap(),
+    )
+    .await;
 }

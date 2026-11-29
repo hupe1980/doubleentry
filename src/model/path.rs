@@ -143,6 +143,24 @@ impl fmt::Display for AccountPath {
     }
 }
 
+/// `path == "Assets:Bank"`: equal to the text of the path, segment by
+/// segment (no allocation).
+impl PartialEq<str> for AccountPath {
+    fn eq(&self, other: &str) -> bool {
+        let mut parts = other.split(Self::SEPARATOR);
+        self.segments
+            .iter()
+            .all(|segment| parts.next() == Some(segment.as_str()))
+            && parts.next().is_none()
+    }
+}
+
+impl PartialEq<&str> for AccountPath {
+    fn eq(&self, other: &&str) -> bool {
+        self == *other
+    }
+}
+
 impl fmt::Debug for AccountPath {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "AccountPath({:?})", self.to_string())

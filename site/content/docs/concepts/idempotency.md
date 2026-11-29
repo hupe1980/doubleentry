@@ -111,7 +111,7 @@ original does.
 
 ```rust
 use doubleentry::prelude::*;
-use doubleentry::log::ReplayLeaf;
+use doubleentry::ReplayLeaf;
 
 let id = LedgerId::new("example.com/acme")?;
 let mut books = Journal::new(id.clone());

@@ -98,6 +98,86 @@ A journal rebuilt from the leaves alone (`Journal::from_log`) has no memo texts
 and no fingerprints: a retry of an old key is then a `KeyConflict` instead of a
 replay. Back up the database, not just the log.
 
+## Checking totals with SQL
+
+`audit()` needs the library. For a check an operator runs with nothing but
+`SELECT` — before the services start, or in a monitoring job — the crate
+generates two read-only queries per dialect:
+
+- [`turnover_query`](https://docs.rs/doubleentry/latest/doubleentry/store/struct.Postgres.html#method.turnover_query):
+  posting turnover per account path, currency and layer (`settled`,
+  `pending`) — `debit_units`, `credit_units`, `postings` and `scale`; the
+  decimal is `units / 10^scale`.
+- [`balance_check_query`](https://docs.rs/doubleentry/latest/doubleentry/store/struct.Postgres.html#method.balance_check_query):
+  the balances whose maintained totals differ from that turnover; no rows when
+  all agree.
+
+Get them from an open store (`store.turnover_query()`), or without one from
+`Postgres::turnover_query(schema)` and `Sqlite::turnover_query()`. They name
+the schema identifier they were written for; regenerate them after an
+upgrade. On PostgreSQL the totals are exact `numeric`; SQLite has no 128-bit
+integer, so a total beyond 64 bits fails the query with "integer overflow"
+instead of rounding.
+
+For schema `ledger` on PostgreSQL (SQLite's texts decode amounts digit by
+digit and are long: take them from `Sqlite::turnover_query()` and
+`Sqlite::balance_check_query()`):
+
+<!-- turnover-query -->
+```sql
+-- doubleentry/3: posting turnover per account, currency and layer (read-only)
+SELECT a.path, t.currency,
+  CASE t.layer WHEN 0 THEN 'settled' ELSE 'pending' END AS layer,
+  t.debit_units, t.credit_units, t.postings,
+  (SELECT amount_scale FROM "ledger".meta) AS scale
+FROM (SELECT handle, currency, layer,
+  SUM(CASE WHEN side = 0 THEN amount ELSE 0 END) AS debit_units,
+  SUM(CASE WHEN side = 1 THEN amount ELSE 0 END) AS credit_units,
+  COUNT(*) AS postings
+FROM (SELECT handle, currency, layer, side,
+    ('x' || encode(substr(amount, 1, 8), 'hex'))::bit(64)::bigint::numeric * 18446744073709551616
+      + ('x' || encode(substr(amount, 9, 8), 'hex'))::bit(64)::bigint::numeric
+      + CASE WHEN get_byte(amount, 8) >= 128 THEN 18446744073709551616 ELSE 0 END AS amount
+  FROM "ledger".postings) AS d
+GROUP BY handle, currency, layer) AS t
+JOIN "ledger".accounts a ON a.handle = t.handle
+ORDER BY a.path COLLATE "C", t.currency, t.layer
+```
+
+<!-- balance-check-query -->
+```sql
+-- doubleentry/3: balances that differ from their posting turnover (read-only; no rows: all agree)
+SELECT a.path, COALESCE(t.currency, m.currency) AS currency,
+  CASE COALESCE(t.layer, m.layer) WHEN 0 THEN 'settled' ELSE 'pending' END AS layer,
+  t.debit_units AS posted_debit_units, m.debit AS balance_debit_units,
+  t.credit_units AS posted_credit_units, m.credit AS balance_credit_units,
+  t.postings AS posted_postings, m.postings AS balance_postings
+FROM (SELECT handle, currency, layer,
+  SUM(CASE WHEN side = 0 THEN amount ELSE 0 END) AS debit_units,
+  SUM(CASE WHEN side = 1 THEN amount ELSE 0 END) AS credit_units,
+  COUNT(*) AS postings
+FROM (SELECT handle, currency, layer, side,
+    ('x' || encode(substr(amount, 1, 8), 'hex'))::bit(64)::bigint::numeric * 18446744073709551616
+      + ('x' || encode(substr(amount, 9, 8), 'hex'))::bit(64)::bigint::numeric
+      + CASE WHEN get_byte(amount, 8) >= 128 THEN 18446744073709551616 ELSE 0 END AS amount
+  FROM "ledger".postings) AS d
+GROUP BY handle, currency, layer) AS t
+FULL JOIN (SELECT handle, currency, layer, postings,
+    ('x' || encode(substr(debit, 1, 8), 'hex'))::bit(64)::bigint::numeric * 18446744073709551616
+      + ('x' || encode(substr(debit, 9, 8), 'hex'))::bit(64)::bigint::numeric
+      + CASE WHEN get_byte(debit, 8) >= 128 THEN 18446744073709551616 ELSE 0 END AS debit,
+    ('x' || encode(substr(credit, 1, 8), 'hex'))::bit(64)::bigint::numeric * 18446744073709551616
+      + ('x' || encode(substr(credit, 9, 8), 'hex'))::bit(64)::bigint::numeric
+      + CASE WHEN get_byte(credit, 8) >= 128 THEN 18446744073709551616 ELSE 0 END AS credit
+  FROM "ledger".balances) AS m
+  ON m.handle = t.handle AND m.currency = t.currency AND m.layer = t.layer
+JOIN "ledger".accounts a ON a.handle = COALESCE(t.handle, m.handle)
+WHERE t.debit_units IS DISTINCT FROM m.debit
+   OR t.credit_units IS DISTINCT FROM m.credit
+   OR t.postings IS DISTINCT FROM m.postings
+ORDER BY a.path COLLATE "C", 2, 3
+```
+
 ## Limits
 
 - The crate does not schedule, store or encrypt backups, and does not re-create

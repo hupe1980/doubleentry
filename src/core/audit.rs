@@ -38,6 +38,39 @@ pub struct ReplayLeaf<'a> {
     pub fingerprint: Option<Fingerprint>,
 }
 
+impl<'a> ReplayLeaf<'a> {
+    /// The leaf at `position` without side data: an entry's memo replays
+    /// as erased.
+    #[must_use]
+    pub const fn new(position: u64, bytes: &'a [u8]) -> Self {
+        Self {
+            position,
+            bytes,
+            memo: None,
+            fingerprint: None,
+        }
+    }
+
+    /// With the entry's memo text and salt; they must match its commitment.
+    #[must_use]
+    pub const fn with_memo(self, memo: &'a MemoPlain) -> Self {
+        Self {
+            memo: Some(memo),
+            ..self
+        }
+    }
+
+    /// With the fingerprint stored beside the entry; it must equal the
+    /// replay's.
+    #[must_use]
+    pub const fn with_fingerprint(self, fingerprint: Fingerprint) -> Self {
+        Self {
+            fingerprint: Some(fingerprint),
+            ..self
+        }
+    }
+}
+
 /// What a passing audit covered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]

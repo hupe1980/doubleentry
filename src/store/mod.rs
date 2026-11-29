@@ -54,8 +54,8 @@ pub use projection::{
 pub(crate) use projection::{cells, each_row, head_at, page_of};
 pub use read::{
     AccountRow, BalanceRead, BalanceScope, EntryRef, Erasure, HoldRead, HoldRow, KindFilter, Leaf,
-    LeafRead, LedgerInfo, Memo, Position, PostingCursor, PostingLine, PostingOrder, PostingRead,
-    SealRow, StoredEntry,
+    LeafRead, LedgerInfo, Memo, PeriodEntry, PeriodEntryRead, Position, PostingCursor, PostingLine,
+    PostingOrder, PostingRead, SealRow, StoredEntry,
 };
 pub(crate) use read::{bound, checked_limit, paged};
 #[cfg(feature = "postgres")]
@@ -90,7 +90,7 @@ use crate::{HoldCursor, Page, PageRead};
 
 /// The identifier of the schema this crate writes, recorded in every store
 /// it creates; any other identifier is refused.
-pub const SCHEMA_ID: &str = "doubleentry/2";
+pub const SCHEMA_ID: &str = "doubleentry/3";
 
 /// The error of a write whose read plan did not converge — a bug guard,
 /// never a silent "absent".
@@ -206,6 +206,12 @@ pub(crate) fn plan_did_not_converge() -> StoreError {
 ///         read: &PostingRead,
 ///     ) -> Result<Page<PostingLine<2>, PostingCursor>, StoreError> {
 ///         delegate!(self, s => s.postings(read))
+///     }
+///     async fn period_entries(
+///         &self,
+///         read: &PeriodEntryRead,
+///     ) -> Result<Page<PeriodEntry, Position>, StoreError> {
+///         delegate!(self, s => s.period_entries(read))
 ///     }
 ///     async fn memo(&self, id: EntryId) -> Result<Option<Memo>, StoreError> {
 ///         delegate!(self, s => s.memo(id))
@@ -399,6 +405,18 @@ pub trait Store<const P: u8 = 2>: Clone + Send + Sync + 'static {
         &self,
         read: &PostingRead,
     ) -> impl Future<Output = Result<Page<PostingLine<P>, PostingCursor>, StoreError>> + Send;
+
+    /// The entries booked in one period, recorded below the page's bound, by
+    /// position, each with its memo — a range of an index on (period,
+    /// position), never a scan of the log. An unknown period has none.
+    ///
+    /// # Errors
+    ///
+    /// The store's failure.
+    fn period_entries(
+        &self,
+        read: &PeriodEntryRead,
+    ) -> impl Future<Output = Result<Page<PeriodEntry, Position>, StoreError>> + Send;
 
     /// An entry's memo; `None` for an unknown entry.
     ///

@@ -103,7 +103,11 @@ fn posting(
     dims: &[(&str, &str)],
 ) -> PostingRecord {
     let dimensions = dims.iter().fold(Dimensions::new(), |d, (axis, value)| {
-        d.with(label(axis), label(value)).unwrap()
+        d.with(
+            label(axis),
+            doubleentry::DimensionValue::new(value).unwrap(),
+        )
+        .unwrap()
     });
     PostingRecord {
         handle: handle(index),

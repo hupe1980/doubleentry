@@ -10,6 +10,8 @@
     clippy::arithmetic_side_effects
 )]
 
+#[path = "common/counting.rs"]
+mod counting;
 #[path = "common/fixture.rs"]
 mod fixture;
 
@@ -371,7 +373,7 @@ async fn us6_postings_carry_the_master_data_in_force_on_their_booking_date() {
     let class = |position: u64| {
         found.postings[&position]
             .iter()
-            .find(|posting| posting.path.to_string() == "Expenses:Travel")
+            .find(|posting| posting.path == "Expenses:Travel")
             .and_then(|posting| posting.class.clone())
             .map(|class| class.as_str().to_owned())
     };
@@ -791,4 +793,281 @@ async fn adapter_sketch_saft_builds_a_general_ledger_line() {
         (vat.account_id.as_str(), vat.credit_amount.as_deref()),
         ("Liabilities:VAT", Some("19.00"))
     );
+}
+
+/// One period's export, page by page, at `head`.
+async fn period_pages<S: Store<2>>(
+    books: &doubleentry::Ledger<S>,
+    period: &str,
+    head: TreeHead,
+) -> Vec<ExportRow> {
+    let mut export = books
+        .export(ExportScope::period(period), Some(head))
+        .await
+        .unwrap();
+    let mut found = Vec::new();
+    while let Some(page) = export.next_page(1).await.unwrap() {
+        found.extend(page);
+    }
+    found
+}
+
+/// telco (2026-11-29): a period export read the memo of every entry with a
+/// memo, emitted or not. It reads only the memos of the entries it emits,
+/// and its rows still verify.
+#[tokio::test]
+async fn a_period_export_reads_only_the_memos_it_emits() {
+    let store = counting::Counting::new(MemoryStore::new());
+    let (books, _) = fixture(store.clone()).await;
+    let head = books.head().await.unwrap();
+    for (period, memos) in [("2026-02", 0), ("2026-01", 1), ("2026-03", 1)] {
+        store.reset();
+        let rows = period_pages(&books, period, head).await;
+        assert_eq!(store.calls("memo"), memos, "{period}");
+        verify(rows.clone(), &head).unwrap();
+        let memo_rows: Vec<(Option<String>, bool)> = rows
+            .iter()
+            .filter_map(|row| match row {
+                ExportRow::Entry(entry) if entry.memo_commitment.is_some() => {
+                    Some((entry.memo_text.clone(), entry.memo_salt.is_some()))
+                }
+                _ => None,
+            })
+            .collect();
+        match period {
+            "2026-01" => assert_eq!(memo_rows, [(Some(String::from("january")), true)]),
+            "2026-03" => assert_eq!(memo_rows, [(None, false)], "the erased memo"),
+            _ => assert!(memo_rows.is_empty()),
+        }
+    }
+}
+
+/// The export of `period` at `head`, without the rows a bookings read
+/// leaves out (leaves, master data, seals).
+fn entry_rows(rows: Vec<ExportRow>) -> Vec<ExportRow> {
+    rows.into_iter()
+        .filter(|row| {
+            matches!(
+                row,
+                ExportRow::Entry(_)
+                    | ExportRow::Posting(_)
+                    | ExportRow::Pair(_)
+                    | ExportRow::Document(_)
+                    | ExportRow::Rate(_)
+            )
+        })
+        .collect()
+}
+
+async fn booking_pages<S: Store<2>>(
+    books: &doubleentry::Ledger<S>,
+    period: &str,
+    head: Option<TreeHead>,
+    limit: u32,
+) -> Result<Vec<doubleentry::export::Booking>, Error> {
+    let mut pages = books.bookings(period, head).await?;
+    let mut found = Vec::new();
+    while let Some(page) = pages.next_page(limit).await? {
+        assert!(!page.is_empty() && page.len() <= limit as usize);
+        found.extend(page);
+    }
+    Ok(found)
+}
+
+fn flat(bookings: Vec<doubleentry::export::Booking>) -> Vec<ExportRow> {
+    bookings
+        .into_iter()
+        .flat_map(|booking| booking.into_rows())
+        .collect()
+}
+
+const MONTHS: [&str; 12] = [
+    "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08",
+    "2026-09", "2026-10", "2026-11", "2026-12",
+];
+
+async fn bookings_equal_the_export<S: Store<2>>(store: S) {
+    let (books, _) = fixture(store).await;
+    let (journal, _) = journal().await;
+    let head = books.head().await.unwrap();
+    for period in MONTHS {
+        let expected = entry_rows(period_pages(&books, period, head).await);
+        for limit in [1, 3, 1_000] {
+            let found = flat(
+                booking_pages(&books, period, Some(head), limit)
+                    .await
+                    .unwrap(),
+            );
+            assert_eq!(found, expected, "{period}, page size {limit}");
+        }
+        assert_eq!(
+            flat(journal.bookings(period, Some(head)).unwrap()),
+            expected,
+            "{period} on the journal"
+        );
+    }
+}
+
+/// telco (2026-11-29), SC-005: one period's bookings are the rows the
+/// period's export emits for its entries, on every store and page size.
+#[tokio::test]
+async fn bookings_are_the_period_exports_entry_rows() {
+    bookings_equal_the_export(MemoryStore::new()).await;
+    #[cfg(feature = "sqlite")]
+    bookings_equal_the_export(
+        doubleentry::store::SqlStore::sqlite("sqlite::memory:")
+            .await
+            .unwrap(),
+    )
+    .await;
+}
+
+/// SC-004: the cost of a period's bookings does not grow with the entries
+/// of other periods.
+#[tokio::test]
+async fn bookings_read_their_period_only() {
+    let store = counting::Counting::new(MemoryStore::new());
+    let (books, _) = fixture(store.clone()).await;
+    store.reset();
+    let before = booking_pages(&books, "2026-03", None, 1_000).await.unwrap();
+    let (entries, reads) = (store.entries(), store.total());
+    for day in 1..=28 {
+        books
+            .record(
+                Entry::new(
+                    format!("filler-{day}"),
+                    date!("2026-05-01").replace_day(day).unwrap(),
+                )
+                .debit("Assets:Bank", eur("1.00"), EUR)
+                .credit("Income:Sales", eur("1.00"), EUR),
+            )
+            .await
+            .unwrap();
+    }
+    store.reset();
+    let after = booking_pages(&books, "2026-03", None, 1_000).await.unwrap();
+    assert_eq!(after, before);
+    assert_eq!((store.entries(), store.total()), (entries, reads));
+    assert_eq!(entries, before.len() as u64);
+}
+
+/// 029-consumer-feedback/SR-004: a pinned read never shows an entry
+/// recorded after its head; an unpinned one does. An unknown period is
+/// refused; a period without entries has none.
+#[tokio::test]
+async fn bookings_hold_to_their_pin() {
+    bookings_pinned(MemoryStore::new()).await;
+    #[cfg(feature = "sqlite")]
+    bookings_pinned(
+        doubleentry::store::SqlStore::sqlite("sqlite::memory:")
+            .await
+            .unwrap(),
+    )
+    .await;
+}
+
+/// The pin checks of [`bookings_hold_to_their_pin`] on `store`.
+pub async fn bookings_pinned<S: Store<2>>(store: S) {
+    let (books, _) = fixture(store).await;
+    let head = books.head().await.unwrap();
+    let late = books
+        .record(
+            Entry::new("backdated-after-pin", date!("2026-03-02"))
+                .debit("Assets:Bank", eur("5.00"), EUR)
+                .credit("Income:Sales", eur("5.00"), EUR),
+        )
+        .await
+        .unwrap();
+    let ids = |bookings: Vec<doubleentry::export::Booking>| -> Vec<_> {
+        bookings
+            .into_iter()
+            .map(|booking| booking.entry.entry)
+            .collect()
+    };
+    let pinned = ids(booking_pages(&books, "2026-03", Some(head), 2)
+        .await
+        .unwrap());
+    let fresh = ids(booking_pages(&books, "2026-03", None, 2).await.unwrap());
+    assert!(!pinned.contains(&late.id));
+    assert_eq!(fresh.last(), Some(&late.id));
+    assert_eq!(fresh.len(), pinned.len() + 1);
+    assert!(
+        booking_pages(&books, "2026-12", None, 10)
+            .await
+            .unwrap()
+            .is_empty()
+    );
+    assert!(matches!(
+        booking_pages(&books, "2027-01", None, 10).await,
+        Err(Error::Query(QueryError::UnknownPeriod { .. }))
+    ));
+}
+
+static FOREIGN: std::sync::OnceLock<doubleentry::store::Leaf> = std::sync::OnceLock::new();
+
+/// 029-consumer-feedback/SR-003, SR-006: every answer of the period index
+/// is checked — an entry of another period, a record out of order or
+/// beyond the bound, and a memo that does not match its commitment fail as
+/// integrity errors; an erased memo stays erased.
+#[tokio::test]
+async fn bookings_check_every_answer() {
+    use doubleentry::store::{Memo, PeriodEntry, Position};
+    use doubleentry::{MemoSalt, Page};
+    type Rewrite = fn(Page<PeriodEntry, Position>) -> Page<PeriodEntry, Position>;
+    let memory = MemoryStore::new();
+    let (plain, _) = fixture(memory.clone()).await;
+    let mut january = plain.bookings("2026-01", None).await.unwrap();
+    let first = january.next_page(1).await.unwrap().unwrap();
+    let position = first[0].entry.position;
+    let leaf = memory
+        .read_leaves(&doubleentry::store::LeafRead {
+            from: position,
+            through: Some(position + 1),
+            kinds: None,
+            limit: 1,
+        })
+        .await
+        .unwrap()
+        .items
+        .remove(0);
+    FOREIGN.set(leaf).unwrap();
+    let rewrites: [(&str, Rewrite); 4] = [
+        ("another period", |mut page| {
+            page.items[0].leaf = FOREIGN.get().unwrap().clone();
+            page
+        }),
+        ("out of order", |mut page| {
+            page.items.reverse();
+            page
+        }),
+        ("beyond the bound", |mut page| {
+            let beyond = page.through + 1;
+            page.items[0].leaf.position = beyond;
+            page
+        }),
+        ("a forged memo", |mut page| {
+            for item in &mut page.items {
+                item.memo = Memo::Kept {
+                    text: String::from("forged"),
+                    salt: MemoSalt([1; 16]),
+                };
+            }
+            page
+        }),
+    ];
+    for (name, rewrite) in rewrites {
+        let store = counting::Counting::tampered(MemoryStore::new(), rewrite);
+        let (books, _) = fixture(store).await;
+        let error = booking_pages(&books, "2026-03", None, 1_000)
+            .await
+            .unwrap_err();
+        assert!(matches!(error, Error::Integrity(_)), "{name}: {error}");
+    }
+    let march = booking_pages(&plain, "2026-03", None, 1_000).await.unwrap();
+    let erased: Vec<_> = march
+        .iter()
+        .filter(|booking| booking.entry.memo_commitment.is_some())
+        .map(|booking| (booking.entry.memo_text.clone(), booking.entry.memo_salt))
+        .collect();
+    assert_eq!(erased, [(None, None)]);
 }

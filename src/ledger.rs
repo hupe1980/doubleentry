@@ -33,8 +33,10 @@ use std::ops::RangeInclusive;
 
 use time::Date;
 
+mod bookings;
 mod export;
 
+pub use bookings::BookingPages;
 pub use export::ExportPages;
 
 use crate::core::{
@@ -162,13 +164,17 @@ impl<S: Store<P>, const P: u8> Ledger<S, P> {
             store,
             ledger: id,
             actor: String::from("system"),
-            salt: SaltSource::Os,
+            salt: SaltSource::default(),
         })
     }
 
     /// The same ledger, drawing memo salts from `source` instead of the
-    /// operating system — for deterministic tests and simulations. A salt
-    /// must be unpredictable for memo erasure to protect anything.
+    /// operating system — the salt source without feature `getrandom`
+    /// (`wasm32-unknown-unknown`), or a fixed one in tests.
+    ///
+    /// In production each salt must be 16 bytes from a cryptographically
+    /// secure generator: an erased memo stays protected only while its salt
+    /// cannot be guessed. A constant salt is for tests only.
     #[must_use]
     pub fn with_salt_source(self, source: impl Fn() -> MemoSalt + Send + Sync + 'static) -> Self {
         Self {
@@ -1727,6 +1733,68 @@ impl<S: Store<P>, const P: u8> Ledger<S, P> {
             .into());
         }
         Ok(ExportPages::new(self, exporter, bound))
+    }
+
+    /// The bookings of `period` — each entry booked in it with the posting,
+    /// pair, document and rate rows the period's [`export`](Self::export)
+    /// emits — in log order, pinned to `head` (or to the head now), read
+    /// page by page with [`next_page`](BookingPages::next_page).
+    ///
+    /// Reads the period's entries from the store's period index and the
+    /// accounts they post to, never the rest of the log. Each answer is
+    /// checked, but a store can still leave an entry out: the
+    /// tamper-evident path is `export` and [`verify`](crate::export::verify)
+    /// against a checkpoint.
+    ///
+    /// ```
+    /// use doubleentry::prelude::*;
+    /// use doubleentry::store::MemoryStore;
+    ///
+    /// # tokio::runtime::Builder::new_current_thread().build()?.block_on(async {
+    /// let books = Ledger::new(MemoryStore::new(), LedgerId::new("example.com/acme")?).await?;
+    /// books.declare_currency(EUR, 2, date!("2026-01-01")).await?;
+    /// books.open("Assets:Bank", AccountKind::Asset, date!("2026-01-01")).await?;
+    /// books.open("Income:Sales", AccountKind::Income, date!("2026-01-01")).await?;
+    /// books.define_months(2026, 1..=2).await?;
+    /// books.record(
+    ///     Entry::new("sale-1", date!("2026-02-10"))
+    ///         .debit("Assets:Bank", amount!("100.00"), EUR)
+    ///         .credit("Income:Sales", amount!("100.00"), EUR),
+    /// ).await?;
+    /// let mut pages = books.bookings("2026-02", None).await?;
+    /// while let Some(page) = pages.next_page(500).await? {
+    ///     for booking in page {
+    ///         let pair = &booking.pairs[0];
+    ///         assert_eq!(pair.debit_path, "Assets:Bank");
+    ///         assert_eq!(pair.credit_path, "Income:Sales");
+    ///         assert_eq!(pair.minor_units, 10_000);
+    ///     }
+    /// }
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// # })?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    ///
+    /// # Errors
+    ///
+    /// As [`Journal::bookings`](crate::Journal::bookings), and
+    /// [`Error::Backend`].
+    pub async fn bookings(
+        &self,
+        period: impl AsRef<str>,
+        head: Option<TreeHead>,
+    ) -> Result<BookingPages<'_, S, P>, Error> {
+        let size = self.store.size().await?;
+        let bound = match head {
+            Some(head) => {
+                within(head.size, size)?;
+                self.reads().pinned(head).await?;
+                head.size
+            }
+            None => size,
+        };
+        let reader = self.reads().booking_reader(period.as_ref(), bound).await?;
+        Ok(BookingPages::new(self, reader))
     }
 }
 

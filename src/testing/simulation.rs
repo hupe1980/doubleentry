@@ -15,9 +15,9 @@ use crate::PageRead;
 use crate::core::{BalanceKey, BatchItem, BatchReceipt, ChangeInput, Clearing, Done, Op};
 use crate::error::{Error, Rejection};
 use crate::model::{
-    AccountKind, AccountRef, Amount, BalanceLimit, CHF, Currency, EUR, Entry, EntryId, GBP,
-    HoldAction, JPY, Label, Layer, LedgerId, LedgerPolicy, MemoSalt, PostAmount, Posting,
-    PostingRef, Side, USD,
+    AccountKind, AccountRef, Amount, BalanceLimit, CHF, Currency, DimensionValue, EUR, Entry,
+    EntryId, GBP, HoldAction, JPY, Label, Layer, LedgerId, LedgerPolicy, MemoSalt, PostAmount,
+    Posting, PostingRef, Side, USD,
 };
 use crate::store::{
     BalanceRead, BalanceScope, EntryRef, Erasure, HoldRead, Memo, PostingCursor, PostingOrder,
@@ -1168,7 +1168,7 @@ async fn postings_page<S: Store<P>, const P: u8>(
     for _ in 0..random.below(3) {
         let axis = random.pick(&AXES).copied().unwrap_or("region");
         let value = random.pick(&VALUES).copied().unwrap_or("eu");
-        if let (Ok(axis), Ok(value)) = (Label::new(axis), Label::new(value)) {
+        if let (Ok(axis), Ok(value)) = (Label::new(axis), DimensionValue::new(value)) {
             dimensions.push((axis, value));
         }
     }

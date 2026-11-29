@@ -1591,6 +1591,12 @@ mod counting {
         ) -> Result<Page<PostingLine<2>, PostingCursor>, StoreError> {
             self.inner.postings(read).await
         }
+        async fn period_entries(
+            &self,
+            read: &PeriodEntryRead,
+        ) -> Result<Page<PeriodEntry, Position>, StoreError> {
+            self.inner.period_entries(read).await
+        }
         async fn memo(&self, id: EntryId) -> Result<Option<Memo>, StoreError> {
             self.inner.memo(id).await
         }

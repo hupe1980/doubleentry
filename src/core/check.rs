@@ -535,11 +535,20 @@ fn finish<const P: u8>(
     let position = header.size;
     let id = record.id(&header.ledger);
     let parts = record.parts();
+    // The calendar check refused an entry outside every period (300).
+    let period = facts
+        .period
+        .as_ref()
+        .map(|period| period.start)
+        .ok_or(Rejection::NoPeriod {
+            date: parts.booking_date,
+        })?;
     let mut index = vec![IndexRow::EntryKey {
         key: parts.key.clone(),
         id,
         position,
         fingerprint,
+        period,
     }];
     if let Some(target) = parts.reverses {
         index.push(IndexRow::Reversal { target, by: id });

@@ -10,8 +10,8 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use super::read::{
     AccountRow, BalanceRead, BalanceScope, EntryRef, Erasure, HoldCursor, HoldRead, HoldRow, Leaf,
-    LeafRead, LedgerInfo, Memo, Page, PageRead, Position, PostingCursor, PostingLine, PostingOrder,
-    PostingRead, SealRow, StoredEntry,
+    LeafRead, LedgerInfo, Memo, Page, PageRead, PeriodEntry, PeriodEntryRead, Position,
+    PostingCursor, PostingLine, PostingOrder, PostingRead, SealRow, StoredEntry,
 };
 use super::{
     ProjectionPage, ProjectionRead, Store, StoreError, bound, checked_limit, page_of, paged,
@@ -644,6 +644,37 @@ fn postings<const P: u8>(
     Ok(paged(rows, limit, size, through))
 }
 
+fn period_entries<const P: u8>(
+    state: &MemState<P>,
+    read: &PeriodEntryRead,
+) -> Result<Page<PeriodEntry, Position>, StoreError> {
+    let limit = read.page.checked_limit("period_entries")?;
+    let size = size(state);
+    let through = bound(read.page.through, size);
+    let mut rows = Vec::new();
+    if let Some(period) = StateView::period(state, &read.period) {
+        for position in state
+            .period_entries(period.start, read.page.after, through)
+            .take(limit_plus_one(limit))
+        {
+            let leaf = stored_leaf(state, position)?;
+            let id = match leaf.record::<P>()? {
+                Record::Entry(entry) => entry.id(state.ledger()),
+                _ => {
+                    return Err(StoreError::integrity(
+                        "period_entries",
+                        "the period index names a record that is no entry",
+                        Some(position),
+                    ));
+                }
+            };
+            let memo = memo(state, id).unwrap_or(Memo::None);
+            rows.push((position, PeriodEntry { leaf, memo }));
+        }
+    }
+    Ok(paged(rows, limit, size, through))
+}
+
 fn memo<const P: u8>(state: &MemState<P>, id: EntryId) -> Option<Memo> {
     let view = StateView::entry(state, id)?;
     if view.record.parts().memo.is_none() {
@@ -745,6 +776,13 @@ macro_rules! reads {
         ) -> Result<Page<PostingLine<P>, PostingCursor>, StoreError> {
             $with("postings", &|$state: &MemState<P>| postings($state, read))
         }
+        async fn period_entries(
+            &$self,
+            read: &PeriodEntryRead,
+        ) -> Result<Page<PeriodEntry, Position>, StoreError> {
+            $with("period_entries", &|$state: &MemState<P>| period_entries($state, read))
+        }
+
         async fn memo(&$self, id: EntryId) -> Result<Option<Memo>, StoreError> {
             $with("memo", &|$state: &MemState<P>| Ok(memo($state, id)))
         }

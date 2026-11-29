@@ -24,7 +24,7 @@ with one [`Error`](https://docs.rs/doubleentry/latest/doubleentry/enum.Error.htm
 | `Query(QueryError)` | a read asked an impossible question: an unknown account, entry or period, a position past the head |
 | `Transparency(…)` | a checkpoint, cosignature, policy, proof or bundle was refused |
 | `Integrity(IntegrityError)` | the ledger's stored data fails verification |
-| `Backend(BackendError)` | the database failed, or the OS had no randomness for a memo salt |
+| `Backend(BackendError)` | the database failed, or the OS had no randomness for a memo salt (feature `getrandom`) |
 | `Config(ConfigError)` | the store holds another ledger, scale or schema, or tables that are no ledger (`ForeignSchema`); a schema or role name is not an identifier |
 
 `Value` and `Amount` never come from a ledger operation: draft builders cannot

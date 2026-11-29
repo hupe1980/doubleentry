@@ -128,14 +128,16 @@ field, so the one that may hold personal data. The leaf holds only a salted
 commitment, `SHA-256(tag ‖ salt ‖ text)` with a 16-byte salt; text and salt are
 kept beside it. `erase_memo(id)` removes both and changes no hash
 ([Privacy](@/docs/operating/privacy.md)). The façade draws the salt from the
-operating system unless the draft carries one (`memo_salted`) or the façade has
-a salt source (`with_salt_source`, for tests). A retry still replays: the text
-is compared, not the salt.
+operating system (feature `getrandom`) unless the draft carries one
+(`memo_salted`) or the façade has a salt source (`with_salt_source`: a secure
+generator in production, a constant only in tests). A retry still replays: the
+text is compared, not the salt.
 
 ```rust
 use doubleentry::prelude::*;
 use doubleentry::MemoSalt;
 
+// A constant salt keeps the example deterministic: tests only.
 let mut books = Journal::new(LedgerId::new("example.com/acme")?).with_salt_source(|| MemoSalt([7; 16]));
 books.declare_currency(EUR, 2, date!("2026-01-01"))?;
 books.define_months(2026, 3..=3)?;

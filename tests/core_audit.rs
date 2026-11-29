@@ -25,7 +25,7 @@ use doubleentry::{
         SealParts,
     },
 };
-use doubleentry::{error::AuditFailureKind, log::ReplayLeaf};
+use doubleentry::{ReplayLeaf, error::AuditFailureKind};
 
 /// A journal with an entry, a memo entry, a reversal, a clearing and a seal.
 struct Sample {

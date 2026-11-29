@@ -6,14 +6,16 @@ weight = 4
 
 ## The features
 
-All features are **off by default**. Without any, the crate is the rule core,
-both façades, `MemoryStore`, proofs, reports, the export view and every C2SP
-text format — no async runtime, no database driver, no signature library. The
+One feature is on by default: `getrandom`. With none at all
+(`default-features = false`), the crate is the rule core, both façades,
+`MemoryStore`, proofs, reports, the export view and every C2SP text format — no
+async runtime, no database driver, no signature library, no randomness. The
 same list is rendered under "Feature flags" on the
 [crate root](https://docs.rs/doubleentry/latest/doubleentry/index.html).
 
 | Feature | Adds | Brings |
 |---|---|---|
+| `getrandom` (default) | memo salts from the operating system | `getrandom` |
 | `serde` | `Serialize` / `Deserialize` on all public types; the hashed encoding never goes through serde | `serde` |
 | `sqlite` | `SqlStore<Sqlite>`, SQLite bundled | `sqlx` (tokio runtime) |
 | `postgres` | `SqlStore<Postgres>`, no TLS stack | `sqlx` (tokio runtime) |
@@ -23,18 +25,31 @@ same list is rendered under "Feature flags" on the
 | `tracing` | a span per façade operation and per SQL store write — never an amount, memo or account path | `tracing` |
 
 Always on: `sha2`, `time`, `unicode-normalization` (NFC for names),
-`getrandom` (memo salts), `thiserror` and `document-features`.
+`thiserror` and `document-features`.
 
 Without `witness`, notes, checkpoints, vkeys, policies, requests, bundles and
 tiles still parse and render, so a monitor that only reads checkpoints needs no
 Ed25519. The crate has no HTTP client and no witness: it builds
 `add-checkpoint` requests and reads replies as bytes.
 
+## WebAssembly and builds without randomness
+
+For `wasm32-unknown-unknown`, or to show a build draws no randomness:
+
+```sh
+cargo add doubleentry --no-default-features
+```
+
+A memo then needs its salt from you: give the façade a source
+(`with_salt_source`, 16 bytes from a secure generator per call) or salt each
+memo (`Entry::memo_salted`). An unsalted memo is refused with rejection 114.
+To keep OS salts on the web instead, keep the default and add
+`getrandom` with its `wasm_js` feature to your binary.
+
 ## TLS for PostgreSQL
 
-```toml
-[dependencies]
-doubleentry = { version = "0.9", features = ["postgres-tls"] }
+```sh
+cargo add doubleentry --features postgres-tls
 ```
 
 Then ask for it in the URL:

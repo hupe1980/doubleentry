@@ -25,9 +25,9 @@ use doubleentry::report::{
 use doubleentry::store::BalanceKey;
 use doubleentry::{
     AccountHandle, AccountKind, AccountPath, AccountRef, Amount, Balance, BalanceLimit,
-    BalanceQuery, CaptureTime, Currency, Dimensions, Document, Entry, EntryId, HoldState,
-    HoldStatus, IdempotencyKey, Label, Layer, LedgerId, LedgerPolicy, MemoSalt, PostAmount,
-    Posting, PostingRef, Rate, Rejection, ResolutionKind, Side, TreeHead,
+    BalanceQuery, CaptureTime, Currency, DimensionValue, Dimensions, Document, Entry, EntryId,
+    HoldState, HoldStatus, IdempotencyKey, Label, Layer, LedgerId, LedgerPolicy, MemoSalt,
+    PostAmount, Posting, PostingRef, Rate, Rejection, ResolutionKind, Side, TreeHead,
 };
 use libfuzzer_sys::fuzz_target;
 use serde::{Serialize, de::DeserializeOwned};
@@ -115,6 +115,7 @@ const TYPES: &[fn(&[u8])] = &[
     roundtrip::<StatementLine<2>>,
     roundtrip::<TrialBalance<2>>,
     roundtrip::<TrialBalanceRow<2>>,
+    roundtrip::<DimensionValue>,
 ];
 
 fuzz_target!(|data: &[u8]| {

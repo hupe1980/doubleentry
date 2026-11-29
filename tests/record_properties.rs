@@ -346,7 +346,11 @@ fn balance() -> impl Strategy<Value = Balance> {
 fn dimensions() -> impl Strategy<Value = Dimensions> {
     prop::collection::btree_map(label(), label(), 0..=3).prop_map(|map| {
         map.into_iter().fold(Dimensions::new(), |d, (axis, value)| {
-            d.with(axis, value).unwrap()
+            d.with(
+                axis,
+                doubleentry::DimensionValue::new(value.as_str()).unwrap(),
+            )
+            .unwrap()
         })
     })
 }
@@ -727,7 +731,7 @@ fn padded_entry(target: usize) -> EntryParts {
         } else {
             extra
         };
-        let value = Label::new("v".repeat(add - 17)).unwrap();
+        let value = doubleentry::DimensionValue::new("v".repeat(add - 17)).unwrap();
         posting.dimensions = Dimensions::new()
             .with(Label::new("a").unwrap(), value)
             .unwrap();

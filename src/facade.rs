@@ -14,24 +14,25 @@ use std::task::{Context, Poll, Waker};
 use time::Date;
 
 use crate::core::{self, BalanceKey, Done, HoldState, HoldView, ResolutionKind};
-use crate::error::{BackendError, Error, IntegrityError, IntegrityKind, QueryError, Rejection};
+use crate::error::{Error, IntegrityError, IntegrityKind, QueryError, Rejection};
+use crate::export::{Booking, BookingReader};
 use crate::log::balance_tree::proof_nodes;
 use crate::log::nodes::{ConsistencyPlan, InclusionPlan};
 use crate::log::{
     BalanceTree, ConsistencyProof, InclusionProof, SealedBalanceProof, TreeHead, leaf_hash,
 };
 use crate::model::{
-    AccountAction, AccountChange, AccountHandle, AccountKind, AccountPath, AccountRef, Balance,
-    BalanceLimit, Currency, Entry, EntryId, EntryRecord, HoldAction, IdempotencyKey, Label, Layer,
-    LedgerId, MemoSalt, PeriodId, Record, RecordKind,
+    AccountAction, AccountChange, AccountEvent, AccountHandle, AccountKind, AccountPath,
+    AccountRef, Balance, BalanceLimit, Currency, Entry, EntryId, EntryRecord, HoldAction,
+    IdempotencyKey, Label, Layer, LedgerId, MemoSalt, PeriodId, Record, RecordKind,
 };
 use crate::report::{
     AccountBook, AccountName, AssertionOutcome, BalanceAssertion, BalanceFold, BalanceQuery,
     OpenItem, OpenItemsFold, Plan, Rollup, Selection, Statement, StatementFold, TrialBalance,
 };
 use crate::store::{
-    AccountRow, BalanceRead, BalanceScope, EntryRef, HoldRead, LeafRead, Memo, Store, StoredEntry,
-    head_at, stored_index,
+    AccountRow, BalanceRead, BalanceScope, EntryRef, HoldRead, LeafRead, Memo, PeriodEntryRead,
+    Store, StoredEntry, head_at, stored_index,
 };
 use crate::transparency::prove::{
     SealedParts, claimed_head, period_label, same_root, seal_record, sealed_balance_proof,
@@ -55,10 +56,26 @@ pub(crate) fn now<F: Future>(future: F) -> F::Output {
 /// Where a façade gets the salt of a memo the caller did not salt.
 #[derive(Clone)]
 pub(crate) enum SaltSource {
-    /// The operating system's randomness.
+    /// The operating system's randomness (feature `getrandom`).
+    #[cfg(feature = "getrandom")]
     Os,
-    /// A caller-supplied source (deterministic tests, simulations).
+    /// None: an unsalted memo goes to the core unsalted, which refuses it
+    /// (114).
+    #[cfg(not(feature = "getrandom"))]
+    None,
+    /// A caller-supplied source.
     Custom(Arc<dyn Fn() -> MemoSalt + Send + Sync>),
+}
+
+impl Default for SaltSource {
+    /// The operating system's randomness with feature `getrandom`, else none.
+    fn default() -> Self {
+        #[cfg(feature = "getrandom")]
+        let source = Self::Os;
+        #[cfg(not(feature = "getrandom"))]
+        let source = Self::None;
+        source
+    }
 }
 
 impl SaltSource {
@@ -74,11 +91,14 @@ impl SaltSource {
         };
         let text = text.to_owned();
         let salt = match self {
+            #[cfg(feature = "getrandom")]
             Self::Os => {
                 let mut salt = [0u8; 16];
-                getrandom::fill(&mut salt).map_err(BackendError::transient)?; // purity-exempt: the façade draws the salt; the core only receives it
+                getrandom::fill(&mut salt).map_err(crate::error::BackendError::transient)?; // purity-exempt: the façade draws the salt; the core only receives it
                 MemoSalt(salt)
             }
+            #[cfg(not(feature = "getrandom"))]
+            Self::None => return Ok(entry),
             Self::Custom(source) => source(),
         };
         Ok(entry.memo_salted(text, salt))
@@ -931,6 +951,91 @@ impl<'a, S: Store<P>, const P: u8> Reads<'a, S, P> {
                 ))
             })
             .collect()
+    }
+
+    // ── Bookings ────────────────────────────────────────────────────────────
+
+    /// The bookings read of period `id` below `bound`, with the currency
+    /// declarations below it.
+    pub(crate) async fn booking_reader(
+        &self,
+        id: &str,
+        bound: u64,
+    ) -> Result<BookingReader, Error> {
+        let period = PeriodId::new(id).map_err(|_| QueryError::InvalidLabel {
+            text: id.to_owned(),
+        })?;
+        let (start, end) = self
+            .period(&period, bound)
+            .await?
+            .ok_or_else(|| QueryError::UnknownPeriod { id: id.to_owned() })?;
+        let mut reader = BookingReader::new(self.ledger.clone(), period, start, end, bound);
+        let mut from = 0;
+        loop {
+            let page = self.records(from, bound, RecordKind::Currency).await?;
+            for leaf in page.items {
+                match leaf.record::<P>()? {
+                    Record::Currency(declaration) => reader.currency(&declaration),
+                    _ => return Err(undecodable(leaf.position)),
+                }
+            }
+            match page.next {
+                Some(next) => from = next,
+                None => return Ok(reader),
+            }
+        }
+    }
+
+    /// The next page of at most `limit` bookings (clamped to `1..=1000`),
+    /// and whether more may follow. Each entry's accounts are read once,
+    /// the first time an entry of the read posts to them.
+    pub(crate) async fn bookings_page(
+        &self,
+        reader: &mut BookingReader,
+        limit: u32,
+    ) -> Result<(Vec<Booking>, bool), Error> {
+        let limit = limit.clamp(1, PageRead::<()>::MAX_LIMIT);
+        let mut page = PageRead::first(limit).through(reader.bound());
+        if let Some(last) = reader.last() {
+            page = page.after(last);
+        }
+        let found = self
+            .source
+            .period_entries(&PeriodEntryRead::new(reader.period().clone(), page))
+            .await?;
+        let mut bookings = Vec::with_capacity(found.items.len());
+        for entry in &found.items {
+            let record = entry.leaf.record::<P>()?;
+            for handle in reader.missing_accounts(&record) {
+                let events = self.account_events(handle, reader.bound()).await?;
+                reader.account(handle, &events);
+            }
+            bookings.push(reader.booking::<P>(entry)?);
+        }
+        Ok((bookings, found.next.is_some()))
+    }
+
+    /// Every record of account `handle` below `bound`, in log order.
+    async fn account_events(
+        &self,
+        handle: AccountHandle,
+        bound: u64,
+    ) -> Result<Vec<AccountEvent>, Error> {
+        let mut events = Vec::new();
+        let mut page = PageRead::first(PageRead::<()>::MAX_LIMIT).through(bound);
+        loop {
+            let read = self.source.account_records(handle, page.clone()).await?;
+            for leaf in read.items {
+                match leaf.record::<P>()? {
+                    Record::Account(event) => events.push(event),
+                    _ => return Err(undecodable(leaf.position)),
+                }
+            }
+            match read.next {
+                Some(next) => page = page.after(next),
+                None => return Ok(events),
+            }
+        }
     }
 
     /// The (first, last) day of period `id`, when it was defined below

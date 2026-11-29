@@ -188,5 +188,67 @@ pub(crate) async fn export_checks<S: Store<P>, const P: u8>(
             ));
         }
     }
-    crate::export::verify_with_precision::<P>(expected, &head).map_err(|error| error.to_string())
+    crate::export::verify_with_precision::<P>(expected, &head)
+        .map_err(|error| error.to_string())?;
+    booking_checks(books, journal).await
+}
+
+/// Each period's bookings from the store, at page sizes 1 and 7, against
+/// the reference's, and against the period's export rows.
+async fn booking_checks<S: Store<P>, const P: u8>(
+    books: &Ledger<S, P>,
+    journal: &Journal<P>,
+) -> Check {
+    let head = journal.head();
+    for period in journal.periods().map_err(|error| error.to_string())? {
+        let id = period.id.as_str();
+        let expected = journal
+            .bookings(id, Some(head))
+            .map_err(|error| error.to_string())?;
+        let exported: Vec<ExportRow> = journal
+            .export(ExportScope::period(id), Some(head))
+            .and_then(Iterator::collect)
+            .map_err(|error| error.to_string())?;
+        let flat: Vec<ExportRow> = expected
+            .iter()
+            .cloned()
+            .flat_map(crate::export::Booking::into_rows)
+            .collect();
+        let entry_rows: Vec<ExportRow> = exported
+            .into_iter()
+            .filter(|row| {
+                matches!(
+                    row,
+                    ExportRow::Entry(_)
+                        | ExportRow::Posting(_)
+                        | ExportRow::Pair(_)
+                        | ExportRow::Document(_)
+                        | ExportRow::Rate(_)
+                )
+            })
+            .collect();
+        if flat != entry_rows {
+            return Err(format!("the bookings of {id} differ from its export"));
+        }
+        for limit in [1, 7] {
+            let mut pages = books
+                .bookings(id, Some(head))
+                .await
+                .map_err(|error| error.to_string())?;
+            let mut found = Vec::with_capacity(expected.len());
+            while let Some(page) = pages
+                .next_page(limit)
+                .await
+                .map_err(|error| error.to_string())?
+            {
+                found.extend(page);
+            }
+            if found != expected {
+                return Err(format!(
+                    "the bookings of {id} at page size {limit} differ from the reference"
+                ));
+            }
+        }
+    }
+    Ok(())
 }

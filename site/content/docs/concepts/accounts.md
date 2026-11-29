@@ -30,7 +30,7 @@ use doubleentry::error::ValueError;
 let checking: AccountPath = "Assets:Bank:Checking".parse()?;
 assert_eq!(checking.depth(), 3);
 assert!("Assets:Bank".parse::<AccountPath>()?.is_ancestor_of(&checking));
-assert_eq!("Caf\u{65}\u{301}:Till".parse::<AccountPath>()?, "Caf\u{e9}:Till".parse()?); // NFC
+assert_eq!("Caf\u{65}\u{301}:Till".parse::<AccountPath>()?, "Caf\u{e9}:Till"); // NFC
 assert_eq!("Assets::Cash".parse::<AccountPath>(), Err(ValueError::Empty));
 assert_eq!("Assets: Cash".parse::<AccountPath>(), Err(ValueError::EdgeWhitespace));
 assert!(matches!("Assets:Ca\u{200b}sh".parse::<AccountPath>(), Err(ValueError::InvisibleCharacter { .. })));

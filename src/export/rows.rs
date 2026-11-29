@@ -295,3 +295,59 @@ pub struct SealTotalRow {
     /// The number of postings totalled.
     pub postings: u64,
 }
+
+/// One entry of a period with its rows, as
+/// [`Journal::bookings`](crate::Journal::bookings) and
+/// [`Ledger::bookings`](crate::Ledger::bookings) return it: the rows the
+/// export of that period emits for the entry, grouped.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Booking {
+    /// The entry.
+    pub entry: EntryRow,
+    /// Its postings, by index.
+    pub postings: Vec<PostingRow>,
+    /// Its Konto/Gegenkonto pairs, by ordinal.
+    pub pairs: Vec<PairRow>,
+    /// Its documents, by ordinal.
+    pub documents: Vec<DocumentRow>,
+    /// Its exchange rates, by ordinal.
+    pub rates: Vec<RateRow>,
+}
+
+impl Booking {
+    /// The rows in export order: entry, postings, pairs, documents, rates.
+    pub fn into_rows(self) -> impl Iterator<Item = ExportRow> {
+        core::iter::once(ExportRow::Entry(self.entry))
+            .chain(self.postings.into_iter().map(ExportRow::Posting))
+            .chain(self.pairs.into_iter().map(ExportRow::Pair))
+            .chain(self.documents.into_iter().map(ExportRow::Document))
+            .chain(self.rates.into_iter().map(ExportRow::Rate))
+    }
+
+    /// The booking of an entry's rows as the export emits them; `None`
+    /// unless they start with the entry row.
+    pub(crate) fn from_rows(rows: Vec<ExportRow>) -> Option<Self> {
+        let mut rows = rows.into_iter();
+        let Some(ExportRow::Entry(entry)) = rows.next() else {
+            return None;
+        };
+        let mut booking = Self {
+            entry,
+            postings: Vec::new(),
+            pairs: Vec::new(),
+            documents: Vec::new(),
+            rates: Vec::new(),
+        };
+        for row in rows {
+            match row {
+                ExportRow::Posting(row) => booking.postings.push(row),
+                ExportRow::Pair(row) => booking.pairs.push(row),
+                ExportRow::Document(row) => booking.documents.push(row),
+                ExportRow::Rate(row) => booking.rates.push(row),
+                _ => return None,
+            }
+        }
+        Some(booking)
+    }
+}

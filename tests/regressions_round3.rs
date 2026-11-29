@@ -13,8 +13,9 @@
 
 use doubleentry::store::{
     AccountRow, BalanceRead, BalanceScope, Done, EntryRef, Erasure, HoldRead, HoldRow, Leaf,
-    LeafRead, LedgerInfo, Memo, MemoryStore, Op, Position, PostingCursor, PostingLine, PostingRead,
-    ProjectionPage, ProjectionRead, Replayer, SealRow, Store, StoreError, StoredEntry,
+    LeafRead, LedgerInfo, Memo, MemoryStore, Op, PeriodEntry, PeriodEntryRead, Position,
+    PostingCursor, PostingLine, PostingRead, ProjectionPage, ProjectionRead, Replayer, SealRow,
+    Store, StoreError, StoredEntry,
 };
 use doubleentry::{
     AccountHandle, AccountKind, AccountPath, AccountRef, Amount, Balance, BalanceLimit, Entry,
@@ -321,7 +322,7 @@ fn a3_s3_fingerprints_are_recomputed_by_the_replay() {
     let mut replay = Replayer::<2>::new(books.id());
     let mut failure = None;
     for leaf in books.leaves() {
-        let fed = replay.feed(doubleentry::log::ReplayLeaf {
+        let fed = replay.feed(doubleentry::ReplayLeaf {
             fingerprint: leaf.fingerprint.map(|_| forged),
             ..leaf
         });
@@ -335,7 +336,7 @@ fn a3_s3_fingerprints_are_recomputed_by_the_replay() {
     let mut replay = Replayer::<2>::new(books.id());
     let mut failure = None;
     for leaf in books.leaves() {
-        let fed = replay.feed(doubleentry::log::ReplayLeaf { memo: None, ..leaf });
+        let fed = replay.feed(doubleentry::ReplayLeaf { memo: None, ..leaf });
         if let Err(error) = fed {
             failure = Some(error);
             break;
@@ -385,6 +386,7 @@ impl Store<2> for Counted {
         clearings(key: BalanceKey, page: PageRead<Position>) -> Page<Leaf, Position>;
         projection(read: &ProjectionRead) -> ProjectionPage<2>;
         postings(read: &PostingRead) -> Page<PostingLine<2>, PostingCursor>;
+        period_entries(read: &PeriodEntryRead) -> Page<PeriodEntry, Position>;
         memo(id: EntryId) -> Option<Memo>;
         erase_memo(id: EntryId) -> Erasure;
     }

@@ -21,7 +21,7 @@ default:
     @just --list
 
 # ✅ The main CI checks (no nightly, Go or MSRV toolchain needed; Docker for PostgreSQL)
-ci: fmt-check lint purity doc docs-stale deny test examples site-verify
+ci: fmt-check lint purity doc docs-stale deny test examples site-verify wasm
     @echo "✅ all checks passed"
 
 # 🧊 Enforce "no clock, no I/O, no async, no unsafe, no hash order" over the pure core
@@ -37,7 +37,7 @@ purity:
         [ -d "$dir" ] && scope+=("$dir")
     done
     hits="$(grep -rn --include='*.rs' -E \
-        'now_utc|now_v7|SystemTime::now|Instant::now|std::(fs|env|net|process)|\basync\b|\bunsafe\b|\bHash(Map|Set)\b|\brand::' \
+        'now_utc|now_v7|SystemTime::now|Instant::now|std::(fs|env|net|process)|\basync\b|\bunsafe\b|\bHash(Map|Set)\b|\brand::|\bgetrandom::' \
         "${scope[@]}" \
         | grep -vE ':[[:space:]]*(///|//!|//)' \
         | grep -v 'purity-exempt' || true)"
@@ -77,8 +77,13 @@ test:
 # 🧪 Everything that runs without a Docker daemon
 test-portable:
     cargo test --locked --all-targets
+    cargo test --locked --no-default-features --test no_os_salt
     cargo test --locked --features {{ portable }} --all-targets
     cargo test --locked --features {{ portable }} --doc
+
+# 🕸️ The library without OS randomness on wasm32-unknown-unknown
+wasm:
+    cargo build --locked --lib --target wasm32-unknown-unknown --no-default-features --features serde
 
 # 🐘 The PostgreSQL store only (needs Docker)
 test-postgres:

@@ -134,8 +134,9 @@ pub enum Rejection {
         /// The layer.
         layer: Layer,
     },
-    /// 114: a memo reached the core without its salt. The façades supply one;
-    /// a store or caller driving the core directly must too.
+    /// 114: a memo reached the core without its salt. The façades draw one
+    /// with feature `getrandom` or from `with_salt_source`; without either,
+    /// salt it with `Entry::memo_salted`.
     MemoSaltMissing,
     /// 120: a clearing amount is zero or negative.
     NonPositiveClearingAmount,
@@ -606,7 +607,10 @@ impl fmt::Display for Rejection {
             Self::TotalOutOfRange { currency, layer } => format!(
                 "[113] the {currency} {layer:?} total of the entry is beyond the amount range"
             ),
-            Self::MemoSaltMissing => String::from("[114] the memo has no salt"),
+            Self::MemoSaltMissing => String::from(
+                "[114] the memo has no salt: enable the `getrandom` feature, \
+                 set `with_salt_source` or use `memo_salted`",
+            ),
             Self::NonPositiveClearingAmount => {
                 String::from("[120] the clearing amount is not positive")
             }

@@ -70,7 +70,12 @@ impl<'a, S: Store<P>, const P: u8> ExportPages<'a, S, P> {
         }
         for leaf in page.items {
             let record = leaf.record::<P>()?;
-            let memo = match with_memo(&self.ledger.ledger, &record) {
+            let wanted = self
+                .exporter
+                .emits(leaf.position, &record)
+                .then(|| with_memo(&self.ledger.ledger, &record))
+                .flatten();
+            let memo = match wanted {
                 Some(id) => match store.memo(id).await? {
                     Some(Memo::Kept { text, salt }) => Some(MemoPlain { salt, text }),
                     _ => None,

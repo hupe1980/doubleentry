@@ -2,24 +2,25 @@
 
 use std::collections::BTreeMap;
 
-use super::{Decode, DecodeError, Encode, Label, Reader, Sink, ValueError, Writer};
+use super::{Decode, DecodeError, DimensionValue, Encode, Label, Reader, Sink, ValueError, Writer};
 
-/// At most eight `axis → value` labels on a posting, in ascending axis order.
+/// At most eight `axis → value` pairs on a posting, in ascending axis order:
+/// a [`Label`] axis and a [`DimensionValue`] of up to 256 characters.
 ///
 /// The crate names no axes: cost centre, project or region are the caller's.
 ///
 /// ```
-/// use doubleentry::{Dimensions, Label};
+/// use doubleentry::{DimensionValue, Dimensions, Label};
 ///
 /// let dims = Dimensions::new()
-///     .with(Label::new("project")?, Label::new("alpha")?)?
-///     .with(Label::new("cost-center")?, Label::new("100")?)?;
+///     .with(Label::new("project")?, DimensionValue::new("alpha")?)?
+///     .with(Label::new("cost-center")?, DimensionValue::new("100")?)?;
 /// let axes: Vec<&str> = dims.iter().map(|(axis, _)| axis.as_str()).collect();
 /// assert_eq!(axes, ["cost-center", "project"]);
 /// # Ok::<(), doubleentry::error::ValueError>(())
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
-pub struct Dimensions(BTreeMap<Label, Label>);
+pub struct Dimensions(BTreeMap<Label, DimensionValue>);
 
 impl Dimensions {
     /// The most axes on one posting.
@@ -37,7 +38,7 @@ impl Dimensions {
     ///
     /// [`ValueError::DuplicateAxis`] when the axis already has a value,
     /// [`ValueError::TooManyDimensions`] for a ninth axis.
-    pub fn with(mut self, axis: Label, value: Label) -> Result<Self, ValueError> {
+    pub fn with(mut self, axis: Label, value: DimensionValue) -> Result<Self, ValueError> {
         if self.0.contains_key(&axis) {
             return Err(ValueError::DuplicateAxis);
         }
@@ -50,12 +51,12 @@ impl Dimensions {
 
     /// The value of an axis.
     #[must_use]
-    pub fn get(&self, axis: &Label) -> Option<&Label> {
+    pub fn get(&self, axis: &Label) -> Option<&DimensionValue> {
         self.0.get(axis)
     }
 
     /// The `(axis, value)` pairs in ascending axis order.
-    pub fn iter(&self) -> impl ExactSizeIterator<Item = (&Label, &Label)> {
+    pub fn iter(&self) -> impl ExactSizeIterator<Item = (&Label, &DimensionValue)> {
         self.0.iter()
     }
 
@@ -88,7 +89,7 @@ impl Decode for Dimensions {
         let mut dimensions = BTreeMap::new();
         for _ in 0..count {
             let axis: Label = r.value(field)?;
-            let value: Label = r.value(field)?;
+            let value: DimensionValue = r.value(field)?;
             if dimensions
                 .last_key_value()
                 .is_some_and(|(last, _)| *last >= axis)
@@ -112,7 +113,7 @@ impl serde::Serialize for Dimensions {
 impl<'de> serde::Deserialize<'de> for Dimensions {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         use serde::de::Error as _;
-        let map = BTreeMap::<Label, Label>::deserialize(deserializer)?;
+        let map = BTreeMap::<Label, DimensionValue>::deserialize(deserializer)?;
         if map.len() > Self::MAX_AXES {
             return Err(D::Error::custom(ValueError::TooManyDimensions));
         }

@@ -630,6 +630,41 @@ impl core::marker::Unpin for doubleentry::export::AccountRow
 impl core::marker::UnsafeUnpin for doubleentry::export::AccountRow
 impl core::panic::unwind_safe::RefUnwindSafe for doubleentry::export::AccountRow
 impl core::panic::unwind_safe::UnwindSafe for doubleentry::export::AccountRow
+#[non_exhaustive] pub struct doubleentry::export::Booking
+pub doubleentry::export::Booking::documents: alloc::vec::Vec<doubleentry::export::DocumentRow>
+pub doubleentry::export::Booking::entry: doubleentry::export::EntryRow
+pub doubleentry::export::Booking::pairs: alloc::vec::Vec<doubleentry::export::PairRow>
+pub doubleentry::export::Booking::postings: alloc::vec::Vec<doubleentry::export::PostingRow>
+pub doubleentry::export::Booking::rates: alloc::vec::Vec<doubleentry::export::RateRow>
+impl doubleentry::export::Booking
+pub fn doubleentry::export::Booking::into_rows(self) -> impl core::iter::traits::iterator::Iterator<Item = doubleentry::export::ExportRow>
+impl core::clone::Clone for doubleentry::export::Booking
+pub fn doubleentry::export::Booking::clone(&self) -> Self
+impl core::cmp::Eq for doubleentry::export::Booking
+impl core::cmp::PartialEq for doubleentry::export::Booking
+pub fn doubleentry::export::Booking::eq(&self, &Self) -> bool
+impl core::fmt::Debug for doubleentry::export::Booking
+pub fn doubleentry::export::Booking::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for doubleentry::export::Booking
+impl core::marker::Freeze for doubleentry::export::Booking
+impl core::marker::Send for doubleentry::export::Booking
+impl core::marker::Sync for doubleentry::export::Booking
+impl core::marker::Unpin for doubleentry::export::Booking
+impl core::marker::UnsafeUnpin for doubleentry::export::Booking
+impl core::panic::unwind_safe::RefUnwindSafe for doubleentry::export::Booking
+impl core::panic::unwind_safe::UnwindSafe for doubleentry::export::Booking
+pub struct doubleentry::export::BookingPages<'a, S, const P: u8>
+impl<'a, S: doubleentry::store::Store<P>, const P: u8> doubleentry::export::BookingPages<'a, S, P>
+pub async fn doubleentry::export::BookingPages<'a, S, P>::next_page(&mut self, u32) -> core::result::Result<core::option::Option<alloc::vec::Vec<doubleentry::export::Booking>>, doubleentry::Error>
+impl<'a, S: core::fmt::Debug, const P: u8> core::fmt::Debug for doubleentry::export::BookingPages<'a, S, P>
+pub fn doubleentry::export::BookingPages<'a, S, P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a, S, const P: u8> core::marker::Freeze for doubleentry::export::BookingPages<'a, S, P> where &'a doubleentry::Ledger<S, P>: core::marker::Freeze
+impl<'a, S, const P: u8> core::marker::Send for doubleentry::export::BookingPages<'a, S, P> where &'a doubleentry::Ledger<S, P>: core::marker::Send
+impl<'a, S, const P: u8> core::marker::Sync for doubleentry::export::BookingPages<'a, S, P> where &'a doubleentry::Ledger<S, P>: core::marker::Sync
+impl<'a, S, const P: u8> core::marker::Unpin for doubleentry::export::BookingPages<'a, S, P> where &'a doubleentry::Ledger<S, P>: core::marker::Unpin
+impl<'a, S, const P: u8> core::marker::UnsafeUnpin for doubleentry::export::BookingPages<'a, S, P> where &'a doubleentry::Ledger<S, P>: core::marker::UnsafeUnpin
+impl<'a, S, const P: u8> !core::panic::unwind_safe::RefUnwindSafe for doubleentry::export::BookingPages<'a, S, P>
+impl<'a, S, const P: u8> !core::panic::unwind_safe::UnwindSafe for doubleentry::export::BookingPages<'a, S, P>
 #[non_exhaustive] pub struct doubleentry::export::CurrencyRow
 pub doubleentry::export::CurrencyRow::actor: doubleentry::Label
 pub doubleentry::export::CurrencyRow::code: doubleentry::Currency
@@ -1170,27 +1205,6 @@ impl<const P: u8> core::marker::Unpin for doubleentry::log::ProvenBalance<P> whe
 impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::log::ProvenBalance<P> where doubleentry::Balance<P>: core::marker::UnsafeUnpin
 impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::log::ProvenBalance<P> where doubleentry::Balance<P>: core::panic::unwind_safe::RefUnwindSafe
 impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::log::ProvenBalance<P> where doubleentry::Balance<P>: core::panic::unwind_safe::UnwindSafe
-pub struct doubleentry::log::ReplayLeaf<'a>
-pub doubleentry::log::ReplayLeaf::bytes: &'a [u8]
-pub doubleentry::log::ReplayLeaf::fingerprint: core::option::Option<doubleentry::record::Fingerprint>
-pub doubleentry::log::ReplayLeaf::memo: core::option::Option<&'a doubleentry::store::MemoPlain>
-pub doubleentry::log::ReplayLeaf::position: u64
-impl<'a> core::clone::Clone for doubleentry::log::ReplayLeaf<'a>
-pub fn doubleentry::log::ReplayLeaf<'a>::clone(&self) -> Self
-impl<'a> core::cmp::Eq for doubleentry::log::ReplayLeaf<'a>
-impl<'a> core::cmp::PartialEq for doubleentry::log::ReplayLeaf<'a>
-pub fn doubleentry::log::ReplayLeaf<'a>::eq(&self, &Self) -> bool
-impl<'a> core::fmt::Debug for doubleentry::log::ReplayLeaf<'a>
-pub fn doubleentry::log::ReplayLeaf<'a>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl<'a> core::marker::Copy for doubleentry::log::ReplayLeaf<'a>
-impl<'a> core::marker::StructuralPartialEq for doubleentry::log::ReplayLeaf<'a>
-impl<'a> core::marker::Freeze for doubleentry::log::ReplayLeaf<'a>
-impl<'a> core::marker::Send for doubleentry::log::ReplayLeaf<'a>
-impl<'a> core::marker::Sync for doubleentry::log::ReplayLeaf<'a>
-impl<'a> core::marker::Unpin for doubleentry::log::ReplayLeaf<'a>
-impl<'a> core::marker::UnsafeUnpin for doubleentry::log::ReplayLeaf<'a>
-impl<'a> core::panic::unwind_safe::RefUnwindSafe for doubleentry::log::ReplayLeaf<'a>
-impl<'a> core::panic::unwind_safe::UnwindSafe for doubleentry::log::ReplayLeaf<'a>
 pub struct doubleentry::log::SealedBalanceProof<const P: u8>
 pub doubleentry::log::SealedBalanceProof::account_leaf: alloc::vec::Vec<u8>
 pub doubleentry::log::SealedBalanceProof::account_proof: doubleentry::log::InclusionProof
@@ -1768,6 +1782,10 @@ impl core::cmp::Ord for doubleentry::AccountPath
 pub fn doubleentry::AccountPath::cmp(&self, &Self) -> core::cmp::Ordering
 impl core::cmp::PartialEq for doubleentry::AccountPath
 pub fn doubleentry::AccountPath::eq(&self, &Self) -> bool
+impl core::cmp::PartialEq<&str> for doubleentry::AccountPath
+pub fn doubleentry::AccountPath::eq(&self, &&str) -> bool
+impl core::cmp::PartialEq<str> for doubleentry::AccountPath
+pub fn doubleentry::AccountPath::eq(&self, &str) -> bool
 impl core::cmp::PartialOrd for doubleentry::AccountPath
 pub fn doubleentry::AccountPath::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
 impl core::convert::From<&doubleentry::AccountPath> for doubleentry::AccountRef
@@ -2146,6 +2164,7 @@ pub fn doubleentry::Journal<P>::as_actor(self, impl core::convert::AsRef<str>) -
 pub fn doubleentry::Journal<P>::audit(&self) -> core::result::Result<doubleentry::AuditReport, doubleentry::Error>
 pub fn doubleentry::Journal<P>::balance<A>(&self, A, doubleentry::Currency, &doubleentry::BalanceQuery) -> core::result::Result<doubleentry::Balance<P>, doubleentry::Error> where A: core::convert::TryInto<doubleentry::AccountRef> + core::fmt::Display, <A as core::convert::TryInto>::Error: core::convert::Into<doubleentry::error::ValueError>
 pub fn doubleentry::Journal<P>::batch(&mut self, impl core::iter::traits::collect::IntoIterator<Item = doubleentry::BatchItem<P>>) -> core::result::Result<alloc::vec::Vec<doubleentry::BatchReceipt>, doubleentry::Error>
+pub fn doubleentry::Journal<P>::bookings(&self, impl core::convert::AsRef<str>, core::option::Option<doubleentry::TreeHead>) -> core::result::Result<alloc::vec::Vec<doubleentry::export::Booking>, doubleentry::Error>
 pub fn doubleentry::Journal<P>::check_assertion(&self, &doubleentry::report::BalanceAssertion<P>) -> core::result::Result<doubleentry::report::AssertionOutcome<P>, doubleentry::Error>
 pub fn doubleentry::Journal<P>::check_assertions(&self, &[doubleentry::report::BalanceAssertion<P>]) -> core::result::Result<alloc::vec::Vec<doubleentry::report::AssertionOutcome<P>>, doubleentry::Error>
 pub fn doubleentry::Journal<P>::clear(&mut self, &str, doubleentry::PostingRef, doubleentry::PostingRef, doubleentry::Amount<P>, time::date::Date) -> core::result::Result<doubleentry::Cleared, doubleentry::Error>
@@ -2161,13 +2180,13 @@ pub fn doubleentry::Journal<P>::entry_id(&self, &str) -> core::result::Result<do
 pub fn doubleentry::Journal<P>::erase_memo(&mut self, doubleentry::EntryId) -> core::result::Result<(), doubleentry::Error>
 pub fn doubleentry::Journal<P>::exponent(&self, doubleentry::Currency) -> core::option::Option<u8>
 pub fn doubleentry::Journal<P>::export(&self, doubleentry::export::ExportScope, core::option::Option<doubleentry::TreeHead>) -> core::result::Result<doubleentry::export::Export<'_, P>, doubleentry::Error>
-pub fn doubleentry::Journal<P>::from_log<'a>(&doubleentry::LedgerId, impl core::iter::traits::collect::IntoIterator<Item = doubleentry::log::ReplayLeaf<'a>>) -> core::result::Result<Self, doubleentry::Error>
+pub fn doubleentry::Journal<P>::from_log<'a>(&doubleentry::LedgerId, impl core::iter::traits::collect::IntoIterator<Item = doubleentry::ReplayLeaf<'a>>) -> core::result::Result<Self, doubleentry::Error>
 pub fn doubleentry::Journal<P>::head(&self) -> doubleentry::TreeHead
 pub fn doubleentry::Journal<P>::head_at(&self, u64) -> core::result::Result<doubleentry::TreeHead, doubleentry::Error>
 pub fn doubleentry::Journal<P>::hold(&self, doubleentry::EntryId) -> core::option::Option<doubleentry::HoldState<P>>
 pub fn doubleentry::Journal<P>::holds_due(&self, time::date::Date, doubleentry::PageRead<doubleentry::HoldCursor>) -> doubleentry::Page<doubleentry::HoldState<P>, doubleentry::HoldCursor>
 pub fn doubleentry::Journal<P>::id(&self) -> &doubleentry::LedgerId
-pub fn doubleentry::Journal<P>::leaves(&self) -> impl core::iter::traits::iterator::Iterator<Item = doubleentry::log::ReplayLeaf<'_>>
+pub fn doubleentry::Journal<P>::leaves(&self) -> impl core::iter::traits::iterator::Iterator<Item = doubleentry::ReplayLeaf<'_>>
 pub fn doubleentry::Journal<P>::memo(&self, doubleentry::EntryId) -> core::option::Option<alloc::string::String>
 pub fn doubleentry::Journal<P>::open(&mut self, impl core::convert::AsRef<str>, doubleentry::AccountKind, time::date::Date) -> core::result::Result<doubleentry::AccountHandle, doubleentry::Error>
 pub fn doubleentry::Journal<P>::open_items<A>(&self, A, doubleentry::Currency, &doubleentry::BalanceQuery) -> core::result::Result<alloc::vec::Vec<doubleentry::report::OpenItem<P>>, doubleentry::Error> where A: core::convert::TryInto<doubleentry::AccountRef> + core::fmt::Display, <A as core::convert::TryInto>::Error: core::convert::Into<doubleentry::error::ValueError>
@@ -2227,6 +2246,10 @@ impl core::cmp::Ord for doubleentry::Label
 pub fn doubleentry::Label::cmp(&self, &Self) -> core::cmp::Ordering
 impl core::cmp::PartialEq for doubleentry::Label
 pub fn doubleentry::Label::eq(&self, &Self) -> bool
+impl core::cmp::PartialEq<&str> for doubleentry::Label
+pub fn doubleentry::Label::eq(&self, &&str) -> bool
+impl core::cmp::PartialEq<str> for doubleentry::Label
+pub fn doubleentry::Label::eq(&self, &str) -> bool
 impl core::cmp::PartialOrd for doubleentry::Label
 pub fn doubleentry::Label::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
 impl core::convert::AsRef<str> for doubleentry::Label
@@ -2269,6 +2292,7 @@ pub fn doubleentry::Ledger<S, P>::as_actor(self, impl core::convert::AsRef<str>)
 pub async fn doubleentry::Ledger<S, P>::audit(&self) -> core::result::Result<doubleentry::AuditReport, doubleentry::Error>
 pub async fn doubleentry::Ledger<S, P>::balance<A>(&self, A, doubleentry::Currency, &doubleentry::BalanceQuery) -> core::result::Result<doubleentry::Balance<P>, doubleentry::Error> where A: core::convert::TryInto<doubleentry::AccountRef> + core::fmt::Display, <A as core::convert::TryInto>::Error: core::convert::Into<doubleentry::error::ValueError>
 pub async fn doubleentry::Ledger<S, P>::batch(&self, impl core::iter::traits::collect::IntoIterator<Item = doubleentry::BatchItem<P>>) -> core::result::Result<alloc::vec::Vec<doubleentry::BatchReceipt>, doubleentry::Error>
+pub async fn doubleentry::Ledger<S, P>::bookings(&self, impl core::convert::AsRef<str>, core::option::Option<doubleentry::TreeHead>) -> core::result::Result<doubleentry::export::BookingPages<'_, S, P>, doubleentry::Error>
 pub async fn doubleentry::Ledger<S, P>::check_assertion(&self, &doubleentry::report::BalanceAssertion<P>) -> core::result::Result<doubleentry::report::AssertionOutcome<P>, doubleentry::Error>
 pub async fn doubleentry::Ledger<S, P>::check_assertions(&self, &[doubleentry::report::BalanceAssertion<P>]) -> core::result::Result<alloc::vec::Vec<doubleentry::report::AssertionOutcome<P>>, doubleentry::Error>
 pub async fn doubleentry::Ledger<S, P>::clear(&self, &str, doubleentry::PostingRef, doubleentry::PostingRef, doubleentry::Amount<P>, time::date::Date) -> core::result::Result<doubleentry::Cleared, doubleentry::Error>
@@ -3217,7 +3241,9 @@ impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::
 #[non_exhaustive] pub struct doubleentry::report::OpenItem<const P: u8>
 pub doubleentry::report::OpenItem::applied: doubleentry::Amount<P>
 pub doubleentry::report::OpenItem::booking_date: time::date::Date
+pub doubleentry::report::OpenItem::dimensions: doubleentry::Dimensions
 pub doubleentry::report::OpenItem::entry: doubleentry::EntryId
+pub doubleentry::report::OpenItem::kind: core::option::Option<doubleentry::Label>
 pub doubleentry::report::OpenItem::original: doubleentry::Amount<P>
 pub doubleentry::report::OpenItem::position: u64
 pub doubleentry::report::OpenItem::posting: u16
@@ -3698,6 +3724,7 @@ pub doubleentry::store::IndexRow::EntryKey
 pub doubleentry::store::IndexRow::EntryKey::fingerprint: core::option::Option<doubleentry::record::Fingerprint>
 pub doubleentry::store::IndexRow::EntryKey::id: doubleentry::EntryId
 pub doubleentry::store::IndexRow::EntryKey::key: doubleentry::IdempotencyKey
+pub doubleentry::store::IndexRow::EntryKey::period: time::date::Date
 pub doubleentry::store::IndexRow::EntryKey::position: u64
 pub doubleentry::store::IndexRow::Period
 pub doubleentry::store::IndexRow::Period::end: time::date::Date
@@ -4440,6 +4467,7 @@ pub async fn doubleentry::store::MemoryStore<P>::erase_memo(&self, doubleentry::
 pub async fn doubleentry::store::MemoryStore<P>::holds(&self, &doubleentry::store::HoldRead) -> core::result::Result<doubleentry::Page<doubleentry::store::HoldRow<P>, doubleentry::HoldCursor>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::MemoryStore<P>::memo(&self, doubleentry::EntryId) -> core::result::Result<core::option::Option<doubleentry::store::Memo>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::MemoryStore<P>::open(&self) -> core::result::Result<doubleentry::store::LedgerInfo, doubleentry::store::StoreError>
+pub async fn doubleentry::store::MemoryStore<P>::period_entries(&self, &doubleentry::store::PeriodEntryRead) -> core::result::Result<doubleentry::Page<doubleentry::store::PeriodEntry, doubleentry::store::Position>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::MemoryStore<P>::postings(&self, &doubleentry::store::PostingRead) -> core::result::Result<doubleentry::Page<doubleentry::store::PostingLine<P>, doubleentry::store::PostingCursor>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::MemoryStore<P>::projection(&self, &doubleentry::store::ProjectionRead) -> core::result::Result<doubleentry::store::ProjectionPage<P>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::MemoryStore<P>::read_leaves(&self, &doubleentry::store::LeafRead) -> core::result::Result<doubleentry::Page<doubleentry::store::Leaf, doubleentry::store::Position>, doubleentry::store::StoreError>
@@ -4498,6 +4526,44 @@ impl<const P: u8> core::marker::Unpin for doubleentry::store::Outstanding<P> whe
 impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Outstanding<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin + core::marker::UnsafeUnpin
 impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Outstanding<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe + core::panic::unwind_safe::RefUnwindSafe
 impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Outstanding<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe + core::panic::unwind_safe::UnwindSafe
+pub struct doubleentry::store::PeriodEntry
+pub doubleentry::store::PeriodEntry::leaf: doubleentry::store::Leaf
+pub doubleentry::store::PeriodEntry::memo: doubleentry::store::Memo
+impl core::clone::Clone for doubleentry::store::PeriodEntry
+pub fn doubleentry::store::PeriodEntry::clone(&self) -> Self
+impl core::cmp::Eq for doubleentry::store::PeriodEntry
+impl core::cmp::PartialEq for doubleentry::store::PeriodEntry
+pub fn doubleentry::store::PeriodEntry::eq(&self, &Self) -> bool
+impl core::fmt::Debug for doubleentry::store::PeriodEntry
+pub fn doubleentry::store::PeriodEntry::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for doubleentry::store::PeriodEntry
+impl core::marker::Freeze for doubleentry::store::PeriodEntry
+impl core::marker::Send for doubleentry::store::PeriodEntry
+impl core::marker::Sync for doubleentry::store::PeriodEntry
+impl core::marker::Unpin for doubleentry::store::PeriodEntry
+impl core::marker::UnsafeUnpin for doubleentry::store::PeriodEntry
+impl core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::PeriodEntry
+impl core::panic::unwind_safe::UnwindSafe for doubleentry::store::PeriodEntry
+#[non_exhaustive] pub struct doubleentry::store::PeriodEntryRead
+pub doubleentry::store::PeriodEntryRead::page: doubleentry::PageRead<doubleentry::store::Position>
+pub doubleentry::store::PeriodEntryRead::period: doubleentry::PeriodId
+impl doubleentry::store::PeriodEntryRead
+pub const fn doubleentry::store::PeriodEntryRead::new(doubleentry::PeriodId, doubleentry::PageRead<doubleentry::store::Position>) -> Self
+impl core::clone::Clone for doubleentry::store::PeriodEntryRead
+pub fn doubleentry::store::PeriodEntryRead::clone(&self) -> Self
+impl core::cmp::Eq for doubleentry::store::PeriodEntryRead
+impl core::cmp::PartialEq for doubleentry::store::PeriodEntryRead
+pub fn doubleentry::store::PeriodEntryRead::eq(&self, &Self) -> bool
+impl core::fmt::Debug for doubleentry::store::PeriodEntryRead
+pub fn doubleentry::store::PeriodEntryRead::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for doubleentry::store::PeriodEntryRead
+impl core::marker::Freeze for doubleentry::store::PeriodEntryRead
+impl core::marker::Send for doubleentry::store::PeriodEntryRead
+impl core::marker::Sync for doubleentry::store::PeriodEntryRead
+impl core::marker::Unpin for doubleentry::store::PeriodEntryRead
+impl core::marker::UnsafeUnpin for doubleentry::store::PeriodEntryRead
+impl core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::PeriodEntryRead
+impl core::panic::unwind_safe::UnwindSafe for doubleentry::store::PeriodEntryRead
 pub struct doubleentry::store::PeriodView<const P: u8>
 pub doubleentry::store::PeriodView::end: time::date::Date
 pub doubleentry::store::PeriodView::id: doubleentry::PeriodId
@@ -4520,6 +4586,9 @@ impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::PeriodView<P
 impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::PeriodView<P> where core::option::Option<doubleentry::SealReceipt<P>>: core::panic::unwind_safe::RefUnwindSafe
 impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::PeriodView<P> where core::option::Option<doubleentry::SealReceipt<P>>: core::panic::unwind_safe::UnwindSafe
 pub struct doubleentry::store::Postgres
+impl doubleentry::store::Postgres
+pub fn doubleentry::store::Postgres::balance_check_query(&str) -> core::result::Result<alloc::string::String, doubleentry::store::StoreError>
+pub fn doubleentry::store::Postgres::turnover_query(&str) -> core::result::Result<alloc::string::String, doubleentry::store::StoreError>
 impl doubleentry::store::Postgres
 pub fn doubleentry::store::Postgres::runtime_grants(&str, &str) -> core::result::Result<alloc::vec::Vec<alloc::string::String>, doubleentry::store::StoreError>
 impl core::clone::Clone for doubleentry::store::Postgres
@@ -4589,7 +4658,7 @@ impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store
 impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::PostingLine<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe + core::panic::unwind_safe::UnwindSafe, doubleentry::Balance<P>: core::panic::unwind_safe::UnwindSafe
 pub struct doubleentry::store::PostingRead
 pub doubleentry::store::PostingRead::booking: core::option::Option<core::ops::range::RangeInclusive<time::date::Date>>
-pub doubleentry::store::PostingRead::dimensions: alloc::vec::Vec<(doubleentry::Label, doubleentry::Label)>
+pub doubleentry::store::PostingRead::dimensions: alloc::vec::Vec<(doubleentry::Label, doubleentry::DimensionValue)>
 pub doubleentry::store::PostingRead::key: doubleentry::store::BalanceKey
 pub doubleentry::store::PostingRead::kinds: doubleentry::store::KindFilter
 pub doubleentry::store::PostingRead::order: doubleentry::store::PostingOrder
@@ -4686,7 +4755,7 @@ impl core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::ProjectionR
 impl core::panic::unwind_safe::UnwindSafe for doubleentry::store::ProjectionRow
 pub struct doubleentry::store::Replayer<const P: u8>
 impl<const P: u8> doubleentry::store::Replayer<P>
-pub fn doubleentry::store::Replayer<P>::feed(&mut self, doubleentry::log::ReplayLeaf<'_>) -> core::result::Result<(), doubleentry::error::AuditFailure>
+pub fn doubleentry::store::Replayer<P>::feed(&mut self, doubleentry::ReplayLeaf<'_>) -> core::result::Result<(), doubleentry::error::AuditFailure>
 pub fn doubleentry::store::Replayer<P>::finish(&self, &doubleentry::store::StoreProjection) -> core::result::Result<doubleentry::AuditReport, doubleentry::error::AuditFailure>
 pub fn doubleentry::store::Replayer<P>::head(&self) -> doubleentry::TreeHead
 pub fn doubleentry::store::Replayer<P>::new(&doubleentry::LedgerId) -> Self
@@ -4824,6 +4893,9 @@ impl core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::SqlOptions
 impl core::panic::unwind_safe::UnwindSafe for doubleentry::store::SqlOptions
 pub struct doubleentry::store::SqlStore<D: doubleentry::store::Dialect, const P: u8>
 impl<D: doubleentry::store::Dialect, const P: u8> doubleentry::store::SqlStore<D, P>
+pub fn doubleentry::store::SqlStore<D, P>::balance_check_query(&self) -> alloc::string::String
+pub fn doubleentry::store::SqlStore<D, P>::turnover_query(&self) -> alloc::string::String
+impl<D: doubleentry::store::Dialect, const P: u8> doubleentry::store::SqlStore<D, P>
 pub async fn doubleentry::store::SqlStore<D, P>::close(&self)
 impl<const P: u8> doubleentry::store::SqlStore<doubleentry::store::Postgres, P>
 pub async fn doubleentry::store::SqlStore<doubleentry::store::Postgres, P>::grant_runtime(&self, &str) -> core::result::Result<(), doubleentry::store::StoreError>
@@ -4851,6 +4923,7 @@ pub async fn doubleentry::store::SqlStore<D, P>::erase_memo(&self, doubleentry::
 pub async fn doubleentry::store::SqlStore<D, P>::holds(&self, &doubleentry::store::HoldRead) -> core::result::Result<doubleentry::Page<doubleentry::store::HoldRow<P>, doubleentry::HoldCursor>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::SqlStore<D, P>::memo(&self, doubleentry::EntryId) -> core::result::Result<core::option::Option<doubleentry::store::Memo>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::SqlStore<D, P>::open(&self) -> core::result::Result<doubleentry::store::LedgerInfo, doubleentry::store::StoreError>
+pub async fn doubleentry::store::SqlStore<D, P>::period_entries(&self, &doubleentry::store::PeriodEntryRead) -> core::result::Result<doubleentry::Page<doubleentry::store::PeriodEntry, doubleentry::store::Position>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::SqlStore<D, P>::postings(&self, &doubleentry::store::PostingRead) -> core::result::Result<doubleentry::Page<doubleentry::store::PostingLine<P>, doubleentry::store::PostingCursor>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::SqlStore<D, P>::projection(&self, &doubleentry::store::ProjectionRead) -> core::result::Result<doubleentry::store::ProjectionPage<P>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::SqlStore<D, P>::read_leaves(&self, &doubleentry::store::LeafRead) -> core::result::Result<doubleentry::Page<doubleentry::store::Leaf, doubleentry::store::Position>, doubleentry::store::StoreError>
@@ -4867,6 +4940,9 @@ impl<D, const P: u8> core::marker::UnsafeUnpin for doubleentry::store::SqlStore<
 impl<D, const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::SqlStore<D, P> where alloc::rcs::arc::Arc<Inner<D>>: core::panic::unwind_safe::RefUnwindSafe
 impl<D, const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::SqlStore<D, P> where alloc::rcs::arc::Arc<Inner<D>>: core::panic::unwind_safe::UnwindSafe
 pub struct doubleentry::store::Sqlite
+impl doubleentry::store::Sqlite
+pub fn doubleentry::store::Sqlite::balance_check_query() -> alloc::string::String
+pub fn doubleentry::store::Sqlite::turnover_query() -> alloc::string::String
 impl core::clone::Clone for doubleentry::store::Sqlite
 pub fn doubleentry::store::Sqlite::clone(&self) -> Self
 impl core::fmt::Debug for doubleentry::store::Sqlite
@@ -5139,6 +5215,7 @@ pub fn doubleentry::store::Store::erase_memo(&self, doubleentry::EntryId) -> imp
 pub fn doubleentry::store::Store::holds(&self, &doubleentry::store::HoldRead) -> impl core::future::future::Future<Output = core::result::Result<doubleentry::Page<doubleentry::store::HoldRow<P>, doubleentry::HoldCursor>, doubleentry::store::StoreError>> + core::marker::Send
 pub fn doubleentry::store::Store::memo(&self, doubleentry::EntryId) -> impl core::future::future::Future<Output = core::result::Result<core::option::Option<doubleentry::store::Memo>, doubleentry::store::StoreError>> + core::marker::Send
 pub fn doubleentry::store::Store::open(&self) -> impl core::future::future::Future<Output = core::result::Result<doubleentry::store::LedgerInfo, doubleentry::store::StoreError>> + core::marker::Send
+pub fn doubleentry::store::Store::period_entries(&self, &doubleentry::store::PeriodEntryRead) -> impl core::future::future::Future<Output = core::result::Result<doubleentry::Page<doubleentry::store::PeriodEntry, doubleentry::store::Position>, doubleentry::store::StoreError>> + core::marker::Send
 pub fn doubleentry::store::Store::postings(&self, &doubleentry::store::PostingRead) -> impl core::future::future::Future<Output = core::result::Result<doubleentry::Page<doubleentry::store::PostingLine<P>, doubleentry::store::PostingCursor>, doubleentry::store::StoreError>> + core::marker::Send
 pub fn doubleentry::store::Store::projection(&self, &doubleentry::store::ProjectionRead) -> impl core::future::future::Future<Output = core::result::Result<doubleentry::store::ProjectionPage<P>, doubleentry::store::StoreError>> + core::marker::Send
 pub fn doubleentry::store::Store::read_leaves(&self, &doubleentry::store::LeafRead) -> impl core::future::future::Future<Output = core::result::Result<doubleentry::Page<doubleentry::store::Leaf, doubleentry::store::Position>, doubleentry::store::StoreError>> + core::marker::Send
@@ -5158,6 +5235,7 @@ pub async fn doubleentry::store::SqlStore<D, P>::erase_memo(&self, doubleentry::
 pub async fn doubleentry::store::SqlStore<D, P>::holds(&self, &doubleentry::store::HoldRead) -> core::result::Result<doubleentry::Page<doubleentry::store::HoldRow<P>, doubleentry::HoldCursor>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::SqlStore<D, P>::memo(&self, doubleentry::EntryId) -> core::result::Result<core::option::Option<doubleentry::store::Memo>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::SqlStore<D, P>::open(&self) -> core::result::Result<doubleentry::store::LedgerInfo, doubleentry::store::StoreError>
+pub async fn doubleentry::store::SqlStore<D, P>::period_entries(&self, &doubleentry::store::PeriodEntryRead) -> core::result::Result<doubleentry::Page<doubleentry::store::PeriodEntry, doubleentry::store::Position>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::SqlStore<D, P>::postings(&self, &doubleentry::store::PostingRead) -> core::result::Result<doubleentry::Page<doubleentry::store::PostingLine<P>, doubleentry::store::PostingCursor>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::SqlStore<D, P>::projection(&self, &doubleentry::store::ProjectionRead) -> core::result::Result<doubleentry::store::ProjectionPage<P>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::SqlStore<D, P>::read_leaves(&self, &doubleentry::store::LeafRead) -> core::result::Result<doubleentry::Page<doubleentry::store::Leaf, doubleentry::store::Position>, doubleentry::store::StoreError>
@@ -5177,6 +5255,7 @@ pub async fn doubleentry::testing::Flaky<S>::erase_memo(&self, doubleentry::Entr
 pub async fn doubleentry::testing::Flaky<S>::holds(&self, &doubleentry::store::HoldRead) -> core::result::Result<doubleentry::Page<doubleentry::store::HoldRow<P>, doubleentry::HoldCursor>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::Flaky<S>::memo(&self, doubleentry::EntryId) -> core::result::Result<core::option::Option<doubleentry::store::Memo>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::Flaky<S>::open(&self) -> core::result::Result<doubleentry::store::LedgerInfo, doubleentry::store::StoreError>
+pub async fn doubleentry::testing::Flaky<S>::period_entries(&self, &doubleentry::store::PeriodEntryRead) -> core::result::Result<doubleentry::Page<doubleentry::store::PeriodEntry, doubleentry::store::Position>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::Flaky<S>::postings(&self, &doubleentry::store::PostingRead) -> core::result::Result<doubleentry::Page<doubleentry::store::PostingLine<P>, doubleentry::store::PostingCursor>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::Flaky<S>::projection(&self, &doubleentry::store::ProjectionRead) -> core::result::Result<doubleentry::store::ProjectionPage<P>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::Flaky<S>::read_leaves(&self, &doubleentry::store::LeafRead) -> core::result::Result<doubleentry::Page<doubleentry::store::Leaf, doubleentry::store::Position>, doubleentry::store::StoreError>
@@ -5196,6 +5275,7 @@ pub async fn doubleentry::store::MemoryStore<P>::erase_memo(&self, doubleentry::
 pub async fn doubleentry::store::MemoryStore<P>::holds(&self, &doubleentry::store::HoldRead) -> core::result::Result<doubleentry::Page<doubleentry::store::HoldRow<P>, doubleentry::HoldCursor>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::MemoryStore<P>::memo(&self, doubleentry::EntryId) -> core::result::Result<core::option::Option<doubleentry::store::Memo>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::MemoryStore<P>::open(&self) -> core::result::Result<doubleentry::store::LedgerInfo, doubleentry::store::StoreError>
+pub async fn doubleentry::store::MemoryStore<P>::period_entries(&self, &doubleentry::store::PeriodEntryRead) -> core::result::Result<doubleentry::Page<doubleentry::store::PeriodEntry, doubleentry::store::Position>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::MemoryStore<P>::postings(&self, &doubleentry::store::PostingRead) -> core::result::Result<doubleentry::Page<doubleentry::store::PostingLine<P>, doubleentry::store::PostingCursor>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::MemoryStore<P>::projection(&self, &doubleentry::store::ProjectionRead) -> core::result::Result<doubleentry::store::ProjectionPage<P>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::MemoryStore<P>::read_leaves(&self, &doubleentry::store::LeafRead) -> core::result::Result<doubleentry::Page<doubleentry::store::Leaf, doubleentry::store::Position>, doubleentry::store::StoreError>
@@ -5215,6 +5295,7 @@ pub async fn doubleentry::testing::BrokenStore<P>::erase_memo(&self, doubleentry
 pub async fn doubleentry::testing::BrokenStore<P>::holds(&self, &doubleentry::store::HoldRead) -> core::result::Result<doubleentry::Page<doubleentry::store::HoldRow<P>, doubleentry::HoldCursor>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::BrokenStore<P>::memo(&self, doubleentry::EntryId) -> core::result::Result<core::option::Option<doubleentry::store::Memo>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::BrokenStore<P>::open(&self) -> core::result::Result<doubleentry::store::LedgerInfo, doubleentry::store::StoreError>
+pub async fn doubleentry::testing::BrokenStore<P>::period_entries(&self, &doubleentry::store::PeriodEntryRead) -> core::result::Result<doubleentry::Page<doubleentry::store::PeriodEntry, doubleentry::store::Position>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::BrokenStore<P>::postings(&self, &doubleentry::store::PostingRead) -> core::result::Result<doubleentry::Page<doubleentry::store::PostingLine<P>, doubleentry::store::PostingCursor>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::BrokenStore<P>::projection(&self, &doubleentry::store::ProjectionRead) -> core::result::Result<doubleentry::store::ProjectionPage<P>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::BrokenStore<P>::read_leaves(&self, &doubleentry::store::LeafRead) -> core::result::Result<doubleentry::Page<doubleentry::store::Leaf, doubleentry::store::Position>, doubleentry::store::StoreError>
@@ -5278,6 +5359,7 @@ pub async fn doubleentry::testing::BrokenStore<P>::erase_memo(&self, doubleentry
 pub async fn doubleentry::testing::BrokenStore<P>::holds(&self, &doubleentry::store::HoldRead) -> core::result::Result<doubleentry::Page<doubleentry::store::HoldRow<P>, doubleentry::HoldCursor>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::BrokenStore<P>::memo(&self, doubleentry::EntryId) -> core::result::Result<core::option::Option<doubleentry::store::Memo>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::BrokenStore<P>::open(&self) -> core::result::Result<doubleentry::store::LedgerInfo, doubleentry::store::StoreError>
+pub async fn doubleentry::testing::BrokenStore<P>::period_entries(&self, &doubleentry::store::PeriodEntryRead) -> core::result::Result<doubleentry::Page<doubleentry::store::PeriodEntry, doubleentry::store::Position>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::BrokenStore<P>::postings(&self, &doubleentry::store::PostingRead) -> core::result::Result<doubleentry::Page<doubleentry::store::PostingLine<P>, doubleentry::store::PostingCursor>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::BrokenStore<P>::projection(&self, &doubleentry::store::ProjectionRead) -> core::result::Result<doubleentry::store::ProjectionPage<P>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::BrokenStore<P>::read_leaves(&self, &doubleentry::store::LeafRead) -> core::result::Result<doubleentry::Page<doubleentry::store::Leaf, doubleentry::store::Position>, doubleentry::store::StoreError>
@@ -5359,6 +5441,7 @@ pub async fn doubleentry::testing::Flaky<S>::erase_memo(&self, doubleentry::Entr
 pub async fn doubleentry::testing::Flaky<S>::holds(&self, &doubleentry::store::HoldRead) -> core::result::Result<doubleentry::Page<doubleentry::store::HoldRow<P>, doubleentry::HoldCursor>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::Flaky<S>::memo(&self, doubleentry::EntryId) -> core::result::Result<core::option::Option<doubleentry::store::Memo>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::Flaky<S>::open(&self) -> core::result::Result<doubleentry::store::LedgerInfo, doubleentry::store::StoreError>
+pub async fn doubleentry::testing::Flaky<S>::period_entries(&self, &doubleentry::store::PeriodEntryRead) -> core::result::Result<doubleentry::Page<doubleentry::store::PeriodEntry, doubleentry::store::Position>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::Flaky<S>::postings(&self, &doubleentry::store::PostingRead) -> core::result::Result<doubleentry::Page<doubleentry::store::PostingLine<P>, doubleentry::store::PostingCursor>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::Flaky<S>::projection(&self, &doubleentry::store::ProjectionRead) -> core::result::Result<doubleentry::store::ProjectionPage<P>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::Flaky<S>::read_leaves(&self, &doubleentry::store::LeafRead) -> core::result::Result<doubleentry::Page<doubleentry::store::Leaf, doubleentry::store::Position>, doubleentry::store::StoreError>
@@ -7003,6 +7086,10 @@ impl core::cmp::Ord for doubleentry::AccountPath
 pub fn doubleentry::AccountPath::cmp(&self, &Self) -> core::cmp::Ordering
 impl core::cmp::PartialEq for doubleentry::AccountPath
 pub fn doubleentry::AccountPath::eq(&self, &Self) -> bool
+impl core::cmp::PartialEq<&str> for doubleentry::AccountPath
+pub fn doubleentry::AccountPath::eq(&self, &&str) -> bool
+impl core::cmp::PartialEq<str> for doubleentry::AccountPath
+pub fn doubleentry::AccountPath::eq(&self, &str) -> bool
 impl core::cmp::PartialOrd for doubleentry::AccountPath
 pub fn doubleentry::AccountPath::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
 impl core::convert::From<&doubleentry::AccountPath> for doubleentry::AccountRef
@@ -7340,15 +7427,62 @@ impl core::marker::Unpin for doubleentry::Currency
 impl core::marker::UnsafeUnpin for doubleentry::Currency
 impl core::panic::unwind_safe::RefUnwindSafe for doubleentry::Currency
 impl core::panic::unwind_safe::UnwindSafe for doubleentry::Currency
+pub struct doubleentry::DimensionValue(_)
+impl doubleentry::DimensionValue
+pub const doubleentry::DimensionValue::MAX_CHARS: usize
+pub fn doubleentry::DimensionValue::as_str(&self) -> &str
+pub fn doubleentry::DimensionValue::new(impl core::convert::AsRef<str>) -> core::result::Result<Self, doubleentry::error::ValueError>
+impl core::clone::Clone for doubleentry::DimensionValue
+pub fn doubleentry::DimensionValue::clone(&self) -> Self
+impl core::cmp::Eq for doubleentry::DimensionValue
+impl core::cmp::Ord for doubleentry::DimensionValue
+pub fn doubleentry::DimensionValue::cmp(&self, &Self) -> core::cmp::Ordering
+impl core::cmp::PartialEq for doubleentry::DimensionValue
+pub fn doubleentry::DimensionValue::eq(&self, &Self) -> bool
+impl core::cmp::PartialEq<&str> for doubleentry::DimensionValue
+pub fn doubleentry::DimensionValue::eq(&self, &&str) -> bool
+impl core::cmp::PartialEq<str> for doubleentry::DimensionValue
+pub fn doubleentry::DimensionValue::eq(&self, &str) -> bool
+impl core::cmp::PartialOrd for doubleentry::DimensionValue
+pub fn doubleentry::DimensionValue::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
+impl core::convert::AsRef<str> for doubleentry::DimensionValue
+pub fn doubleentry::DimensionValue::as_ref(&self) -> &str
+impl core::convert::TryFrom<&str> for doubleentry::DimensionValue
+pub type doubleentry::DimensionValue::Error = doubleentry::error::ValueError
+pub fn doubleentry::DimensionValue::try_from(&str) -> core::result::Result<Self, Self::Error>
+impl core::convert::TryFrom<alloc::string::String> for doubleentry::DimensionValue
+pub type doubleentry::DimensionValue::Error = doubleentry::error::ValueError
+pub fn doubleentry::DimensionValue::try_from(alloc::string::String) -> core::result::Result<Self, Self::Error>
+impl core::fmt::Debug for doubleentry::DimensionValue
+pub fn doubleentry::DimensionValue::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for doubleentry::DimensionValue
+pub fn doubleentry::DimensionValue::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for doubleentry::DimensionValue
+pub fn doubleentry::DimensionValue::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::StructuralPartialEq for doubleentry::DimensionValue
+impl core::str::traits::FromStr for doubleentry::DimensionValue
+pub type doubleentry::DimensionValue::Err = doubleentry::error::ValueError
+pub fn doubleentry::DimensionValue::from_str(&str) -> core::result::Result<Self, Self::Err>
+impl serde_core::ser::Serialize for doubleentry::DimensionValue
+pub fn doubleentry::DimensionValue::serialize<S: serde_core::ser::Serializer>(&self, S) -> core::result::Result<<S as serde_core::ser::Serializer>::Ok, <S as serde_core::ser::Serializer>::Error>
+impl<'de> serde_core::de::Deserialize<'de> for doubleentry::DimensionValue
+pub fn doubleentry::DimensionValue::deserialize<D: serde_core::de::Deserializer<'de>>(D) -> core::result::Result<Self, <D as serde_core::de::Deserializer>::Error>
+impl core::marker::Freeze for doubleentry::DimensionValue
+impl core::marker::Send for doubleentry::DimensionValue
+impl core::marker::Sync for doubleentry::DimensionValue
+impl core::marker::Unpin for doubleentry::DimensionValue
+impl core::marker::UnsafeUnpin for doubleentry::DimensionValue
+impl core::panic::unwind_safe::RefUnwindSafe for doubleentry::DimensionValue
+impl core::panic::unwind_safe::UnwindSafe for doubleentry::DimensionValue
 pub struct doubleentry::Dimensions(_)
 impl doubleentry::Dimensions
 pub const doubleentry::Dimensions::MAX_AXES: usize
-pub fn doubleentry::Dimensions::get(&self, &doubleentry::Label) -> core::option::Option<&doubleentry::Label>
+pub fn doubleentry::Dimensions::get(&self, &doubleentry::Label) -> core::option::Option<&doubleentry::DimensionValue>
 pub fn doubleentry::Dimensions::is_empty(&self) -> bool
-pub fn doubleentry::Dimensions::iter(&self) -> impl core::iter::traits::exact_size::ExactSizeIterator<Item = (&doubleentry::Label, &doubleentry::Label)>
+pub fn doubleentry::Dimensions::iter(&self) -> impl core::iter::traits::exact_size::ExactSizeIterator<Item = (&doubleentry::Label, &doubleentry::DimensionValue)>
 pub fn doubleentry::Dimensions::len(&self) -> usize
 pub const fn doubleentry::Dimensions::new() -> Self
-pub fn doubleentry::Dimensions::with(self, doubleentry::Label, doubleentry::Label) -> core::result::Result<Self, doubleentry::error::ValueError>
+pub fn doubleentry::Dimensions::with(self, doubleentry::Label, doubleentry::DimensionValue) -> core::result::Result<Self, doubleentry::error::ValueError>
 impl core::clone::Clone for doubleentry::Dimensions
 pub fn doubleentry::Dimensions::clone(&self) -> Self
 impl core::cmp::Eq for doubleentry::Dimensions
@@ -7617,6 +7751,7 @@ pub fn doubleentry::Journal<P>::as_actor(self, impl core::convert::AsRef<str>) -
 pub fn doubleentry::Journal<P>::audit(&self) -> core::result::Result<doubleentry::AuditReport, doubleentry::Error>
 pub fn doubleentry::Journal<P>::balance<A>(&self, A, doubleentry::Currency, &doubleentry::BalanceQuery) -> core::result::Result<doubleentry::Balance<P>, doubleentry::Error> where A: core::convert::TryInto<doubleentry::AccountRef> + core::fmt::Display, <A as core::convert::TryInto>::Error: core::convert::Into<doubleentry::error::ValueError>
 pub fn doubleentry::Journal<P>::batch(&mut self, impl core::iter::traits::collect::IntoIterator<Item = doubleentry::BatchItem<P>>) -> core::result::Result<alloc::vec::Vec<doubleentry::BatchReceipt>, doubleentry::Error>
+pub fn doubleentry::Journal<P>::bookings(&self, impl core::convert::AsRef<str>, core::option::Option<doubleentry::TreeHead>) -> core::result::Result<alloc::vec::Vec<doubleentry::export::Booking>, doubleentry::Error>
 pub fn doubleentry::Journal<P>::check_assertion(&self, &doubleentry::report::BalanceAssertion<P>) -> core::result::Result<doubleentry::report::AssertionOutcome<P>, doubleentry::Error>
 pub fn doubleentry::Journal<P>::check_assertions(&self, &[doubleentry::report::BalanceAssertion<P>]) -> core::result::Result<alloc::vec::Vec<doubleentry::report::AssertionOutcome<P>>, doubleentry::Error>
 pub fn doubleentry::Journal<P>::clear(&mut self, &str, doubleentry::PostingRef, doubleentry::PostingRef, doubleentry::Amount<P>, time::date::Date) -> core::result::Result<doubleentry::Cleared, doubleentry::Error>
@@ -7632,13 +7767,13 @@ pub fn doubleentry::Journal<P>::entry_id(&self, &str) -> core::result::Result<do
 pub fn doubleentry::Journal<P>::erase_memo(&mut self, doubleentry::EntryId) -> core::result::Result<(), doubleentry::Error>
 pub fn doubleentry::Journal<P>::exponent(&self, doubleentry::Currency) -> core::option::Option<u8>
 pub fn doubleentry::Journal<P>::export(&self, doubleentry::export::ExportScope, core::option::Option<doubleentry::TreeHead>) -> core::result::Result<doubleentry::export::Export<'_, P>, doubleentry::Error>
-pub fn doubleentry::Journal<P>::from_log<'a>(&doubleentry::LedgerId, impl core::iter::traits::collect::IntoIterator<Item = doubleentry::log::ReplayLeaf<'a>>) -> core::result::Result<Self, doubleentry::Error>
+pub fn doubleentry::Journal<P>::from_log<'a>(&doubleentry::LedgerId, impl core::iter::traits::collect::IntoIterator<Item = doubleentry::ReplayLeaf<'a>>) -> core::result::Result<Self, doubleentry::Error>
 pub fn doubleentry::Journal<P>::head(&self) -> doubleentry::TreeHead
 pub fn doubleentry::Journal<P>::head_at(&self, u64) -> core::result::Result<doubleentry::TreeHead, doubleentry::Error>
 pub fn doubleentry::Journal<P>::hold(&self, doubleentry::EntryId) -> core::option::Option<doubleentry::HoldState<P>>
 pub fn doubleentry::Journal<P>::holds_due(&self, time::date::Date, doubleentry::PageRead<doubleentry::HoldCursor>) -> doubleentry::Page<doubleentry::HoldState<P>, doubleentry::HoldCursor>
 pub fn doubleentry::Journal<P>::id(&self) -> &doubleentry::LedgerId
-pub fn doubleentry::Journal<P>::leaves(&self) -> impl core::iter::traits::iterator::Iterator<Item = doubleentry::log::ReplayLeaf<'_>>
+pub fn doubleentry::Journal<P>::leaves(&self) -> impl core::iter::traits::iterator::Iterator<Item = doubleentry::ReplayLeaf<'_>>
 pub fn doubleentry::Journal<P>::memo(&self, doubleentry::EntryId) -> core::option::Option<alloc::string::String>
 pub fn doubleentry::Journal<P>::open(&mut self, impl core::convert::AsRef<str>, doubleentry::AccountKind, time::date::Date) -> core::result::Result<doubleentry::AccountHandle, doubleentry::Error>
 pub fn doubleentry::Journal<P>::open_items<A>(&self, A, doubleentry::Currency, &doubleentry::BalanceQuery) -> core::result::Result<alloc::vec::Vec<doubleentry::report::OpenItem<P>>, doubleentry::Error> where A: core::convert::TryInto<doubleentry::AccountRef> + core::fmt::Display, <A as core::convert::TryInto>::Error: core::convert::Into<doubleentry::error::ValueError>
@@ -7698,6 +7833,10 @@ impl core::cmp::Ord for doubleentry::Label
 pub fn doubleentry::Label::cmp(&self, &Self) -> core::cmp::Ordering
 impl core::cmp::PartialEq for doubleentry::Label
 pub fn doubleentry::Label::eq(&self, &Self) -> bool
+impl core::cmp::PartialEq<&str> for doubleentry::Label
+pub fn doubleentry::Label::eq(&self, &&str) -> bool
+impl core::cmp::PartialEq<str> for doubleentry::Label
+pub fn doubleentry::Label::eq(&self, &str) -> bool
 impl core::cmp::PartialOrd for doubleentry::Label
 pub fn doubleentry::Label::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
 impl core::convert::AsRef<str> for doubleentry::Label
@@ -7740,6 +7879,7 @@ pub fn doubleentry::Ledger<S, P>::as_actor(self, impl core::convert::AsRef<str>)
 pub async fn doubleentry::Ledger<S, P>::audit(&self) -> core::result::Result<doubleentry::AuditReport, doubleentry::Error>
 pub async fn doubleentry::Ledger<S, P>::balance<A>(&self, A, doubleentry::Currency, &doubleentry::BalanceQuery) -> core::result::Result<doubleentry::Balance<P>, doubleentry::Error> where A: core::convert::TryInto<doubleentry::AccountRef> + core::fmt::Display, <A as core::convert::TryInto>::Error: core::convert::Into<doubleentry::error::ValueError>
 pub async fn doubleentry::Ledger<S, P>::batch(&self, impl core::iter::traits::collect::IntoIterator<Item = doubleentry::BatchItem<P>>) -> core::result::Result<alloc::vec::Vec<doubleentry::BatchReceipt>, doubleentry::Error>
+pub async fn doubleentry::Ledger<S, P>::bookings(&self, impl core::convert::AsRef<str>, core::option::Option<doubleentry::TreeHead>) -> core::result::Result<doubleentry::export::BookingPages<'_, S, P>, doubleentry::Error>
 pub async fn doubleentry::Ledger<S, P>::check_assertion(&self, &doubleentry::report::BalanceAssertion<P>) -> core::result::Result<doubleentry::report::AssertionOutcome<P>, doubleentry::Error>
 pub async fn doubleentry::Ledger<S, P>::check_assertions(&self, &[doubleentry::report::BalanceAssertion<P>]) -> core::result::Result<alloc::vec::Vec<doubleentry::report::AssertionOutcome<P>>, doubleentry::Error>
 pub async fn doubleentry::Ledger<S, P>::clear(&self, &str, doubleentry::PostingRef, doubleentry::PostingRef, doubleentry::Amount<P>, time::date::Date) -> core::result::Result<doubleentry::Cleared, doubleentry::Error>
@@ -7980,7 +8120,7 @@ pub const fn doubleentry::Posting<P>::amount(&self) -> doubleentry::Amount<P>
 pub fn doubleentry::Posting<P>::credit<A>(A, doubleentry::Amount<P>, doubleentry::Currency) -> Self where A: core::convert::TryInto<doubleentry::AccountRef>, <A as core::convert::TryInto>::Error: core::convert::Into<doubleentry::error::ValueError>
 pub const fn doubleentry::Posting<P>::currency(&self) -> doubleentry::Currency
 pub fn doubleentry::Posting<P>::debit<A>(A, doubleentry::Amount<P>, doubleentry::Currency) -> Self where A: core::convert::TryInto<doubleentry::AccountRef>, <A as core::convert::TryInto>::Error: core::convert::Into<doubleentry::error::ValueError>
-pub fn doubleentry::Posting<P>::dimension<X, Y>(self, X, Y) -> Self where X: core::convert::TryInto<doubleentry::Label>, <X as core::convert::TryInto>::Error: core::convert::Into<doubleentry::error::ValueError>, Y: core::convert::TryInto<doubleentry::Label>, <Y as core::convert::TryInto>::Error: core::convert::Into<doubleentry::error::ValueError>
+pub fn doubleentry::Posting<P>::dimension<X, Y>(self, X, Y) -> Self where X: core::convert::TryInto<doubleentry::Label>, <X as core::convert::TryInto>::Error: core::convert::Into<doubleentry::error::ValueError>, Y: core::convert::TryInto<doubleentry::DimensionValue>, <Y as core::convert::TryInto>::Error: core::convert::Into<doubleentry::error::ValueError>
 pub fn doubleentry::Posting<P>::dimensions(self, doubleentry::Dimensions) -> Self
 pub const fn doubleentry::Posting<P>::get_dimensions(&self) -> &doubleentry::Dimensions
 pub const fn doubleentry::Posting<P>::get_layer(&self) -> doubleentry::Layer
@@ -8097,6 +8237,31 @@ impl core::marker::Unpin for doubleentry::Recorded
 impl core::marker::UnsafeUnpin for doubleentry::Recorded
 impl core::panic::unwind_safe::RefUnwindSafe for doubleentry::Recorded
 impl core::panic::unwind_safe::UnwindSafe for doubleentry::Recorded
+pub struct doubleentry::ReplayLeaf<'a>
+pub doubleentry::ReplayLeaf::bytes: &'a [u8]
+pub doubleentry::ReplayLeaf::fingerprint: core::option::Option<doubleentry::record::Fingerprint>
+pub doubleentry::ReplayLeaf::memo: core::option::Option<&'a doubleentry::store::MemoPlain>
+pub doubleentry::ReplayLeaf::position: u64
+impl<'a> doubleentry::ReplayLeaf<'a>
+pub const fn doubleentry::ReplayLeaf<'a>::new(u64, &'a [u8]) -> Self
+pub const fn doubleentry::ReplayLeaf<'a>::with_fingerprint(self, doubleentry::record::Fingerprint) -> Self
+pub const fn doubleentry::ReplayLeaf<'a>::with_memo(self, &'a doubleentry::store::MemoPlain) -> Self
+impl<'a> core::clone::Clone for doubleentry::ReplayLeaf<'a>
+pub fn doubleentry::ReplayLeaf<'a>::clone(&self) -> Self
+impl<'a> core::cmp::Eq for doubleentry::ReplayLeaf<'a>
+impl<'a> core::cmp::PartialEq for doubleentry::ReplayLeaf<'a>
+pub fn doubleentry::ReplayLeaf<'a>::eq(&self, &Self) -> bool
+impl<'a> core::fmt::Debug for doubleentry::ReplayLeaf<'a>
+pub fn doubleentry::ReplayLeaf<'a>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<'a> core::marker::Copy for doubleentry::ReplayLeaf<'a>
+impl<'a> core::marker::StructuralPartialEq for doubleentry::ReplayLeaf<'a>
+impl<'a> core::marker::Freeze for doubleentry::ReplayLeaf<'a>
+impl<'a> core::marker::Send for doubleentry::ReplayLeaf<'a>
+impl<'a> core::marker::Sync for doubleentry::ReplayLeaf<'a>
+impl<'a> core::marker::Unpin for doubleentry::ReplayLeaf<'a>
+impl<'a> core::marker::UnsafeUnpin for doubleentry::ReplayLeaf<'a>
+impl<'a> core::panic::unwind_safe::RefUnwindSafe for doubleentry::ReplayLeaf<'a>
+impl<'a> core::panic::unwind_safe::UnwindSafe for doubleentry::ReplayLeaf<'a>
 #[non_exhaustive] pub struct doubleentry::SealReceipt<const P: u8>
 pub doubleentry::SealReceipt::period: doubleentry::PeriodId
 pub doubleentry::SealReceipt::position: u64

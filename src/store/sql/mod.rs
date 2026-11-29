@@ -17,6 +17,7 @@ mod grants;
 #[cfg(feature = "postgres")]
 mod postgres;
 mod reads;
+mod recovery;
 mod schema;
 #[cfg(feature = "sqlite")]
 mod sqlite;
@@ -40,8 +41,8 @@ use self::dialect::{Batch, Class, Mode, Statement, Value, Write};
 use self::statements::Catalogue;
 use super::read::{
     AccountRow, BalanceRead, EntryRef, Erasure, HoldCursor, HoldRead, HoldRow, Leaf, LeafRead,
-    LedgerInfo, Memo, Page, PageRead, Position, PostingCursor, PostingLine, PostingRead, SealRow,
-    StoredEntry,
+    LedgerInfo, Memo, Page, PageRead, PeriodEntry, PeriodEntryRead, Position, PostingCursor,
+    PostingLine, PostingRead, SealRow, StoredEntry,
 };
 use super::{ProjectionPage, ProjectionRead, Store, StoreError};
 use crate::core::{BalanceKey, Done, Op};
@@ -603,6 +604,13 @@ impl<D: Dialect, const P: u8> Store<P> for SqlStore<D, P> {
         read: &PostingRead,
     ) -> Result<Page<PostingLine<P>, PostingCursor>, StoreError> {
         reads::postings(self, read).await
+    }
+
+    async fn period_entries(
+        &self,
+        read: &PeriodEntryRead,
+    ) -> Result<Page<PeriodEntry, Position>, StoreError> {
+        reads::period_entries(self, read).await
     }
 
     async fn memo(&self, id: EntryId) -> Result<Option<Memo>, StoreError> {

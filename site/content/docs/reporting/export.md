@@ -18,6 +18,9 @@ weight = 7
   ([`verify_with_precision`](https://docs.rs/doubleentry/latest/doubleentry/export/fn.verify_with_precision.html) for `P ≠ 2`),
   [`rebuild_entry`](https://docs.rs/doubleentry/latest/doubleentry/export/fn.rebuild_entry.html),
   [`pairs`](https://docs.rs/doubleentry/latest/doubleentry/export/fn.pairs.html).
+- One period's bookings without the rest of the log:
+  [`bookings`](https://docs.rs/doubleentry/latest/doubleentry/struct.Ledger.html#method.bookings)`(period, head)` →
+  [`Booking`](https://docs.rs/doubleentry/latest/doubleentry/export/struct.Booking.html)s.
 
 ## The books as rows
 
@@ -147,6 +150,50 @@ verify(rows, &head)?;
 
 A recipient holding a [signed checkpoint](@/docs/assurance/transparency.md)
 verifies its signature first and passes its head here.
+
+## One period's bookings
+
+A verifiable export reads every leaf below the head, because the recipient
+rebuilds the root from them. A DATEV preview or a supplemental booking run needs
+only the month: `bookings(period, head)` reads that period's entries from the
+store's period index and the accounts they post to, so its cost grows with the
+period, not with the ledger. Each `Booking` holds the entry row with its
+posting, pair, document and rate rows — exactly the rows the period's export
+emits for it — in log order, pinned like the export.
+
+```rust
+use doubleentry::prelude::*;
+use doubleentry::store::MemoryStore;
+
+let books = Ledger::new(MemoryStore::new(), LedgerId::new("example.com/acme")?).await?;
+books.declare_currency(EUR, 2, date!("2026-01-01")).await?;
+books.open("Assets:Receivables", AccountKind::Asset, date!("2026-01-01")).await?;
+books.open("Income:Sales", AccountKind::Income, date!("2026-01-01")).await?;
+books.open("Liabilities:VAT", AccountKind::Liability, date!("2026-01-01")).await?;
+books.define_months(2026, 1..=2).await?;
+books
+    .record(
+        Entry::new("invoice-7", date!("2026-02-03"))
+            .debit("Assets:Receivables", amount!("119.00"), EUR)
+            .credit("Income:Sales", amount!("100.00"), EUR)
+            .credit("Liabilities:VAT", amount!("19.00"), EUR),
+    )
+    .await?;
+let head = books.head().await?;
+let mut february = books.bookings("2026-02", Some(head)).await?;
+while let Some(page) = february.next_page(500).await? {
+    for booking in page {
+        for pair in &booking.pairs {
+            // Konto, Gegenkonto, Umsatz in minor units: one DATEV line each.
+            println!("{} {} {}", pair.debit_path, pair.credit_path, pair.minor_units);
+        }
+    }
+}
+```
+
+Every store answer is checked (an entry of the period, in order, below the
+head, its memo matching its commitment); a store that leaves an entry out is
+not detectable here. For a delivery to an auditor, export and `verify`.
 
 ## Data access (§ 147 Abs. 6 AO)
 

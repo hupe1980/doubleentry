@@ -77,8 +77,7 @@ pub enum StoreErrorKind {
         name: String,
     },
     /// The schema (PostgreSQL) or database file (SQLite) holds tables but
-    /// no doubleentry ledger — another application's, or a ledger of
-    /// doubleentry 0.7. Nothing was created or changed.
+    /// no doubleentry ledger. Nothing was created or changed.
     ForeignSchema {
         /// The schema (`main` for a SQLite file).
         schema: String,

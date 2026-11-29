@@ -60,3 +60,7 @@ tests/no_time_dep/Cargo.lock
 /specs/
 /.specify/
 /.claude/
+
+# Local write-ups of problems found in external crates and tools, filed
+# upstream by hand.
+/FEEDBACK_*.md

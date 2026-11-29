@@ -33,7 +33,7 @@ use crate::core::{
     Replayer, SealReceipt, StateView,
 };
 use crate::error::{Error, QueryError};
-use crate::export::{Export, ExportScope, Exporter};
+use crate::export::{Booking, Export, ExportScope, Exporter};
 use crate::facade::{Account, Period, Reads, SaltSource, now, seal_first, unexpected};
 use crate::log::{ConsistencyProof, InclusionProof, SealedBalanceProof, TreeHead};
 use crate::model::{
@@ -120,7 +120,7 @@ impl<const P: u8> Journal<P> {
         Self {
             state: Arc::new(state),
             actor: String::from("system"),
-            salt: SaltSource::Os,
+            salt: SaltSource::default(),
         }
     }
 
@@ -136,23 +136,31 @@ impl<const P: u8> Journal<P> {
 
     /// A journal rebuilt from its leaves and their side data, replaying each
     /// through the rule core (so the result has passed the same checks as an
-    /// [`audit`](Self::audit)).
+    /// [`audit`](Self::audit)) — from [`leaves`](Self::leaves), or from bytes
+    /// kept anywhere, such as the host's own tables:
     ///
     /// ```
-    /// use doubleentry::{AccountKind, Journal, LedgerId};
+    /// use doubleentry::{AccountKind, Journal, LedgerId, ReplayLeaf};
     /// use doubleentry::date;
     ///
     /// let mut books = Journal::new(LedgerId::new("example.com/acme")?);
     /// books.open("Assets:Cash", AccountKind::Asset, date!("2026-01-01"))?;
-    /// let restored: Journal = Journal::from_log(books.id(), books.leaves())?;
+    /// let stored: Vec<(u64, Vec<u8>)> =
+    ///     books.leaves().map(|leaf| (leaf.position, leaf.bytes.to_vec())).collect();
+    ///
+    /// let leaves = stored.iter().map(|(position, bytes)| ReplayLeaf::new(*position, bytes));
+    /// let restored: Journal = Journal::from_log(books.id(), leaves)?;
     /// assert_eq!(restored.head(), books.head());
     /// # Ok::<(), doubleentry::Error>(())
     /// ```
     ///
+    /// A leaf without its memo ([`ReplayLeaf::with_memo`]) replays as erased.
+    ///
     /// # Errors
     ///
     /// [`Error::Integrity`] at the first leaf the core would not have
-    /// written, or when the log has no genesis.
+    /// written (a changed byte, a memo that does not match its commitment, a
+    /// gap), or when the log has no genesis.
     pub fn from_log<'a>(
         ledger: &LedgerId,
         leaves: impl IntoIterator<Item = ReplayLeaf<'a>>,
@@ -172,8 +180,12 @@ impl<const P: u8> Journal<P> {
     }
 
     /// The same journal, drawing memo salts from `source` instead of the
-    /// operating system — for deterministic tests and simulations. A salt
-    /// must be unpredictable for memo erasure to protect anything.
+    /// operating system — the salt source without feature `getrandom`
+    /// (`wasm32-unknown-unknown`), or a fixed one in tests.
+    ///
+    /// In production each salt must be 16 bytes from a cryptographically
+    /// secure generator: an erased memo stays protected only while its salt
+    /// cannot be guessed. A constant salt is for tests only.
     #[must_use]
     pub fn with_salt_source(self, source: impl Fn() -> MemoSalt + Send + Sync + 'static) -> Self {
         Self {
@@ -1543,6 +1555,59 @@ impl<const P: u8> Journal<P> {
             .into());
         }
         Ok(Export::new(&self.state, exporter, bound))
+    }
+
+    /// The bookings of `period` — each entry booked in it with the posting,
+    /// pair, document and rate rows the period's [`export`](Self::export)
+    /// emits — in log order, pinned to `head` (or to the head now). Reads
+    /// the period's entries only.
+    ///
+    /// ```
+    /// use doubleentry::prelude::*;
+    ///
+    /// let mut books = Journal::new(LedgerId::new("example.com/acme")?);
+    /// books.declare_currency(EUR, 2, date!("2026-01-01"))?;
+    /// books.open("Assets:Bank", AccountKind::Asset, date!("2026-01-01"))?;
+    /// books.open("Income:Sales", AccountKind::Income, date!("2026-01-01"))?;
+    /// books.define_months(2026, 1..=2)?;
+    /// books.record(
+    ///     Entry::new("sale-1", date!("2026-02-10"))
+    ///         .debit("Assets:Bank", amount!("100.00"), EUR)
+    ///         .credit("Income:Sales", amount!("100.00"), EUR),
+    /// )?;
+    /// let february = books.bookings("2026-02", None)?;
+    /// assert_eq!(february.len(), 1);
+    /// assert!(books.bookings("2026-01", None)?.is_empty());
+    /// # Ok::<(), Error>(())
+    /// ```
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Query`] for a period id that is no label or names no period
+    /// in the prefix, or a head beyond the log; [`Error::Integrity`] for a
+    /// head this log does not have.
+    pub fn bookings(
+        &self,
+        period: impl AsRef<str>,
+        head: Option<TreeHead>,
+    ) -> Result<Vec<Booking>, Error> {
+        let bound = match head {
+            Some(head) => {
+                now(self.reads().pinned(head))?;
+                head.size
+            }
+            None => self.head().size,
+        };
+        let reads = self.reads();
+        let mut reader = now(reads.booking_reader(period.as_ref(), bound))?;
+        let mut bookings = Vec::new();
+        loop {
+            let (page, more) = now(reads.bookings_page(&mut reader, PageRead::<()>::MAX_LIMIT))?;
+            bookings.extend(page);
+            if !more {
+                return Ok(bookings);
+            }
+        }
     }
 }
 

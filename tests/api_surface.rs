@@ -311,7 +311,7 @@ fn public_enums_and_output_structs_are_non_exhaustive() {
         "doubleentry::Layer",
         "doubleentry::Side",
     ];
-    const CONSTRUCTIBLE: [&str; 51] = [
+    const CONSTRUCTIBLE: [&str; 52] = [
         // Values: RFC 6962 heads and proofs, references, scaled amounts.
         "doubleentry::TreeHead",
         "doubleentry::log::InclusionProof",
@@ -334,7 +334,7 @@ fn public_enums_and_output_structs_are_non_exhaustive() {
         "doubleentry::record::SealParts",
         "doubleentry::record::TreeHeadEntry",
         // Inputs: a leaf to replay, pages, read requests, options.
-        "doubleentry::log::ReplayLeaf",
+        "doubleentry::ReplayLeaf",
         "doubleentry::Page",
         "doubleentry::PageRead",
         "doubleentry::store::BalanceRead",
@@ -364,6 +364,7 @@ fn public_enums_and_output_structs_are_non_exhaustive() {
         "doubleentry::store::SealRow",
         "doubleentry::store::Slice",
         "doubleentry::store::StoredEntry",
+        "doubleentry::store::PeriodEntry",
         "doubleentry::store::Terms",
         "doubleentry::store::Versioned",
         "doubleentry::store::Window",

@@ -112,6 +112,7 @@
 //! | Period balances | `trial_balance` / `statement` over a period, not an export row | (not part of Buchungsstapel) | balance table from the report | Opening/Closing Debit/CreditBalance from the report |
 //! | Header / client | ledger id (genesis leaf), head; adapter config (Berater-/Mandantennummer, fiscal-year start, account length) | EXTF header — adapter config + export scope | `index.xml` written by the adapter from the row schemas above | Header — adapter config |
 
+mod bookings;
 mod pairs;
 mod rows;
 mod verify;
@@ -121,16 +122,17 @@ use std::ops::Range;
 
 use time::Date;
 
+pub(crate) use self::bookings::BookingReader;
 pub use self::pairs::{Pair, pairs};
 pub use self::rows::{
-    AccountRow, CurrencyRow, DocumentRow, EntryRow, ExportRow, HoldKind, LeafRow, PairRow,
+    AccountRow, Booking, CurrencyRow, DocumentRow, EntryRow, ExportRow, HoldKind, LeafRow, PairRow,
     PostingRow, RateRow, SealRow, SealTotalRow,
 };
 use self::verify::to_minor;
 pub use self::verify::{VerifyError, rebuild_entry, verify, verify_with_precision};
 use crate::core::{MemState, MemoPlain};
 use crate::error::{Error, IntegrityError, IntegrityKind, QueryError};
-pub use crate::ledger::ExportPages;
+pub use crate::ledger::{BookingPages, ExportPages};
 use crate::model::{
     AccountAction, Currency, EntryId, EntryRecord, HoldAction, LedgerId, PeriodId, PostAmount,
     Record, Seal,
@@ -192,12 +194,21 @@ enum Scope {
 #[derive(Debug, Clone)]
 pub struct Exporter<const P: u8 = 2> {
     scope: Scope,
-    ledger: Option<LedgerId>,
     next: u64,
-    accounts: AccountBook,
-    currencies: BTreeMap<Currency, Vec<(Date, u8)>>,
+    context: Context,
+}
+
+/// What an entry's or a seal's rows are resolved against: the ledger, the
+/// accounts with their class history, the currency exponents and the
+/// periods. The export learns it record by record; a bookings read loads
+/// only what its period needs.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Context {
+    pub(crate) ledger: Option<LedgerId>,
+    pub(crate) accounts: AccountBook,
+    pub(crate) currencies: BTreeMap<Currency, Vec<(Date, u8)>>,
     /// The defined periods by first day: (id, last day).
-    periods: BTreeMap<Date, (PeriodId, Date)>,
+    pub(crate) periods: BTreeMap<Date, (PeriodId, Date)>,
 }
 
 impl<const P: u8> Exporter<P> {
@@ -216,11 +227,8 @@ impl<const P: u8> Exporter<P> {
         };
         Ok(Self {
             scope,
-            ledger: None,
             next: 0,
-            accounts: AccountBook::default(),
-            currencies: BTreeMap::new(),
-            periods: BTreeMap::new(),
+            context: Context::default(),
         })
     }
 
@@ -258,14 +266,15 @@ impl<const P: u8> Exporter<P> {
             leaf_hash: record.leaf_hash(),
         })];
         match record {
-            Record::Genesis(genesis) => self.ledger = Some(genesis.ledger.clone()),
+            Record::Genesis(genesis) => self.context.ledger = Some(genesis.ledger.clone()),
             Record::Account(event) => {
-                self.accounts.feed(event);
+                self.context.accounts.feed(event);
                 let handle = match &event.action {
                     AccountAction::Register(registration) => registration.handle,
                     AccountAction::Change { handle, .. } => *handle,
                 };
                 let account = self
+                    .context
                     .accounts
                     .get(handle)
                     .ok_or_else(|| broken(IntegrityKind::ReplayMismatch))?;
@@ -280,7 +289,8 @@ impl<const P: u8> Exporter<P> {
                 }));
             }
             Record::Currency(declaration) => {
-                self.currencies
+                self.context
+                    .currencies
                     .entry(declaration.code)
                     .or_default()
                     .push((declaration.effective, declaration.exponent));
@@ -293,18 +303,21 @@ impl<const P: u8> Exporter<P> {
                 }));
             }
             Record::Period(period) => {
-                self.periods
+                self.context
+                    .periods
                     .insert(period.start(), (period.id().clone(), period.end()));
             }
             Record::Entry(entry) => {
                 if self.holds_entry(position, entry.parts().booking_date) {
-                    self.entry(position, record, entry, memo, &mut rows)
+                    self.context
+                        .entry(position, record, entry, memo, &mut rows)
                         .ok_or_else(|| broken(IntegrityKind::ReplayMismatch))?;
                 }
             }
             Record::Seal(seal) => {
                 if self.holds_seal(position, seal) {
-                    self.seal(position, seal, &mut rows)
+                    self.context
+                        .seal(position, seal, &mut rows)
                         .ok_or_else(|| broken(IntegrityKind::SealMismatch))?;
                 }
             }
@@ -313,12 +326,20 @@ impl<const P: u8> Exporter<P> {
         Ok(rows)
     }
 
+    /// Whether `record`, the next record at `position`, is an entry whose
+    /// rows the export emits: the memos an export reads beside the leaves.
+    pub(crate) fn emits(&self, position: u64, record: &Record<P>) -> bool {
+        matches!(record, Record::Entry(entry)
+            if entry.parts().memo.is_some() && self.holds_entry(position, entry.parts().booking_date))
+    }
+
     /// Whether the scope holds the entry at `position` booked on `booking`.
     fn holds_entry(&self, position: u64, booking: Date) -> bool {
         match &self.scope {
             Scope::All => true,
             Scope::Positions(range) => range.contains(&position),
             Scope::Period(id) => self
+                .context
                 .period_of(booking)
                 .is_some_and(|(period, _)| period == id),
         }
@@ -332,15 +353,17 @@ impl<const P: u8> Exporter<P> {
             Scope::Period(id) => seal.parts().period == *id,
         }
     }
+}
 
+impl Context {
     /// The period containing `date`: (id, last day).
-    fn period_of(&self, date: Date) -> Option<(&PeriodId, Date)> {
+    pub(crate) fn period_of(&self, date: Date) -> Option<(&PeriodId, Date)> {
         let (_, (id, end)) = self.periods.range(..=date).next_back()?;
         (date <= *end).then_some((id, *end))
     }
 
     /// The exponent of `currency` in force on `date`.
-    fn exponent(&self, currency: Currency, date: Date) -> Option<u8> {
+    pub(crate) fn exponent(&self, currency: Currency, date: Date) -> Option<u8> {
         let versions = self.currencies.get(&currency)?;
         versions
             .iter()
@@ -352,7 +375,7 @@ impl<const P: u8> Exporter<P> {
 
     /// Appends an entry's rows; `None` when the rule core would not have
     /// written it.
-    fn entry(
+    pub(crate) fn entry<const P: u8>(
         &self,
         position: u64,
         record: &Record<P>,
@@ -481,7 +504,12 @@ impl<const P: u8> Exporter<P> {
     }
 
     /// Appends a seal's rows; `None` when its totals do not convert exactly.
-    fn seal(&self, position: u64, seal: &Seal<P>, rows: &mut Vec<ExportRow>) -> Option<()> {
+    fn seal<const P: u8>(
+        &self,
+        position: u64,
+        seal: &Seal<P>,
+        rows: &mut Vec<ExportRow>,
+    ) -> Option<()> {
         let parts = seal.parts();
         rows.push(ExportRow::Seal(SealRow {
             position,

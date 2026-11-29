@@ -1,4 +1,4 @@
--- The doubleentry/1 schema: one template for both dialects.
+-- The doubleentry/3 schema: one template for both dialects.
 -- {{s}} is the schema qualifier, the other tokens the dialect's types.
 -- Created by `create` only; `open` refuses any other schema identifier.
 
@@ -73,8 +73,10 @@ CREATE TABLE {{s}}entries (
     idem_key    {{bytes}} NOT NULL UNIQUE CHECK ({{len}}(idem_key) BETWEEN 1 AND 128),
     fingerprint {{bytes}} CHECK (fingerprint IS NULL OR {{len}}(fingerprint) = 32),
     reverses    {{bytes}} UNIQUE REFERENCES {{s}}entries (entry_id),
-    kind        {{text}}  CHECK (kind IS NULL OR {{len}}(kind) BETWEEN 1 AND 256)
+    kind        {{text}}  CHECK (kind IS NULL OR {{len}}(kind) BETWEEN 1 AND 256),
+    period      {{int}}   NOT NULL REFERENCES {{s}}periods (first_day)
 ){{strict}};
+CREATE INDEX entries_by_period ON {{s}}entries (period, position);
 
 CREATE TABLE {{s}}postings (
     position     {{int}}   NOT NULL REFERENCES {{s}}entries (position),

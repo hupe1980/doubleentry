@@ -148,7 +148,7 @@
 //!
 //! # Feature flags
 //!
-//! All features are off by default.
+//! `getrandom` is on by default; every other feature is off.
 //!
 #![doc = document_features::document_features!()]
 #![forbid(unsafe_code)]
@@ -205,7 +205,7 @@ pub mod fuzz_api {
 
 pub use crate::core::{
     AccountSpec, AuditReport, BatchItem, BatchReceipt, Cleared, Clearing, HoldState, HoldStatus,
-    Recorded, ResolutionKind, SealReceipt, validate,
+    Recorded, ReplayLeaf, ResolutionKind, SealReceipt, validate,
 };
 pub use error::rejection::Rejection;
 pub use error::top::{Error, Result};
@@ -215,9 +215,9 @@ pub use ledger::Ledger;
 pub use log::proof::TreeHead;
 pub use model::{
     AccountHandle, AccountKind, AccountPath, AccountRef, Amount, Balance, BalanceLimit,
-    CaptureTime, Currency, Dimensions, Document, Entry, EntryId, EntryRecord, IdempotencyKey,
-    Label, Layer, LedgerId, LedgerPolicy, MemoSalt, PeriodId, PostAmount, Posting, PostingRef,
-    Rate, Rounding, Side,
+    CaptureTime, Currency, DimensionValue, Dimensions, Document, Entry, EntryId, EntryRecord,
+    IdempotencyKey, Label, Layer, LedgerId, LedgerPolicy, MemoSalt, PeriodId, PostAmount, Posting,
+    PostingRef, Rate, Rounding, Side,
 };
 pub use report::query::BalanceQuery;
 pub use store::read::{HoldCursor, Page, PageRead};

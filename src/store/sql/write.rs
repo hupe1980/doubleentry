@@ -172,7 +172,7 @@ pub(crate) async fn open<D: Dialect, const P: u8>(
 }
 
 /// `ForeignSchema` when the ledger's schema (or file) holds tables but no
-/// `meta` table: another application's, or a doubleentry 0.7 ledger. Asked
+/// `meta` table: another application's. Asked
 /// only after the `meta` table was found missing, before any DDL.
 async fn foreign<D: Dialect, const P: u8>(
     store: &SqlStore<D, P>,
@@ -536,6 +536,7 @@ fn index<'s, const P: u8>(
                 id,
                 position,
                 fingerprint,
+                period,
             } => {
                 let reverses = write.index.iter().find_map(|row| match row {
                     IndexRow::Reversal { target, by } if by == id => Some(*target),
@@ -559,6 +560,7 @@ fn index<'s, const P: u8>(
                                 .map_or(Value::Null(Kind::Text), |kind| codec::text(kind.as_str())),
                             _ => Value::Null(Kind::Text),
                         },
+                        codec::date(*period),
                     ],
                 ));
             }

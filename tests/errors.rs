@@ -317,6 +317,7 @@ impl Store for Tampered {
         fn seal_nodes(&self, period: &doubleentry::PeriodId, currency: Currency, layer: Layer, ids: &[(u32, u32)]) -> Result<Option<Vec<Option<doubleentry::log::Hash>>>, doubleentry::store::StoreError>;
         fn balances(&self, read: &doubleentry::store::BalanceRead) -> Result<Page<(doubleentry::store::BalanceKey, Balance), doubleentry::store::BalanceKey>, doubleentry::store::StoreError>;
         fn postings(&self, read: &doubleentry::store::PostingRead) -> Result<Page<doubleentry::store::PostingLine<2>, doubleentry::store::PostingCursor>, doubleentry::store::StoreError>;
+        fn period_entries(&self, read: &doubleentry::store::PeriodEntryRead) -> Result<Page<doubleentry::store::PeriodEntry, u64>, doubleentry::store::StoreError>;
         fn memo(&self, id: EntryId) -> Result<Option<doubleentry::store::Memo>, doubleentry::store::StoreError>;
         fn erase_memo(&self, id: EntryId) -> Result<doubleentry::store::Erasure, doubleentry::store::StoreError>;
     }
@@ -345,7 +346,7 @@ async fn tampered_leaves_are_integrity_failures_on_every_target() {
         books.id(),
         leaves
             .iter()
-            .map(|(position, bytes)| doubleentry::log::ReplayLeaf {
+            .map(|(position, bytes)| doubleentry::ReplayLeaf {
                 position: *position,
                 bytes,
                 memo: None,

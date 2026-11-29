@@ -7,7 +7,8 @@ weight = 5
 ## What to call
 
 - Write a memo: [`Entry::memo`](https://docs.rs/doubleentry/latest/doubleentry/struct.Entry.html#method.memo)
-  (salt from the operating system) or [`Entry::memo_salted`](https://docs.rs/doubleentry/latest/doubleentry/struct.Entry.html#method.memo_salted)
+  (salt from the operating system, feature `getrandom`, or from the façade's
+  `with_salt_source`) or [`Entry::memo_salted`](https://docs.rs/doubleentry/latest/doubleentry/struct.Entry.html#method.memo_salted)
   with a [`MemoSalt`](https://docs.rs/doubleentry/latest/doubleentry/struct.MemoSalt.html).
 - Read it: [`memo`](https://docs.rs/doubleentry/latest/doubleentry/struct.Ledger.html#method.memo)`(id)`.
   Erase it: [`erase_memo`](https://docs.rs/doubleentry/latest/doubleentry/struct.Ledger.html#method.erase_memo)`(id)`
@@ -20,7 +21,9 @@ The memo (the GoBD *Buchungstext*) is free text, so it may hold personal data.
 It is kept **outside** the hash:
 
 - the leaf holds only `SHA-256(tag ‖ salt ‖ text)` with a 16-byte random salt,
-  so a short memo cannot be guessed back from it;
+  so a short memo cannot be guessed back from it — as long as the salt cannot
+  be guessed: a salt you supply comes from a secure generator, never a
+  constant;
 - text and salt are stored beside the leaf;
 - `erase_memo(id)` deletes text, salt and the entry's draft fingerprint without
   changing any leaf, hash, proof, seal or checkpoint.

@@ -64,6 +64,8 @@ pub(crate) struct MemState<const P: u8> {
     open_holds: BTreeMap<(AccountHandle, u64), EntryId>,
     outstanding: BTreeMap<(AccountHandle, Currency), Outstanding<P>>,
     by_booking: BTreeSet<(BalanceKey, Date, u64, u16)>,
+    /// Entry positions by the first day of their period: the period index.
+    period_entries: BTreeSet<(Date, u64)>,
     seal_trees: BTreeMap<(PeriodId, Currency, Layer), BalanceTree<P>>,
 }
 
@@ -174,6 +176,7 @@ impl<const P: u8> MemState<P> {
             open_holds: BTreeMap::new(),
             outstanding: BTreeMap::new(),
             by_booking: BTreeSet::new(),
+            period_entries: BTreeSet::new(),
             seal_trees: BTreeMap::new(),
         }
     }
@@ -438,6 +441,20 @@ impl<const P: u8> MemState<P> {
             .map(|(_, booking, position, index)| (*booking, *position, *index))
     }
 
+    /// The positions of the entries booked in the period starting on
+    /// `start`, in log order, after `after` and below `through`.
+    pub(crate) fn period_entries(
+        &self,
+        start: Date,
+        after: Option<u64>,
+        through: u64,
+    ) -> impl Iterator<Item = u64> + '_ {
+        let from = after.map_or(0, |after| after.saturating_add(1));
+        self.period_entries
+            .range((start, from)..(start, through))
+            .map(|(_, position)| *position)
+    }
+
     /// Applies a write set decided against this state: completely, or —
     /// with an error — not at all.
     pub(crate) fn apply(&mut self, write: WriteSet<P>) -> Result<(), ApplyError> {
@@ -603,7 +620,9 @@ impl<const P: u8> MemState<P> {
                 id,
                 position,
                 fingerprint,
+                period,
             } => {
+                self.period_entries.insert((period, position));
                 self.keys.insert(
                     key,
                     EntryMeta {

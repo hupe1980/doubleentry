@@ -53,7 +53,8 @@ pub(crate) struct Target<const P: u8> {
 /// Every fact the context, reference and limit stages of one entry read.
 #[derive(Debug, Clone)]
 pub(crate) struct EntryFacts<const P: u8> {
-    period: Option<PeriodView<P>>,
+    /// The period the booking date falls in.
+    pub(crate) period: Option<PeriodView<P>>,
     /// The account of each leg, in leg order.
     pub(crate) accounts: Vec<Option<AccountView>>,
     terms: BTreeMap<AccountHandle, Option<Terms>>,

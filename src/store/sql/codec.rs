@@ -10,8 +10,9 @@ use crate::core::{BalanceKey, ResolutionKind, Window};
 use crate::error::IntegrityKind;
 use crate::log::Hash;
 use crate::model::{
-    AccountHandle, AccountKind, AccountPath, Amount, Balance, BalanceLimit, Currency, Dimensions,
-    EntryId, Fingerprint, IdempotencyKey, Label, Layer, MemoSalt, PeriodId, RecordKind, Side,
+    AccountHandle, AccountKind, AccountPath, Amount, Balance, BalanceLimit, Currency,
+    DimensionValue, Dimensions, EntryId, Fingerprint, IdempotencyKey, Label, Layer, MemoSalt,
+    PeriodId, RecordKind, Side,
 };
 use crate::store::StoreError;
 
@@ -432,7 +433,8 @@ impl Row {
                 .split_once(AXIS_VALUE)
                 .ok_or_else(|| self.bad("a dimension set is malformed"))?;
             let axis = Label::new(axis).map_err(|_| self.bad("a dimension axis is invalid"))?;
-            let value = Label::new(value).map_err(|_| self.bad("a dimension value is invalid"))?;
+            let value =
+                DimensionValue::new(value).map_err(|_| self.bad("a dimension value is invalid"))?;
             set.with(axis, value)
                 .map_err(|_| self.bad("a dimension set is malformed"))
         })
@@ -543,9 +545,15 @@ mod tests {
     #[test]
     fn dimension_sets_round_trip_in_byte_order() {
         let set = Dimensions::new()
-            .with(Label::new("region").unwrap(), Label::new("émigré").unwrap())
+            .with(
+                Label::new("region").unwrap(),
+                DimensionValue::new("émigré").unwrap(),
+            )
             .unwrap()
-            .with(Label::new("a=b").unwrap(), Label::new("Zebra").unwrap())
+            .with(
+                Label::new("a=b").unwrap(),
+                DimensionValue::new("Zebra").unwrap(),
+            )
             .unwrap();
         let Value::Text(text) = dimensions(&set) else {
             panic!("dimension sets are text");

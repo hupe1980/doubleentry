@@ -73,10 +73,10 @@ trips.
 
 ## The `Store` contract
 
-`Store<const P: u8 = 2>` has eighteen async primitives: `create`, `open`,
+`Store<const P: u8 = 2>` has nineteen async primitives: `create`, `open`,
 `write`, `size`, `read_leaves`, `read_nodes`, `seals`, `accounts`,
 `account_records`, `entry`, `holds`, `clearings`, `projection`, `seal_nodes`,
-`balances`, `postings`, `memo`, `erase_memo`. Proofs, statements, reports, export
+`balances`, `postings`, `period_entries`, `memo`, `erase_memo`. Proofs, statements, reports, export
 and audit are built once over these by the façade; a store decides nothing.
 
 The methods return `impl Future + Send`, so the trait is not object safe and
@@ -103,13 +103,13 @@ assert!(!report.checks.is_empty());
 ## Schema identifier, no migrations
 
 A SQL store's `meta` table holds one row: the schema identifier
-`doubleentry/2` (`SCHEMA_ID`), the ledger id, the scale `P` and the genesis
+`doubleentry/3` (`SCHEMA_ID`), the ledger id, the scale `P` and the genesis
 leaf hash. `open` reads it before anything else:
 
 | Found | Result |
 |---|---|
 | no table at all | `NotCreated`; `Ledger::new` then creates it |
-| tables, but no `meta` table (another application's, a doubleentry 0.7 ledger) | `Error::Config(ForeignSchema { schema, tables })`, naming the tables; `create` refuses too, before any DDL, so nothing is created there |
+| tables, but no `meta` table | `Error::Config(ForeignSchema { schema, tables })`, naming the tables; `create` refuses too, before any DDL, so nothing is created there |
 | another schema identifier | `Error::Config(SchemaMismatch { found })`; nothing is read or changed |
 | another ledger id, or another scale `P` | `Error::Config(LedgerMismatch { .. })` |
 | a genesis record that does not hash to the `meta` row's | `Error::Integrity` (`GenesisMismatch`) |
@@ -134,7 +134,7 @@ let other = Ledger::new(SqlStore::<Sqlite>::sqlite(&url).await?, LedgerId::new("
 assert!(matches!(other, Err(Error::Config(ConfigError::LedgerMismatch { .. }))));
 let finer = Ledger::<_, 4>::with_precision(SqlStore::<Sqlite, 4>::sqlite(&url).await?, LedgerId::new("example.com/acme")?).await;
 assert!(matches!(finer, Err(Error::Config(_))));
-assert_eq!(doubleentry::store::SCHEMA_ID, "doubleentry/2");
+assert_eq!(doubleentry::store::SCHEMA_ID, "doubleentry/3");
 ```
 
 ## Integrity

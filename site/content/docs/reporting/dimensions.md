@@ -20,10 +20,11 @@ weight = 4
 
 A dimension is an `axis → value` pair on one posting (cost centre, project,
 tax key); the crate names no axis. A posting carries at most eight
-(`Dimensions::MAX_AXES`), one value per axis, in ascending axis order. Axis and
-value are labels: 1–64 characters, normalised to NFC, no edge whitespace, no
-control or invisible characters. A bad
-label, a second value for an axis or a ninth axis is refused by `record` as
+(`Dimensions::MAX_AXES`), one value per axis, in ascending axis order. An axis
+is a `Label` (1–64 characters), a value a `DimensionValue` (1–256 — room for a
+contract reference or a remittance line); both are normalised to NFC, with no
+edge whitespace and no control or invisible characters. A bad axis or value, a
+second value for an axis or a ninth axis is refused by `record` as
 `InvalidDimensions` (105).
 
 Dimensions are part of the entry's leaf: proofs, seals and the export carry
@@ -74,8 +75,8 @@ books.record(
 ## Reading a slice
 
 `matching(axis, value)` keeps postings whose axis has that value;
-`missing(axis)` keeps postings without it. Clauses are conjunctive. A name that
-is not a label is `Error::Query` (`InvalidLabel`). A filter can split an entry,
+`missing(axis)` keeps postings without it. Clauses are conjunctive. An invalid
+axis or value is `Error::Query` (`InvalidLabel`). A filter can split an entry,
 so a filtered trial balance is a **slice**: `is_filtered()` says so, and
 `is_balanced()` may be false. Tag both legs when a slice should balance.
 

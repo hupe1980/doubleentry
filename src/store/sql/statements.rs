@@ -104,8 +104,8 @@ catalogue! {
     /// `IndexRow::EntryKey` (+ `Reversal`).
     insert_entry: [] =
         "INSERT INTO {{s}}entries \
-         (position, ordinal, entry_id, idem_key, fingerprint, reverses, kind) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7)";
+         (position, ordinal, entry_id, idem_key, fingerprint, reverses, kind, period) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)";
     /// `IndexRow::Account`.
     insert_account: [] =
         "INSERT INTO {{s}}accounts (handle, path, kind, position) VALUES ($1, $2, $3, $4)";
@@ -218,6 +218,15 @@ catalogue! {
          WHERE period_id = $1 AND (currency, layer, handle) > ($2, $3, $4) \
          ORDER BY currency, layer, handle LIMIT $5";
     /// `memo`.
+    /// `period_entries`: one index range of `entries_by_period`.
+    period_entries: [Int, Int, Bytes, Int, Bytes, Text] =
+        "SELECT e.position, l.kind, l.bytes, \
+         CAST(CASE WHEN m.position IS NULL THEN 0 ELSE 1 END AS BIGINT), m.salt, m.text \
+         FROM {{s}}periods p JOIN {{s}}entries e ON e.period = p.first_day \
+         JOIN {{s}}leaves l ON l.position = e.position \
+         LEFT JOIN {{s}}memos m ON m.position = e.position \
+         WHERE p.period_id = $1 AND e.position > $2 AND e.position < $3 \
+         ORDER BY e.position LIMIT $4";
     memo: [Int, Bytes, Text] =
         "SELECT CAST(CASE WHEN m.position IS NULL THEN 0 ELSE 1 END AS BIGINT), m.salt, m.text \
          FROM {{s}}entries e LEFT JOIN {{s}}memos m ON m.position = e.position WHERE e.entry_id = $1";

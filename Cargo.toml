@@ -1,6 +1,6 @@
 [package]
 name        = "doubleentry"
-version     = "0.9.0"
+version     = "0.10.0"
 edition     = "2024"
 # MSRV, the single source: `just msrv` (and CI) checks it and the README badge.
 # 1.94 is required by sqlx 0.9. Never raised in a patch release, and only to a
@@ -40,7 +40,12 @@ rustdoc-args = ["--cfg", "docsrs"]
 
 # `##` lines are rendered into the crate docs by `document-features`.
 [features]
-default = []
+default = ["getrandom"]
+
+## OS randomness for memo salts (on by default). Without it a memo needs a
+## salt: `with_salt_source` or `memo_salted`; else it is refused (114). Turn
+## it off for `wasm32-unknown-unknown` or to prove a build draws none.
+getrandom = ["dep:getrandom"]
 ## Enable serde `Serialize` / `Deserialize` on all public types.
 ##
 ## Serde is a transport concern only. The canonical encoding used for hashing is
@@ -48,7 +53,7 @@ default = []
 serde = ["dep:serde", "time/serde"]
 
 ## `SqlStore<Postgres>`, on sqlx. Enables no TLS stack: use `postgres-tls`.
-## One schema, `doubleentry/2`; no migrations.
+## One schema, `doubleentry/3`; no migrations.
 postgres = ["dep:sqlx", "sqlx/postgres"]
 
 ## `postgres` with TLS: rustls on aws-lc-rs, Mozilla's root set. Ask for it in
@@ -56,7 +61,7 @@ postgres = ["dep:sqlx", "sqlx/postgres"]
 postgres-tls = ["postgres", "sqlx/tls-rustls-aws-lc-rs"]
 
 ## `SqlStore<Sqlite>`, on sqlx, with SQLite bundled. One schema,
-## `doubleentry/2`; no migrations.
+## `doubleentry/3`; no migrations.
 sqlite = ["dep:sqlx", "sqlx/sqlite-bundled", "sqlx/sqlite-unlock-notify"]
 
 ## Ed25519 for `transparency`: `LogKey` signs checkpoints; cosignatures and
@@ -85,9 +90,10 @@ unicode-normalization = { version = "0.1.25", default-features = false }
 # document-features: renders the `##` feature docs (build time only).
 # Non-optional, or it would become a public feature of its own.
 document-features = "0.2.12"
-# getrandom: a memo's salt when the caller supplies none. Called only from the
-# façades (`src/facade.rs`), never from the rule core.
-getrandom = { version = "0.3.4", features = ["std"] }
+# getrandom: a memo's salt when the caller supplies none (feature
+# `getrandom`). Called only from the façades (`src/facade.rs`), never from the
+# rule core.
+getrandom = { version = "0.4.3", features = ["std"], optional = true }
 
 serde    = { version = "1.0.220", features = ["derive"], optional = true }
 # No `macros` (it pulls every driver, MySQL's `rsa` included) and no `tls-*`:
@@ -142,6 +148,9 @@ name = "invoice_clearing"
 
 [[example]]
 name = "payment_run"
+
+[[example]]
+name = "datev_preview"
 
 [[example]]
 name = "month_close"

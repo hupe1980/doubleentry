@@ -42,8 +42,7 @@ admin.close().await;
 `create` serialises concurrent creators on an advisory lock. On a schema that
 already holds this genesis it writes nothing; on one holding another ledger,
 scale or schema identifier it is refused as `Error::Config`. A schema that
-holds tables but no ledger — another application's, or a doubleentry 0.7
-ledger — is refused as
+holds tables but no ledger is refused as
 `ConfigError::ForeignSchema`, naming the tables, and nothing is created in it.
 `open` only reads the `meta` row and the genesis record.
 

@@ -25,6 +25,10 @@ with a proof instead of a promise.
 
 ## 🚀 Quick start
 
+```sh
+cargo add doubleentry
+```
+
 ```rust
 use doubleentry::prelude::*;
 
@@ -122,7 +126,12 @@ ledger.audit().await?; // replays the log and compares every stored table
 `SqlStore::postgres(url)` is the same for PostgreSQL. A ledger needs a schema (or SQLite file)
 of its own; one holding other tables is refused with `ConfigError::ForeignSchema`. The
 service can run as a least-privilege role: `grant_runtime(role)` applies the grants generated
-from the schema (`runtime_grants(role)` lists them). More in
+from the schema (`runtime_grants(role)` lists them); `turnover_query()` recomputes the totals
+with nothing but `SELECT` after a restore.
+
+For a DATEV or GoBD export, `export(scope, head)` yields verifiable rows; `bookings(period,
+head)` reads one period's entries with their Konto/Gegenkonto pairs from an index, at a cost
+that grows with the period, not the ledger. More in
 [Getting started](https://hupe1980.github.io/doubleentry/docs/start/getting-started/) and the
 programs in [`examples/`](https://github.com/hupe1980/doubleentry/tree/main/examples).
 
@@ -148,10 +157,9 @@ accounts, no HTTP client, no clock and no migrations. See
 
 ## 📦 Features
 
-All off by default.
-
 | Feature | Enables |
 |---|---|
+| `getrandom` *(default)* | memo salts from the OS; without it (`--no-default-features`, e.g. `wasm32-unknown-unknown`) supply them with `with_salt_source` |
 | `serde` | `Serialize` / `Deserialize` on public types (transport only; hashing never uses serde) |
 | `sqlite` | `SqlStore<Sqlite>` (SQLite bundled) |
 | `postgres` | `SqlStore<Postgres>` (no TLS stack) |

@@ -72,7 +72,7 @@ fn restore(books: &Journal, leaves: &[Vec<u8>]) -> Result<Journal, Error> {
         leaves
             .iter()
             .enumerate()
-            .map(|(position, bytes)| doubleentry::log::ReplayLeaf {
+            .map(|(position, bytes)| doubleentry::ReplayLeaf {
                 position: position as u64,
                 bytes,
                 memo: None,

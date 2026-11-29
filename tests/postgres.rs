@@ -628,7 +628,7 @@ async fn immutability_is_enforced_by_the_database() {
 
 /// Runs `tamper` (with `{s}` the schema) with triggers disabled; the audit
 /// must then fail as an integrity failure.
-async fn audit_catches(tamper: &str) {
+async fn audit_catches(tamper: &str) -> String {
     let (store, schema) = fresh_named().await;
     let (books, _) = populated(store).await;
     let mut db = raw(url().await).await;
@@ -642,6 +642,7 @@ async fn audit_catches(tamper: &str) {
     );
     let error = books.audit().await.expect_err(&tamper);
     assert!(matches!(error, Error::Integrity(_)), "{tamper}: {error}");
+    error.to_string()
 }
 
 /// SC-007 on PostgreSQL.
@@ -729,9 +730,9 @@ async fn regress_g5_forged_entry_fails_audit() {
     audit_catches(
         "INSERT INTO {s}.leaves (position, kind, bytes) SELECT (SELECT MAX(position) + 1 FROM {s}.leaves), kind, bytes \
          FROM {s}.leaves WHERE position = (SELECT MIN(position) FROM {s}.entries); \
-         INSERT INTO {s}.entries (position, ordinal, entry_id, idem_key) \
+         INSERT INTO {s}.entries (position, ordinal, entry_id, idem_key, period) \
          SELECT (SELECT MAX(position) FROM {s}.leaves), (SELECT MAX(ordinal) + 1 FROM {s}.entries), \
-         '\\x00000000000000000000000000000000', '\\x666f72676564'",
+         '\\x00000000000000000000000000000000', '\\x666f72676564', (SELECT MIN(first_day) FROM {s}.periods)",
     )
     .await;
 }
@@ -1307,8 +1308,7 @@ async fn each_runtime_grant_is_needed() {
     );
 }
 
-/// FR-001–FR-003, SC-001: a schema holding a doubleentry 0.7 ledger (or
-/// any table without `meta`) is refused by `Ledger::new`, naming its tables,
+/// A schema holding any table without `meta` is refused by `Ledger::new`, naming its tables,
 /// and nothing is created in it; an empty or missing schema creates.
 #[tokio::test(flavor = "multi_thread")]
 async fn a_foreign_schema_is_named_and_left_alone() {
@@ -1318,7 +1318,7 @@ async fn a_foreign_schema_is_named_and_left_alone() {
         &mut db,
         &format!(
             "CREATE SCHEMA {schema}; \
-             CREATE TABLE {schema}.ledger_meta (only_row INTEGER PRIMARY KEY); \
+             CREATE TABLE {schema}.ledger (only_row INTEGER PRIMARY KEY); \
              CREATE TABLE {schema}.accounts (id INTEGER PRIMARY KEY); \
              CREATE VIEW {schema}.v AS SELECT 1 AS one"
         ),
@@ -1336,12 +1336,8 @@ async fn a_foreign_schema_is_named_and_left_alone() {
         config,
         &doubleentry::error::ConfigError::ForeignSchema {
             schema: schema.clone(),
-            tables: vec![String::from("accounts"), String::from("ledger_meta")],
+            tables: vec![String::from("accounts"), String::from("ledger")],
         }
-    );
-    assert!(
-        error.to_string().contains("doubleentry 0.7 ledger"),
-        "{error}"
     );
     assert!(matches!(
         store
@@ -1359,11 +1355,7 @@ async fn a_foreign_schema_is_named_and_left_alone() {
     .fetch_all(&mut db)
     .await
     .unwrap();
-    assert_eq!(
-        tables,
-        ["accounts", "ledger_meta", "v"],
-        "nothing was created"
-    );
+    assert_eq!(tables, ["accounts", "ledger", "v"], "nothing was created");
 
     // A schema that does not exist yet is created, as before.
     doubleentry::Ledger::new(fresh().await, ledger())
@@ -1376,4 +1368,139 @@ async fn a_foreign_schema_is_named_and_left_alone() {
 #[tokio::test(flavor = "multi_thread")]
 async fn a_payment_run_is_one_commit() {
     store_checks::payment_run(fresh().await).await;
+}
+
+/// telco (2026-11-29), 029-consumer-feedback/SR-008, SR-009: the published
+/// recovery queries run under a role with nothing but `USAGE` and
+/// `SELECT`, and recompute the library's trial balances exactly; the check
+/// query is empty until an owner edits a balance. A schema name that is no
+/// identifier is refused.
+#[tokio::test(flavor = "multi_thread")]
+async fn recovery_queries_run_read_only_and_agree() {
+    let (owner, schema) = fresh_named().await;
+    let (_books, expected) = store_checks::recovery_fixture(owner.clone()).await;
+    assert_eq!(
+        owner.turnover_query(),
+        Postgres::turnover_query(&schema).unwrap()
+    );
+    let mut db = raw(url().await).await;
+    let _ = execute(&mut db, "CREATE ROLE auditor LOGIN PASSWORD 'auditor'").await;
+    execute(
+        &mut db,
+        &format!("GRANT USAGE ON SCHEMA {schema} TO auditor; GRANT SELECT ON ALL TABLES IN SCHEMA {schema} TO auditor"),
+    )
+    .await
+    .unwrap();
+    let mut auditor = raw(&url()
+        .await
+        .replace("postgres:postgres@", "auditor:auditor@"))
+    .await;
+    execute(&mut auditor, "SET default_transaction_read_only = on")
+        .await
+        .unwrap();
+    let as_text = |sql: String| {
+        format!(
+            "SELECT path, currency, layer, debit_units::text, credit_units::text, postings, scale FROM (\n{sql}\n) AS q"
+        )
+    };
+    let rows = sqlx::query(sqlx::AssertSqlSafe(as_text(owner.turnover_query())))
+        .fetch_all(&mut auditor)
+        .await
+        .unwrap();
+    let found: std::collections::BTreeMap<_, _> = rows
+        .iter()
+        .map(|row| {
+            assert_eq!(row.get::<i64, _>("scale"), 2);
+            (
+                (
+                    row.get::<String, _>("path"),
+                    row.get::<String, _>("currency"),
+                    row.get::<String, _>("layer"),
+                ),
+                (
+                    row.get::<String, _>("debit_units").parse::<i128>().unwrap(),
+                    row.get::<String, _>("credit_units")
+                        .parse::<i128>()
+                        .unwrap(),
+                    row.get::<i64, _>("postings"),
+                ),
+            )
+        })
+        .collect();
+    assert_eq!(found, expected);
+    let check = owner.balance_check_query();
+    let count = |rows: Vec<sqlx::postgres::PgRow>| rows.len();
+    assert_eq!(
+        count(
+            sqlx::query(sqlx::AssertSqlSafe(check.clone()))
+                .fetch_all(&mut auditor)
+                .await
+                .unwrap()
+        ),
+        0
+    );
+    execute(
+        &mut db,
+        &format!(
+            "ALTER TABLE {schema}.balances DISABLE TRIGGER USER; \
+             UPDATE {schema}.balances SET postings = postings + 1 \
+             WHERE (handle, currency, layer) = (SELECT handle, currency, layer FROM {schema}.balances ORDER BY 1, 2, 3 LIMIT 1)"
+        ),
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        count(
+            sqlx::query(sqlx::AssertSqlSafe(check))
+                .fetch_all(&mut auditor)
+                .await
+                .unwrap()
+        ),
+        1
+    );
+    for bad in ["led\"ger", "a; DROP TABLE x", "two words", ""] {
+        assert!(Postgres::turnover_query(bad).is_err(), "{bad:?}");
+        assert!(Postgres::balance_check_query(bad).is_err(), "{bad:?}");
+    }
+}
+
+/// 029-consumer-feedback/SR-005: an edited period index fails the audit.
+#[tokio::test(flavor = "multi_thread")]
+async fn an_edited_period_index_fails_the_audit() {
+    let error = audit_catches(
+        "UPDATE {s}.entries SET period = period + 1 WHERE position = (SELECT MIN(position) FROM {s}.entries)",
+    )
+    .await;
+    assert!(error.contains("the entries table"), "{error}");
+}
+
+/// 029-consumer-feedback/SR-004 on PostgreSQL: a pinned bookings read never
+/// shows an entry recorded after its head.
+#[tokio::test(flavor = "multi_thread")]
+async fn bookings_hold_to_their_pin() {
+    let (books, _) = store_checks::recovery_fixture(fresh().await).await;
+    let head = books.head().await.unwrap();
+    let late = books
+        .record(
+            Entry::new("after-the-pin", date!("2026-01-03"))
+                .debit("Assets:Bank", doubleentry::amount!("1.00"), EUR)
+                .credit("Income:Sales", doubleentry::amount!("1.00"), EUR),
+        )
+        .await
+        .unwrap();
+    let ids = |pinned: Option<doubleentry::TreeHead>| {
+        let books = &books;
+        async move {
+            let mut pages = books.bookings("2026-01", pinned).await.unwrap();
+            let mut ids = Vec::new();
+            while let Some(page) = pages.next_page(1).await.unwrap() {
+                ids.extend(page.into_iter().map(|booking| booking.entry.entry));
+            }
+            ids
+        }
+    };
+    let (pinned, fresh) = (ids(Some(head)).await, ids(None).await);
+    assert_eq!(pinned.len(), 3);
+    assert!(!pinned.contains(&late.id));
+    assert_eq!(fresh.last(), Some(&late.id));
 }

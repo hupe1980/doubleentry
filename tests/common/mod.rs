@@ -154,7 +154,7 @@ pub fn audit_leaves(
             .map_or((None, None), |(_, memo, fingerprint)| {
                 (memo.clone(), *fingerprint)
             });
-        replay.feed(doubleentry::log::ReplayLeaf {
+        replay.feed(doubleentry::ReplayLeaf {
             position: position as u64,
             bytes,
             memo: memo.as_ref(),

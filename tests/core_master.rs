@@ -659,6 +659,9 @@ impl StateView<2> for Exhausted {
     fn all_balances(&self) -> Vec<(BalanceKey, Balance<2>)> {
         Vec::new()
     }
+    fn period_leaves(&self, _start: doubleentry::Date) -> Vec<doubleentry::log::Hash> {
+        Vec::new()
+    }
     fn postings_after(&self, _date: doubleentry::Date) -> Vec<Movement<2>> {
         Vec::new()
     }

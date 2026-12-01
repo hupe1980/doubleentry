@@ -125,7 +125,7 @@ digit and are long: take them from `Sqlite::turnover_query()` and
 
 <!-- turnover-query -->
 ```sql
--- doubleentry/3: posting turnover per account, currency and layer (read-only)
+-- doubleentry/4: posting turnover per account, currency and layer (read-only)
 SELECT a.path, t.currency,
   CASE t.layer WHEN 0 THEN 'settled' ELSE 'pending' END AS layer,
   t.debit_units, t.credit_units, t.postings,
@@ -146,7 +146,7 @@ ORDER BY a.path COLLATE "C", t.currency, t.layer
 
 <!-- balance-check-query -->
 ```sql
--- doubleentry/3: balances that differ from their posting turnover (read-only; no rows: all agree)
+-- doubleentry/4: balances that differ from their posting turnover (read-only; no rows: all agree)
 SELECT a.path, COALESCE(t.currency, m.currency) AS currency,
   CASE COALESCE(t.layer, m.layer) WHEN 0 THEN 'settled' ELSE 'pending' END AS layer,
   t.debit_units AS posted_debit_units, m.debit AS balance_debit_units,

@@ -407,6 +407,10 @@ pub enum IntegrityKind {
     /// A record or index the rule core would not have produced.
     #[error("a record or index the rule core would not have produced")]
     ReplayMismatch,
+    /// The entries a read found in a sealed period are not the ones its
+    /// seal commits to.
+    #[error("a sealed period's entries do not match its seal")]
+    PeriodMismatch,
 }
 
 /// A store configured for something other than what was opened
@@ -603,7 +607,7 @@ mod tests {
         });
         assert_eq!(
             format!("{config:?}"),
-            "configuration: the database holds the schema \"other/1\", not \"doubleentry/3\""
+            "configuration: the database holds the schema \"other/1\", not \"doubleentry/4\""
         );
         assert_eq!(config.code(), None);
     }

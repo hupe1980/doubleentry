@@ -22,6 +22,7 @@ pub(crate) mod tree;
 pub use balance_tree::{
     BalanceProof, BalanceTree, balance_leaf_bytes, build_seal_trees, zero_leaf_hash,
 };
+pub(crate) use hash::RootBuilder;
 pub use hash::{Hash, empty_root, leaf_hash, node_hash, root_of};
 pub(crate) use proof::TreeHead;
 pub use proof::{

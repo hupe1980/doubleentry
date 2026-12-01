@@ -1,4 +1,4 @@
--- The doubleentry/3 schema: one template for both dialects.
+-- The doubleentry/4 schema: one template for both dialects.
 -- {{s}} is the schema qualifier, the other tokens the dialect's types.
 -- Created by `create` only; `open` refuses any other schema identifier.
 

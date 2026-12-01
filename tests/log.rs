@@ -551,6 +551,8 @@ fn seal_with(accounts: u32, trees: &[&BalanceTree], through: u64) -> Seal {
         start: date!(2026 - 03 - 01),
         end: date!(2026 - 03 - 31),
         through,
+        entry_count: 0,
+        entries_root: doubleentry::log::empty_root(),
         accounts,
         trees: trees.iter().map(|tree| tree.head().unwrap()).collect(),
     })
@@ -978,6 +980,8 @@ fn us5_seal_order_is_checked() {
             start,
             end,
             through,
+            entry_count: 0,
+            entries_root: doubleentry::log::empty_root(),
             accounts,
             trees: vec![tree.head().unwrap()],
         })
@@ -1011,6 +1015,8 @@ fn us5_seal_order_is_checked() {
         start: date!(2026 - 04 - 01),
         end: date!(2026 - 04 - 30),
         through: 20,
+        entry_count: 0,
+        entries_root: doubleentry::log::empty_root(),
         accounts: 3,
         trees: vec![],
     })

@@ -544,32 +544,37 @@ fn seal_record() -> impl Strategy<Value = Record> {
         day(),
         0u32..400,
         any::<u64>(),
+        (any::<u64>(), any::<[u8; 32]>()),
         any::<u32>(),
         prop::collection::btree_map((currency(), layer()), (any::<[u8; 32]>(), balance()), 0..4),
     )
-        .prop_map(|(period, start, days, through, accounts, trees)| {
-            Record::Seal(
-                Seal::new(SealParts {
-                    period,
-                    start,
-                    end: start
-                        .checked_add(time::Duration::days(i64::from(days)))
-                        .unwrap(),
-                    through,
-                    accounts,
-                    trees: trees
-                        .into_iter()
-                        .map(|((currency, layer), (root, totals))| TreeHeadEntry {
-                            currency,
-                            layer,
-                            root: doubleentry::log::Hash::from_bytes(root),
-                            totals,
-                        })
-                        .collect(),
-                })
-                .unwrap(),
-            )
-        })
+        .prop_map(
+            |(period, start, days, through, (entry_count, entries_root), accounts, trees)| {
+                Record::Seal(
+                    Seal::new(SealParts {
+                        period,
+                        start,
+                        end: start
+                            .checked_add(time::Duration::days(i64::from(days)))
+                            .unwrap(),
+                        through,
+                        entry_count,
+                        entries_root: doubleentry::log::Hash::from_bytes(entries_root),
+                        accounts,
+                        trees: trees
+                            .into_iter()
+                            .map(|((currency, layer), (root, totals))| TreeHeadEntry {
+                                currency,
+                                layer,
+                                root: doubleentry::log::Hash::from_bytes(root),
+                                totals,
+                            })
+                            .collect(),
+                    })
+                    .unwrap(),
+                )
+            },
+        )
 }
 
 fn record() -> impl Strategy<Value = Record> {
@@ -789,7 +794,7 @@ fn padded_seal(target: usize) -> SealParts {
         root: doubleentry::log::Hash::from_bytes([1; 32]),
         totals: Balance::ZERO,
     };
-    let base = 1 + text("p").len() + 4 + 4 + 8 + 4 + 8;
+    let base = 1 + text("p").len() + 4 + 4 + 8 + 8 + 32 + 4 + 8;
     // Each tree head is 81 + len(code) bytes; start one too many at 16 chars.
     let count = (target - base) / 97 + 1;
     let mut excess = base + count * 97 - target;
@@ -806,6 +811,8 @@ fn padded_seal(target: usize) -> SealParts {
         start: date!(2026 - 03 - 01),
         end: date!(2026 - 03 - 31),
         through: 1,
+        entry_count: 0,
+        entries_root: doubleentry::log::empty_root(),
         accounts: 1,
         trees: codes.into_iter().map(tree).collect(),
     }

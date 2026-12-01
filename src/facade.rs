@@ -19,12 +19,12 @@ use crate::export::{Booking, BookingReader};
 use crate::log::balance_tree::proof_nodes;
 use crate::log::nodes::{ConsistencyPlan, InclusionPlan};
 use crate::log::{
-    BalanceTree, ConsistencyProof, InclusionProof, SealedBalanceProof, TreeHead, leaf_hash,
+    BalanceTree, ConsistencyProof, Hash, InclusionProof, SealedBalanceProof, TreeHead, leaf_hash,
 };
 use crate::model::{
-    AccountAction, AccountChange, AccountEvent, AccountHandle, AccountKind, AccountPath,
-    AccountRef, Balance, BalanceLimit, Currency, Entry, EntryId, EntryRecord, HoldAction,
-    IdempotencyKey, Label, Layer, LedgerId, MemoSalt, PeriodId, Record, RecordKind,
+    AccountAction, AccountChange, AccountHandle, AccountKind, AccountPath, AccountRef, Balance,
+    BalanceLimit, Currency, Entry, EntryId, EntryRecord, HoldAction, IdempotencyKey, Label, Layer,
+    LedgerId, MemoSalt, PeriodId, Record, RecordKind,
 };
 use crate::report::{
     AccountBook, AccountName, AssertionOutcome, BalanceAssertion, BalanceFold, BalanceQuery,
@@ -955,21 +955,80 @@ impl<'a, S: Store<P>, const P: u8> Reads<'a, S, P> {
 
     // ── Bookings ────────────────────────────────────────────────────────────
 
-    /// The bookings read of period `id` below `bound`, with the currency
-    /// declarations below it.
+    /// Proves each `(position, leaf hash)` included under `head` from the
+    /// stored nodes: the node ids of every proof, deduplicated, in one read.
+    async fn prove(&self, head: &TreeHead, leaves: &[(u64, Hash)]) -> Result<(), Error> {
+        if leaves.is_empty() {
+            return Ok(());
+        }
+        let plans = leaves
+            .iter()
+            .map(|&(position, _)| {
+                InclusionPlan::new(position, head.size).map_err(|_| missing(Some(position)))
+            })
+            .collect::<Result<Vec<_>, Error>>()?;
+        let mut ids: Vec<u64> = plans
+            .iter()
+            .flat_map(|plan| plan.ids().iter().copied())
+            .collect();
+        ids.sort_unstable();
+        ids.dedup();
+        let hashes = self.source.read_nodes(&ids).await?;
+        if hashes.len() != ids.len() {
+            return Err(missing(None));
+        }
+        let nodes: BTreeMap<u64, Hash> = ids.into_iter().zip(hashes).collect();
+        for (plan, &(position, leaf)) in plans.iter().zip(leaves) {
+            let path = plan
+                .ids()
+                .iter()
+                .map(|id| nodes.get(id).copied())
+                .collect::<Option<Vec<_>>>()
+                .ok_or_else(|| missing(Some(position)))?;
+            plan.assemble(&path)
+                .map_err(|_| missing(Some(position)))?
+                .verify(&leaf, head)
+                .map_err(|_| IntegrityError::new(IntegrityKind::NodeMismatch, Some(position)))?;
+        }
+        Ok(())
+    }
+
+    /// The bookings read of period `id` under `head`: the period's
+    /// definition, the currency declarations and the period's seal (when
+    /// one is below the head), each proven included under it.
     pub(crate) async fn booking_reader(
         &self,
         id: &str,
-        bound: u64,
+        head: TreeHead,
     ) -> Result<BookingReader, Error> {
         let period = PeriodId::new(id).map_err(|_| QueryError::InvalidLabel {
             text: id.to_owned(),
         })?;
-        let (start, end) = self
-            .period(&period, bound)
+        let bound = head.size;
+        let (start, end, defined) = self
+            .period_leaf(&period, bound)
             .await?
             .ok_or_else(|| QueryError::UnknownPeriod { id: id.to_owned() })?;
-        let mut reader = BookingReader::new(self.ledger.clone(), period, start, end, bound);
+        let mut proven = vec![defined];
+        let seal = match self.seal_map(bound).await?.remove(&period) {
+            Some(receipt) => {
+                let parts = receipt.seal.parts();
+                if parts.start != start || parts.end != end {
+                    return Err(IntegrityError::new(
+                        IntegrityKind::SealMismatch,
+                        Some(receipt.position),
+                    )
+                    .into());
+                }
+                proven.push((
+                    receipt.position,
+                    Record::Seal(receipt.seal.clone()).leaf_hash(),
+                ));
+                Some((parts.entry_count, parts.entries_root))
+            }
+            None => None,
+        };
+        let mut reader = BookingReader::new(self.ledger.clone(), period, start, end, head, seal);
         let mut from = 0;
         loop {
             let page = self.records(from, bound, RecordKind::Currency).await?;
@@ -978,17 +1037,23 @@ impl<'a, S: Store<P>, const P: u8> Reads<'a, S, P> {
                     Record::Currency(declaration) => reader.currency(&declaration),
                     _ => return Err(undecodable(leaf.position)),
                 }
+                proven.push((leaf.position, leaf_hash(&leaf.bytes)));
             }
             match page.next {
                 Some(next) => from = next,
-                None => return Ok(reader),
+                None => break,
             }
         }
+        self.prove(&head, &proven).await?;
+        Ok(reader)
     }
 
     /// The next page of at most `limit` bookings (clamped to `1..=1000`),
     /// and whether more may follow. Each entry's accounts are read once,
-    /// the first time an entry of the read posts to them.
+    /// the first time an entry of the read posts to them; the page's entry
+    /// leaves and the account leaves it loads are proven under the read's
+    /// head in one node read. The last page of a sealed period checks the
+    /// entries against the seal.
     pub(crate) async fn bookings_page(
         &self,
         reader: &mut BookingReader,
@@ -1003,37 +1068,54 @@ impl<'a, S: Store<P>, const P: u8> Reads<'a, S, P> {
             .source
             .period_entries(&PeriodEntryRead::new(reader.period().clone(), page))
             .await?;
+        let mut proven = Vec::with_capacity(found.items.len());
         let mut bookings = Vec::with_capacity(found.items.len());
         for entry in &found.items {
             let record = entry.leaf.record::<P>()?;
             for handle in reader.missing_accounts(&record) {
-                let events = self.account_events(handle, reader.bound()).await?;
+                let leaves = self.account_leaves(handle, reader.bound()).await?;
+                let mut events = Vec::with_capacity(leaves.len());
+                for leaf in leaves {
+                    let Record::Account(event) = leaf.record::<P>()? else {
+                        return Err(undecodable(leaf.position));
+                    };
+                    if event.handle() != handle {
+                        return Err(IntegrityError::new(
+                            IntegrityKind::ReplayMismatch,
+                            Some(leaf.position),
+                        )
+                        .into());
+                    }
+                    proven.push((leaf.position, leaf_hash(&leaf.bytes)));
+                    events.push(event);
+                }
                 reader.account(handle, &events);
             }
+            proven.push((entry.leaf.position, leaf_hash(&entry.leaf.bytes)));
             bookings.push(reader.booking::<P>(entry)?);
         }
-        Ok((bookings, found.next.is_some()))
+        self.prove(&reader.head(), &proven).await?;
+        let more = found.next.is_some();
+        if !more {
+            reader.finish()?;
+        }
+        Ok((bookings, more))
     }
 
     /// Every record of account `handle` below `bound`, in log order.
-    async fn account_events(
+    async fn account_leaves(
         &self,
         handle: AccountHandle,
         bound: u64,
-    ) -> Result<Vec<AccountEvent>, Error> {
-        let mut events = Vec::new();
+    ) -> Result<Vec<crate::store::Leaf>, Error> {
+        let mut leaves = Vec::new();
         let mut page = PageRead::first(PageRead::<()>::MAX_LIMIT).through(bound);
         loop {
             let read = self.source.account_records(handle, page.clone()).await?;
-            for leaf in read.items {
-                match leaf.record::<P>()? {
-                    Record::Account(event) => events.push(event),
-                    _ => return Err(undecodable(leaf.position)),
-                }
-            }
+            leaves.extend(read.items);
             match read.next {
                 Some(next) => page = page.after(next),
-                None => return Ok(events),
+                None => return Ok(leaves),
             }
         }
     }
@@ -1045,6 +1127,19 @@ impl<'a, S: Store<P>, const P: u8> Reads<'a, S, P> {
         id: &PeriodId,
         bound: u64,
     ) -> Result<Option<(Date, Date)>, Error> {
+        Ok(self
+            .period_leaf(id, bound)
+            .await?
+            .map(|(start, end, _)| (start, end)))
+    }
+
+    /// Period `id`'s (first day, last day, (position, leaf hash)) when it
+    /// was defined below `bound`.
+    async fn period_leaf(
+        &self,
+        id: &PeriodId,
+        bound: u64,
+    ) -> Result<Option<(Date, Date, (u64, Hash))>, Error> {
         let mut from = 0;
         loop {
             let page = self.records(from, bound, RecordKind::Period).await?;
@@ -1052,7 +1147,8 @@ impl<'a, S: Store<P>, const P: u8> Reads<'a, S, P> {
                 if let Record::Period(period) = leaf.record::<P>()?
                     && period.id() == id
                 {
-                    return Ok(Some((period.start(), period.end())));
+                    let proven = (leaf.position, leaf_hash(&leaf.bytes));
+                    return Ok(Some((period.start(), period.end(), proven)));
                 }
             }
             match page.next {

@@ -26,7 +26,7 @@ leaf of it. No side table holds authority.
 | `0x05` | `Period` — id, first and last day, contiguous with the period before | `define_period`, `define_months` |
 | `0x06` | `Entry` — key, booking and value date, capture time, kind, memo commitment, documents, postings, reversal link, hold action, rates | `record`, `record_batch`, `reversal`, the hold constructors, `close_year` |
 | `0x07` | `Clearing` — an apply or a reset of an open-item match | `clear`, `reset_clearing` |
-| `0x08` | `Seal` — period, first and last day, `through`, account count, and per (currency, layer) a balance-tree root and totals | `seal_period`, `seal_through` |
+| `0x08` | `Seal` — period, first and last day, `through`, the period's entry count and entries root, account count, and per (currency, layer) a balance-tree root and totals | `seal_period`, `seal_through` |
 
 A record's **position** is its leaf index: `Recorded::position`, a seal's
 `through`, an export row's `position` and an inclusion proof's `index` are the

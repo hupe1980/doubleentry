@@ -913,6 +913,13 @@ impl<const P: u8> StateView<P> for MemState<P> {
         self.balances.iter().map(|(key, b)| (*key, *b)).collect()
     }
 
+    fn period_leaves(&self, start: Date) -> Vec<crate::log::Hash> {
+        self.period_entries(start, None, u64::MAX)
+            .filter_map(|position| self.leaf(position))
+            .map(|leaf| leaf_hash(leaf.bytes))
+            .collect()
+    }
+
     fn postings_after(&self, date: Date) -> Vec<Movement<P>> {
         self.postings
             .range((

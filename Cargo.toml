@@ -1,6 +1,6 @@
 [package]
 name        = "doubleentry"
-version     = "0.10.0"
+version     = "0.11.0"
 edition     = "2024"
 # MSRV, the single source: `just msrv` (and CI) checks it and the README badge.
 # 1.94 is required by sqlx 0.9. Never raised in a patch release, and only to a

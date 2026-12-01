@@ -50,10 +50,10 @@ let report = conformance_with(|| async { MemoryStore::new() }, config).await?;
 assert!(report.checks.iter().all(|(name, _)| name.starts_with("tables/1")));
 ```
 
-The suite is itself tested: `BrokenStore` has eight faults (forgotten keys, no
+The suite is itself tested: `BrokenStore` has ten faults (forgotten keys, no
 lock, stale balances, a late seal, lost memos, resolved holds kept open, `through`
-ignored, no open holds by account), and a test asserts the suite **fails** on
-each.
+ignored, no open holds by account, a seal blind to its period's entries, a period
+index that drops an entry), and a test asserts the suite **fails** on each.
 
 ```text
 just conformance        # memory, SQLite, PostgreSQL (Docker)

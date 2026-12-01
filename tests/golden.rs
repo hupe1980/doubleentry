@@ -215,16 +215,7 @@ fn reference_log() -> Vec<(&'static str, Record)> {
         rates: rates(),
     })
     .unwrap();
-    let seal = Seal::new(SealParts {
-        period: label("2026-03"),
-        start: date!(2026 - 03 - 01),
-        end: date!(2026 - 03 - 31),
-        through: 15,
-        accounts: 3,
-        trees: vec![eur_settled().head().unwrap(), usd_pending().head().unwrap()],
-    })
-    .unwrap();
-    vec![
+    let mut records = vec![
         ("genesis", Record::Genesis(Genesis { ledger: ledger() })),
         (
             "account_register",
@@ -366,8 +357,31 @@ fn reference_log() -> Vec<(&'static str, Record)> {
                 date: date!(2026 - 03 - 21),
             }),
         ),
-        ("seal", Record::Seal(seal)),
-    ]
+    ];
+    // The March seal commits to the March entries above, in log order.
+    let (start, end) = (date!(2026 - 03 - 01), date!(2026 - 03 - 31));
+    let entries: Vec<_> = records
+        .iter()
+        .filter_map(|(_, record)| match record {
+            Record::Entry(entry) if (start..=end).contains(&entry.parts().booking_date) => {
+                Some(record.leaf_hash())
+            }
+            _ => None,
+        })
+        .collect();
+    let seal = Seal::new(SealParts {
+        period: label("2026-03"),
+        start,
+        end,
+        through: 15,
+        entry_count: u64::try_from(entries.len()).unwrap(),
+        entries_root: doubleentry::log::root_of(&entries),
+        accounts: 3,
+        trees: vec![eur_settled().head().unwrap(), usd_pending().head().unwrap()],
+    })
+    .unwrap();
+    records.push(("seal", Record::Seal(seal)));
+    records
 }
 
 #[test]

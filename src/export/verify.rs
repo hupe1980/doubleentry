@@ -1,13 +1,18 @@
-//! Checking an export without trusting the exporter: every entry rebuilt to
-//! its leaf hash, every memo re-committed, every pair re-derived, and the
-//! root rebuilt from the leaf rows.
+//! Checking an export without trusting the exporter: every record rebuilt
+//! from its rows to its leaf hash, every row re-derived from the records by
+//! the exporter itself, every seal matched against its period's entries,
+//! and the root rebuilt from the leaf rows.
 
-use super::pairs::pairs;
-use super::rows::{DocumentRow, EntryRow, ExportRow, HoldKind, PairRow, PostingRow, RateRow};
-use crate::log::{Hash, TreeHead, leaf_hash, root_of};
+use std::collections::BTreeMap;
+
+use super::Exporter;
+use super::rows::{DocumentRow, EntryRow, ExportRow, HoldKind, PostingRow, RateRow, SealTotalRow};
+use crate::core::MemoPlain;
+use crate::log::{Hash, RootBuilder, TreeHead, root_of};
 use crate::model::{
-    Amount, Document, EntryParts, EntryRecord, HoldAction, MemoCommitment, PostAmount,
-    PostingRecord, Rate, Record,
+    AccountEvent, Amount, Balance, CurrencyDeclaration, Document, EntryParts, EntryRecord, Genesis,
+    HoldAction, MemoCommitment, PeriodDefinition, PeriodId, PostAmount, PostingRecord, Rate,
+    Record, RecordKind, Seal, SealParts, TreeHeadEntry,
 };
 
 /// Why export rows do not verify against a head.
@@ -23,10 +28,10 @@ pub enum VerifyError {
         /// What is wrong.
         reason: &'static str,
     },
-    /// An entry's rows rebuild to another leaf hash than its leaf row's.
-    #[error("the entry at position {position} does not rebuild to its leaf hash")]
-    EntryMismatch {
-        /// The entry's position.
+    /// A record's rows rebuild to another leaf hash than its leaf row's.
+    #[error("the record at position {position} does not rebuild to its leaf hash")]
+    RecordMismatch {
+        /// The record's position.
         position: u64,
     },
     /// A memo's text and salt do not commit to the entry's commitment.
@@ -35,10 +40,19 @@ pub enum VerifyError {
         /// The entry's position.
         position: u64,
     },
-    /// An entry's pair rows are not the pairing of its posting rows.
-    #[error("the pairs of the entry at position {position} are not its postings' pairs")]
-    PairMismatch {
-        /// The entry's position.
+    /// A row differs from the one the log derives: an account path, kind
+    /// or class, an exponent, a pair, a period, an entry id or a total that
+    /// is not the log's.
+    #[error("a row of position {position} differs from what the log derives")]
+    RowMismatch {
+        /// The record's position.
+        position: u64,
+    },
+    /// A sealed period's entries in the rows are not the ones its seal
+    /// commits to.
+    #[error("the seal at position {position} commits to other entries than the rows hold")]
+    SealIncomplete {
+        /// The seal's position.
         position: u64,
     },
     /// The leaf rows do not rebuild the head: another size or root.
@@ -183,65 +197,16 @@ pub fn rebuild_entry<const P: u8>(
     Ok(Record::Entry(record::<P>(entry, postings, documents, rates)?).to_leaf_bytes())
 }
 
-/// An entry row and its child rows, collected in export order.
-struct Group {
-    entry: EntryRow,
-    postings: Vec<PostingRow>,
-    pairs: Vec<PairRow>,
-    documents: Vec<DocumentRow>,
-    rates: Vec<RateRow>,
-}
-
-impl Group {
-    /// Checks the group against the leaf rows read so far.
-    fn check<const P: u8>(&self, leaves: &[Hash]) -> Result<(), VerifyError> {
-        let position = self.entry.position;
-        let record = record::<P>(&self.entry, &self.postings, &self.documents, &self.rates)?;
-        let rebuilt = leaf_hash(&Record::Entry(record.clone()).to_leaf_bytes());
-        let leaf = usize::try_from(position).ok().and_then(|at| leaves.get(at));
-        if rebuilt != self.entry.leaf_hash || leaf != Some(&rebuilt) {
-            return Err(VerifyError::EntryMismatch { position });
-        }
-        if let (Some(commitment), Some(text), Some(salt)) = (
-            self.entry.memo_commitment,
-            &self.entry.memo_text,
-            &self.entry.memo_salt,
-        ) && MemoCommitment::compute(salt, text) != commitment
-        {
-            return Err(VerifyError::MemoMismatch { position });
-        }
-        let expected: Vec<_> = pairs(&record.parts().postings)
-            .iter()
-            .map(|pair| (pair.ordinal, pair.debit, pair.credit, pair.amount))
-            .collect();
-        let found: Vec<_> = self
-            .pairs
-            .iter()
-            .map(|row| {
-                (
-                    row.ordinal,
-                    row.debit_index,
-                    row.credit_index,
-                    from_minor::<P>(row.minor_units, row.exponent),
-                )
-            })
-            .map(|(ordinal, debit, credit, amount)| amount.map(|a| (ordinal, debit, credit, a)))
-            .collect::<Option<_>>()
-            .unwrap_or_default();
-        if found != expected {
-            return Err(VerifyError::PairMismatch { position });
-        }
-        Ok(())
-    }
-}
-
-/// Checks export rows against the head they were pinned to: the leaf rows
-/// must be every record's, in order, and rebuild `head`'s root; every entry
-/// must rebuild from its rows to its leaf hash, its pair rows must be its
-/// postings' pairs, and every memo whose text and salt are present must
-/// re-commit to its commitment.
+/// Checks export rows against the head they were pinned to, trusting
+/// nothing the exporter computed: every record with rows is rebuilt from
+/// them to its leaf hash, every row must be the one the [`Exporter`]
+/// derives from the rebuilt records (paths, kinds, classes, exponents,
+/// pairs, periods, entry ids, seal totals), every memo present must
+/// re-commit, every seal must come with exactly the entries it commits to,
+/// and the leaf rows must rebuild `head`'s root.
 ///
-/// A scoped export verifies the same way: its leaf rows are always complete.
+/// A scoped export verifies the same way: its leaf and master-data rows
+/// are always complete.
 ///
 /// ```
 /// use doubleentry::export::{ExportScope, verify};
@@ -283,57 +248,208 @@ pub fn verify_with_precision<const P: u8>(
     rows: impl IntoIterator<Item = ExportRow>,
     head: &TreeHead,
 ) -> Result<(), VerifyError> {
-    let mut leaves: Vec<Hash> = Vec::new();
-    let mut group: Option<Group> = None;
-    let misplaced = |position, reason| VerifyError::Malformed { position, reason };
+    let mut checker = Checker::<P>::new();
+    let mut group: Vec<ExportRow> = Vec::new();
     for row in rows {
-        match row {
-            ExportRow::Posting(row) => match &mut group {
-                Some(group) if group.entry.entry == row.entry => group.postings.push(row),
-                _ => return Err(misplaced(row.position, "a posting row outside its entry")),
-            },
-            ExportRow::Pair(row) => match &mut group {
-                Some(group) if group.entry.entry == row.entry => group.pairs.push(row),
-                _ => return Err(misplaced(row.position, "a pair row outside its entry")),
-            },
-            ExportRow::Document(row) => match &mut group {
-                Some(group) if group.entry.entry == row.entry => group.documents.push(row),
-                _ => return Err(misplaced(row.position, "a document row outside its entry")),
-            },
-            ExportRow::Rate(row) => match &mut group {
-                Some(group) if group.entry.entry == row.entry => group.rates.push(row),
-                _ => return Err(misplaced(row.position, "a rate row outside its entry")),
-            },
-            other => {
-                if let Some(done) = group.take() {
-                    done.check::<P>(&leaves)?;
-                }
-                match other {
-                    ExportRow::Leaf(leaf) => {
-                        if usize::try_from(leaf.position).ok() != Some(leaves.len()) {
-                            return Err(misplaced(leaf.position, "a leaf row out of order"));
-                        }
-                        leaves.push(leaf.leaf_hash);
-                    }
-                    ExportRow::Entry(entry) => {
-                        group = Some(Group {
-                            entry,
-                            postings: Vec::new(),
-                            pairs: Vec::new(),
-                            documents: Vec::new(),
-                            rates: Vec::new(),
-                        });
-                    }
-                    _ => {}
-                }
-            }
+        if matches!(row, ExportRow::Leaf(_)) && !group.is_empty() {
+            checker.record(core::mem::take(&mut group))?;
         }
+        group.push(row);
     }
-    if let Some(done) = group {
-        done.check::<P>(&leaves)?;
+    if !group.is_empty() {
+        checker.record(group)?;
     }
-    if u64::try_from(leaves.len()).ok() != Some(head.size) || root_of(&leaves) != head.root {
+    if u64::try_from(checker.leaves.len()).ok() != Some(head.size)
+        || root_of(&checker.leaves) != head.root
+    {
         return Err(VerifyError::RootMismatch { size: head.size });
     }
     Ok(())
+}
+
+/// What `verify` has learned from the rows so far.
+struct Checker<const P: u8> {
+    /// Every leaf hash, by position.
+    leaves: Vec<Hash>,
+    /// The exporter, fed the records rebuilt from the rows.
+    exporter: Exporter<P>,
+    /// The entries the rows hold, per period, as a seal commits to them.
+    periods: BTreeMap<PeriodId, RootBuilder>,
+}
+
+impl<const P: u8> Checker<P> {
+    fn new() -> Self {
+        Self {
+            leaves: Vec::new(),
+            exporter: Exporter::all(),
+            periods: BTreeMap::new(),
+        }
+    }
+
+    /// Checks one record's rows: its leaf row, then its own rows.
+    fn record(&mut self, group: Vec<ExportRow>) -> Result<(), VerifyError> {
+        let mut rows = group.into_iter();
+        let Some(ExportRow::Leaf(leaf)) = rows.next() else {
+            return Err(VerifyError::Malformed {
+                position: 0,
+                reason: "a row before the first leaf row",
+            });
+        };
+        let position = leaf.position;
+        let malformed = |reason| VerifyError::Malformed { position, reason };
+        if usize::try_from(position).ok() != Some(self.leaves.len()) {
+            return Err(malformed("a leaf row out of order"));
+        }
+        self.leaves.push(leaf.leaf_hash);
+        let own: Vec<ExportRow> = rows.collect();
+        if own.is_empty() {
+            // Entries and seals outside the scope, policies and clearings
+            // have their leaf row only.
+            let skippable = matches!(
+                leaf.kind,
+                RecordKind::Entry | RecordKind::Seal | RecordKind::Policy | RecordKind::Clearing
+            );
+            return if skippable && self.exporter.skip(position) {
+                Ok(())
+            } else {
+                Err(malformed("a record without its rows"))
+            };
+        }
+        let (record, memo) = rebuild::<P>(&own, position)?;
+        if record.kind() != leaf.kind || record.leaf_hash() != leaf.leaf_hash {
+            return Err(VerifyError::RecordMismatch { position });
+        }
+        let mut derived = self
+            .exporter
+            .feed(position, &record, memo.as_ref())
+            .map_err(|_| malformed("rows the records before them cannot hold"))?;
+        if derived.is_empty() || derived.remove(0) != ExportRow::Leaf(leaf) || derived != own {
+            return Err(VerifyError::RowMismatch { position });
+        }
+        match (&record, own.first()) {
+            (Record::Entry(_), Some(ExportRow::Entry(entry))) => {
+                self.periods
+                    .entry(entry.period.clone())
+                    .or_default()
+                    .push(leaf.leaf_hash);
+            }
+            (Record::Seal(seal), _) => {
+                let parts = seal.parts();
+                let found = self.periods.remove(&parts.period).unwrap_or_default();
+                if (found.count(), found.root()) != (parts.entry_count, parts.entries_root) {
+                    return Err(VerifyError::SealIncomplete { position });
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+}
+
+/// The record a group of rows (without its leaf row) describes, with the
+/// memo plaintext of an entry whose text and salt are present.
+fn rebuild<const P: u8>(
+    rows: &[ExportRow],
+    position: u64,
+) -> Result<(Record<P>, Option<MemoPlain>), VerifyError> {
+    let malformed = |reason| VerifyError::Malformed { position, reason };
+    let record = match rows.first() {
+        Some(ExportRow::Genesis(row)) => Record::Genesis(Genesis {
+            ledger: row.ledger.clone(),
+        }),
+        Some(ExportRow::Account(row)) => Record::Account(AccountEvent {
+            action: row.action.clone(),
+            effective: row.effective,
+            actor: row.actor.clone(),
+        }),
+        Some(ExportRow::Currency(row)) => Record::Currency(CurrencyDeclaration {
+            code: row.code,
+            exponent: row.exponent,
+            effective: row.effective,
+            actor: row.actor.clone(),
+        }),
+        Some(ExportRow::Period(row)) => Record::Period(
+            PeriodDefinition::new(row.period.clone(), row.start, row.end)
+                .map_err(|_| malformed("a period ends before it starts"))?,
+        ),
+        Some(ExportRow::Entry(entry)) => {
+            let postings: Vec<PostingRow> = rows
+                .iter()
+                .filter_map(|row| match row {
+                    ExportRow::Posting(posting) => Some(posting.clone()),
+                    _ => None,
+                })
+                .collect();
+            let documents: Vec<DocumentRow> = rows
+                .iter()
+                .filter_map(|row| match row {
+                    ExportRow::Document(document) => Some(document.clone()),
+                    _ => None,
+                })
+                .collect();
+            let rates: Vec<RateRow> = rows
+                .iter()
+                .filter_map(|row| match row {
+                    ExportRow::Rate(rate) => Some(rate.clone()),
+                    _ => None,
+                })
+                .collect();
+            let record = Record::Entry(self::record::<P>(entry, &postings, &documents, &rates)?);
+            let memo = match (entry.memo_commitment, &entry.memo_text, entry.memo_salt) {
+                (Some(commitment), Some(text), Some(salt)) => {
+                    if MemoCommitment::compute(&salt, text) != commitment {
+                        return Err(VerifyError::MemoMismatch { position });
+                    }
+                    Some(MemoPlain {
+                        salt,
+                        text: text.clone(),
+                    })
+                }
+                _ => None,
+            };
+            return Ok((record, memo));
+        }
+        Some(ExportRow::Seal(row)) => {
+            let trees = rows
+                .iter()
+                .filter_map(|row| match row {
+                    ExportRow::SealTotal(total) => Some(tree::<P>(total)),
+                    _ => None,
+                })
+                .collect::<Option<Vec<_>>>()
+                .ok_or_else(|| malformed("a seal total does not fit the scale"))?;
+            Record::Seal(
+                Seal::new(SealParts {
+                    period: row.period.clone(),
+                    start: row.start,
+                    end: row.end,
+                    through: row.through,
+                    entry_count: row.entry_count,
+                    entries_root: row.entries_root,
+                    accounts: row.account_count,
+                    trees,
+                })
+                .map_err(|_| malformed("the seal is not a valid record"))?,
+            )
+        }
+        _ => return Err(malformed("a row without its record")),
+    };
+    Ok((record, None))
+}
+
+/// The balance-tree head a seal-total row describes; `None` unless its
+/// totals convert exactly.
+fn tree<const P: u8>(row: &SealTotalRow) -> Option<TreeHeadEntry<P>> {
+    let totals = Balance::from_parts(
+        from_minor(row.debit_minor, row.exponent)?,
+        from_minor(row.credit_minor, row.exponent)?,
+        row.postings,
+    )
+    .ok()?;
+    Some(TreeHeadEntry {
+        currency: row.currency,
+        layer: row.layer,
+        root: row.root,
+        totals,
+    })
 }

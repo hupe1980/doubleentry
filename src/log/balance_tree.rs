@@ -529,6 +529,8 @@ mod tests {
             start: time::macros::date!(2026 - 01 - 01),
             end: time::macros::date!(2026 - 01 - 31),
             through: 1,
+            entry_count: 0,
+            entries_root: crate::log::empty_root(),
             accounts,
             trees: vec![head],
         })

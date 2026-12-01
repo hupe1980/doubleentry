@@ -1504,3 +1504,89 @@ async fn bookings_hold_to_their_pin() {
     assert!(!pinned.contains(&late.id));
     assert_eq!(fresh.last(), Some(&late.id));
 }
+
+/// telco's reproduction (2026-11-30), 030-verified-reads/SR-002: with the
+/// triggers bypassed, a January entry moved to February's index makes
+/// January's sealed bookings read fail; February's fails on the stranger.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_moved_entry_fails_the_sealed_period_read() {
+    let (store, schema) = fresh_named().await;
+    let (books, inv) = populated(store).await;
+    let mut db = raw(url().await).await;
+    execute(&mut db, "SET session_replication_role = replica")
+        .await
+        .unwrap();
+    execute(
+        &mut db,
+        &format!(
+            "UPDATE {schema}.entries SET period = \
+             (SELECT first_day FROM {schema}.periods WHERE period_id = '2026-02') \
+             WHERE position = {inv}"
+        ),
+    )
+    .await
+    .unwrap();
+    let read = |period: &'static str| {
+        let books = &books;
+        async move {
+            let mut pages = books.bookings(period, None).await?;
+            while pages.next_page(1).await?.is_some() {}
+            Ok::<_, Error>(())
+        }
+    };
+    let january = read("2026-01").await.unwrap_err();
+    assert!(
+        matches!(&january, Error::Integrity(e) if e.kind() == doubleentry::error::IntegrityKind::PeriodMismatch),
+        "{january}"
+    );
+    assert!(matches!(read("2026-02").await, Err(Error::Integrity(_))));
+}
+
+/// 030-verified-reads/SR-006 on PostgreSQL: the erasure update of an entry
+/// may change its fingerprint only — every other column of the catalogue
+/// is refused, the erasure alone goes through.
+#[tokio::test]
+async fn the_erasure_update_changes_nothing_but_the_fingerprint() {
+    use sqlx::Row;
+    let (store, s) = fresh_named().await;
+    let (_books, inv) = populated(store).await;
+    let mut db = raw(url().await).await;
+    execute(
+        &mut db,
+        &format!("UPDATE {s}.memos SET salt = NULL, text = NULL WHERE position = {inv}"),
+    )
+    .await
+    .unwrap();
+    let columns: Vec<(String, String)> = sqlx::query(
+        "SELECT column_name::text, data_type::text FROM information_schema.columns \
+         WHERE table_schema = $1 AND table_name = 'entries'",
+    )
+    .bind(&s)
+    .fetch_all(&mut db)
+    .await
+    .unwrap()
+    .iter()
+    .map(|row| (row.get(0), row.get(1)))
+    .collect();
+    assert!(columns.len() >= 8, "{columns:?}");
+    for (column, kind) in columns.iter().filter(|(name, _)| name != "fingerprint") {
+        let changed = match kind.as_str() {
+            "bigint" | "integer" => format!("COALESCE({column} + 1, 1)"),
+            "bytea" => format!("COALESCE({column} || '\\x00'::bytea, '\\x00'::bytea)"),
+            _ => format!("COALESCE({column} || 'x', 'x')"),
+        };
+        let sql = format!(
+            "UPDATE {s}.entries SET fingerprint = NULL, {column} = {changed} WHERE position = {inv}"
+        );
+        refused(execute(&mut db, &sql).await, "UPDATE", "entries");
+    }
+    assert_eq!(
+        execute(
+            &mut db,
+            &format!("UPDATE {s}.entries SET fingerprint = NULL WHERE position = {inv}")
+        )
+        .await
+        .unwrap(),
+        1
+    );
+}

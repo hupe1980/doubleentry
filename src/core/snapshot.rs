@@ -113,6 +113,8 @@ pub enum Read {
     PostingsAfter(Date),
     /// [`StateView::pnl_slices`].
     PnlSlices(Date),
+    /// [`StateView::period_leaves`].
+    PeriodLeaves(Date),
 }
 
 /// The answer to one [`Read`], as a store loads it into a [`Snapshot`].
@@ -165,6 +167,8 @@ pub enum Fact<const P: u8> {
     PostingsAfter(Date, Vec<Movement<P>>),
     /// [`Read::PnlSlices`].
     PnlSlices(Date, Vec<Slice<P>>),
+    /// [`Read::PeriodLeaves`].
+    PeriodLeaves(Date, Vec<crate::log::Hash>),
 }
 
 impl<const P: u8> Fact<P> {
@@ -199,6 +203,7 @@ impl<const P: u8> Fact<P> {
             Self::AllBalances(_) => Read::AllBalances,
             Self::PostingsAfter(date, _) => Read::PostingsAfter(*date),
             Self::PnlSlices(date, _) => Read::PnlSlices(*date),
+            Self::PeriodLeaves(start, _) => Read::PeriodLeaves(*start),
         }
     }
 
@@ -241,6 +246,7 @@ impl<const P: u8> Fact<P> {
             Read::AllBalances => Self::AllBalances(view.all_balances()),
             Read::PostingsAfter(date) => Self::PostingsAfter(*date, view.postings_after(*date)),
             Read::PnlSlices(date) => Self::PnlSlices(*date, view.pnl_slices(*date)),
+            Read::PeriodLeaves(start) => Self::PeriodLeaves(*start, view.period_leaves(*start)),
         }
     }
 }
@@ -434,6 +440,11 @@ impl<const P: u8> StateView<P> for Snapshot<P> {
 
     fn pnl_slices(&self, through: Date) -> Vec<Slice<P>> {
         lookup!(self, Read::PnlSlices(through), Fact::PnlSlices(_, slices) => slices.clone())
+            .unwrap_or_default()
+    }
+
+    fn period_leaves(&self, start: Date) -> Vec<crate::log::Hash> {
+        lookup!(self, Read::PeriodLeaves(start), Fact::PeriodLeaves(_, leaves) => leaves.clone())
             .unwrap_or_default()
     }
 }

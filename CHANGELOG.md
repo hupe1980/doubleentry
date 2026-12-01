@@ -7,6 +7,40 @@ published on crates.io. ⚠️ marks a change to a hash, an encoding or the sche
 
 ## [Unreleased]
 
+## [0.11.0] — 2026-12-01
+
+### ⚠️ Breaking
+
+- ⚠️ A seal also commits to its period's entries, `entry_count` and
+  `entries_root` (RFC 6962 root over their leaves in log order): seal leaves
+  and hashes change. Schema `doubleentry/4`; a 0.10 database is refused with
+  `ConfigError::SchemaMismatch`, create the ledger anew.
+- Export rows gain `GenesisRow` and `PeriodRow` (always emitted) and
+  `SealRow::{entry_count, entries_root}`; `ExportScope::Positions` emits
+  entries only, no seals.
+- `VerifyError`: `RecordMismatch` (was `EntryMismatch`), `RowMismatch`
+  (replaces `PairMismatch`), new `SealIncomplete`.
+- `StateView` gains `period_leaves`.
+
+### Added
+
+- `BookingPages::is_sealed`: whether a bookings read is complete.
+- `IntegrityKind::PeriodMismatch`, `AccountEvent::handle`.
+- `tracing` spans for `export` and `bookings`.
+- `testing::Fault::{SealSkipsEntries, DropsPeriodEntry}`.
+
+### Fixed
+
+- `bookings` trusted the store: it now proves every leaf it uses under the
+  head, and a sealed period's read fails when an entry is missing or
+  foreign (telco).
+- `export::verify` ignored account, currency and seal rows and the derived
+  columns of postings and pairs (path, kind, class, exponent): it now
+  re-derives every row from the records.
+- The `entries` trigger let the fingerprint erasure also change `period`
+  and `kind`; it freezes every other column (PostgreSQL compares whole
+  rows).
+
 ## [0.10.0] — 2026-11-29
 
 ### ⚠️ Breaking
@@ -214,7 +248,8 @@ published on crates.io. ⚠️ marks a change to a hash, an encoding or the sche
 
 - Initial release.
 
-[Unreleased]: https://github.com/hupe1980/doubleentry/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/hupe1980/doubleentry/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/hupe1980/doubleentry/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/hupe1980/doubleentry/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/hupe1980/doubleentry/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/hupe1980/doubleentry/compare/v0.8.0...v0.8.1

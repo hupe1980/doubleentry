@@ -1530,6 +1530,10 @@ impl<const P: u8> Journal<P> {
     /// in the prefix, or a head beyond the log; [`Error::Integrity`] for a
     /// head this log does not have. A row is an error only for a record the
     /// rule core would not have written.
+    #[cfg_attr(
+        feature = "tracing",
+        tracing::instrument(name = "export", target = "doubleentry", level = "debug", skip_all, fields(ledger = %self.id(), size = tracing::field::Empty))
+    )]
     pub fn export(
         &self,
         scope: ExportScope,
@@ -1542,6 +1546,8 @@ impl<const P: u8> Journal<P> {
             }
             None => self.head().size,
         };
+        #[cfg(feature = "tracing")]
+        crate::trace::proved(bound);
         let exporter = Exporter::new(scope)?;
         if let Some(id) = exporter.period()
             && !self
@@ -1560,7 +1566,8 @@ impl<const P: u8> Journal<P> {
     /// The bookings of `period` — each entry booked in it with the posting,
     /// pair, document and rate rows the period's [`export`](Self::export)
     /// emits — in log order, pinned to `head` (or to the head now). Reads
-    /// the period's entries only.
+    /// the period's entries only, checked as
+    /// [`Ledger::bookings`](crate::Ledger::bookings) checks them.
     ///
     /// ```
     /// use doubleentry::prelude::*;
@@ -1586,20 +1593,26 @@ impl<const P: u8> Journal<P> {
     /// [`Error::Query`] for a period id that is no label or names no period
     /// in the prefix, or a head beyond the log; [`Error::Integrity`] for a
     /// head this log does not have.
+    #[cfg_attr(
+        feature = "tracing",
+        tracing::instrument(name = "bookings", target = "doubleentry", level = "debug", skip_all, fields(ledger = %self.id(), period = %crate::trace::key(period.as_ref()), size = tracing::field::Empty, sealed = tracing::field::Empty))
+    )]
     pub fn bookings(
         &self,
         period: impl AsRef<str>,
         head: Option<TreeHead>,
     ) -> Result<Vec<Booking>, Error> {
-        let bound = match head {
+        let head = match head {
             Some(head) => {
                 now(self.reads().pinned(head))?;
-                head.size
+                head
             }
-            None => self.head().size,
+            None => self.head(),
         };
         let reads = self.reads();
-        let mut reader = now(reads.booking_reader(period.as_ref(), bound))?;
+        let mut reader = now(reads.booking_reader(period.as_ref(), head))?;
+        #[cfg(feature = "tracing")]
+        crate::trace::bookings(head.size, reader.is_sealed());
         let mut bookings = Vec::new();
         loop {
             let (page, more) = now(reads.bookings_page(&mut reader, PageRead::<()>::MAX_LIMIT))?;

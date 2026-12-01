@@ -1,6 +1,7 @@
-//! Sealing a period: the seal record commits, per (currency, layer), to a
-//! tree whose leaf `i` is account `i`'s gross balance through the period's
-//! end.
+//! Sealing a period: the seal record commits to the period's entries — their
+//! count and the RFC 6962 root over their leaves in log order — and, per
+//! (currency, layer), to a tree whose leaf `i` is account `i`'s gross
+//! balance through the period's end.
 //!
 //! Later periods may already hold entries, so a leaf is the maintained
 //! balance minus the postings booked after the end. Every earlier period is
@@ -15,7 +16,7 @@ use super::state::{BalanceKey, StateView};
 use super::structural::record_error;
 use super::writeset::{Done, IndexRow, Outcome, SealReceipt, WriteSet};
 use crate::error::Rejection;
-use crate::log::BalanceTree;
+use crate::log::{BalanceTree, root_of};
 use crate::model::{
     AccountHandle, Amount, Balance, Currency, Encode, Layer, Record, Seal, SealParts, Side,
 };
@@ -80,11 +81,14 @@ pub(crate) fn seal<const P: u8>(
         trees.push(tree.head().map_err(|_| overflow())?);
     }
     let position = header.size;
+    let entries = view.period_leaves(found.start);
     let parts = SealParts {
         period: id.clone(),
         start: found.start,
         end: found.end,
         through: position.saturating_sub(1),
+        entry_count: u64::try_from(entries.len()).unwrap_or(u64::MAX),
+        entries_root: root_of(&entries),
         accounts: header.accounts,
         trees,
     };

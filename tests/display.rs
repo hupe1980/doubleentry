@@ -269,7 +269,7 @@ fn composite_values_pad_and_never_truncate() {
         (
             Box::new(receipt.seal.clone()),
             format!(
-                "seal of 2026-03 (2026-03-01 to 2026-03-31) through position {}: 2 accounts, 1 balance tree",
+                "seal of 2026-03 (2026-03-01 to 2026-03-31) through position {}: 1 entry, 2 accounts, 1 balance tree",
                 receipt.position - 1
             ),
         ),

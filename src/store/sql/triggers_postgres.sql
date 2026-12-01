@@ -17,12 +17,9 @@ BEGIN
 END $f$;
 CREATE FUNCTION {{s}}hold_resolve_once() RETURNS trigger LANGUAGE plpgsql AS $f$
 BEGIN
+  -- Whole rows minus the resolution, so a new column is frozen too.
   IF TG_OP <> 'UPDATE' OR OLD.resolved_by IS NOT NULL OR NEW.resolved_by IS NULL
-     OR (NEW.position, NEW.entry_id, NEW.booking, NEW.expires, NEW.debit_handle,
-         NEW.credit_handle, NEW.currency, NEW.amount)
-        IS DISTINCT FROM
-        (OLD.position, OLD.entry_id, OLD.booking, OLD.expires, OLD.debit_handle,
-         OLD.credit_handle, OLD.currency, OLD.amount) THEN
+     OR (to_jsonb(NEW) - 'resolved_by' - 'how') IS DISTINCT FROM (to_jsonb(OLD) - 'resolved_by' - 'how') THEN
     RAISE EXCEPTION 'doubleentry: % on %.holds refused (resolve once)', TG_OP, TG_TABLE_SCHEMA
       USING ERRCODE = 'P0001';
   END IF;
@@ -30,9 +27,9 @@ BEGIN
 END $f$;
 CREATE FUNCTION {{s}}fingerprint_erase_only() RETURNS trigger LANGUAGE plpgsql AS $f$
 BEGIN
+  -- Whole rows minus the fingerprint, so a new column is frozen too.
   IF TG_OP <> 'UPDATE' OR OLD.fingerprint IS NULL OR NEW.fingerprint IS NOT NULL
-     OR (NEW.position, NEW.ordinal, NEW.entry_id, NEW.idem_key, NEW.reverses)
-        IS DISTINCT FROM (OLD.position, OLD.ordinal, OLD.entry_id, OLD.idem_key, OLD.reverses)
+     OR (to_jsonb(NEW) - 'fingerprint') IS DISTINCT FROM (to_jsonb(OLD) - 'fingerprint')
      -- Only together with the erasure of the entry's memo (erase_memo
      -- erases the memo first, in the same transaction).
      OR NOT EXISTS (SELECT 1 FROM {{s}}memos m WHERE m.position = OLD.position AND m.text IS NULL) THEN

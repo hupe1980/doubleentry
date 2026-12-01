@@ -52,6 +52,11 @@ pub enum Fault {
     IgnoresThrough,
     /// `holds` of an account's open holds always answers an empty page.
     NoOpenHoldsByAccount,
+    /// A seal sees none of its period's entries: it commits to an empty
+    /// period.
+    SealSkipsEntries,
+    /// `period_entries` leaves out the first entry of every page.
+    DropsPeriodEntry,
 }
 
 /// A canary: a [`MemoryStore`] with one [`Fault`] the conformance suite must
@@ -60,7 +65,7 @@ pub enum Fault {
 /// ```
 /// use doubleentry::testing::{BrokenStore, Fault};
 ///
-/// assert_eq!(BrokenStore::<2>::ALL.len(), 8);
+/// assert_eq!(BrokenStore::<2>::ALL.len(), 10);
 /// let canary = BrokenStore::<2>::new(Fault::NoLock);
 /// # let _ = canary;
 /// ```
@@ -72,7 +77,7 @@ pub struct BrokenStore<const P: u8 = 2> {
 
 impl<const P: u8> BrokenStore<P> {
     /// Every fault.
-    pub const ALL: [Fault; 8] = [
+    pub const ALL: [Fault; 10] = [
         Fault::ForgetsKeys,
         Fault::NoLock,
         Fault::StaleBalances,
@@ -81,6 +86,8 @@ impl<const P: u8> BrokenStore<P> {
         Fault::KeepsResolvedHolds,
         Fault::IgnoresThrough,
         Fault::NoOpenHoldsByAccount,
+        Fault::SealSkipsEntries,
+        Fault::DropsPeriodEntry,
     ];
 
     /// An empty store with `fault`.
@@ -105,6 +112,14 @@ fn forget_keys<const P: u8>(fact: Fact<P>) -> Fact<P> {
 fn late_seal<const P: u8>(fact: Fact<P>) -> Fact<P> {
     match fact {
         Fact::PostingsAfter(date, _) => Fact::PostingsAfter(date, Vec::new()),
+        other => other,
+    }
+}
+
+/// Sees no entry of a sealed period.
+fn seal_skips_entries<const P: u8>(fact: Fact<P>) -> Fact<P> {
+    match fact {
+        Fact::PeriodLeaves(start, _) => Fact::PeriodLeaves(start, Vec::new()),
         other => other,
     }
 }
@@ -151,6 +166,7 @@ impl<const P: u8> Store<P> for BrokenStore<P> {
         match self.fault {
             Fault::ForgetsKeys => self.inner.run(op, forget_keys),
             Fault::LateSeal => self.inner.run(op, late_seal),
+            Fault::SealSkipsEntries => self.inner.run(op, seal_skips_entries),
             Fault::NoLock => {
                 let decided = self.inner.decide(op, honest)?;
                 // Another writer may decide against the same state meanwhile.
@@ -200,7 +216,11 @@ impl<const P: u8> Store<P> for BrokenStore<P> {
         &self,
         read: &PeriodEntryRead,
     ) -> Result<Page<PeriodEntry, Position>, StoreError> {
-        self.inner.period_entries(read).await
+        let mut page = self.inner.period_entries(read).await?;
+        if self.fault == Fault::DropsPeriodEntry && !page.items.is_empty() {
+            page.items.remove(0);
+        }
+        Ok(page)
     }
 
     async fn memo(&self, id: EntryId) -> Result<Option<Memo>, StoreError> {

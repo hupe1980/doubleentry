@@ -1709,6 +1709,10 @@ impl<S: Store<P>, const P: u8> Ledger<S, P> {
     ///
     /// As [`Journal::export`](crate::Journal::export), and
     /// [`Error::Backend`].
+    #[cfg_attr(
+        feature = "tracing",
+        tracing::instrument(name = "export", target = "doubleentry", level = "debug", skip_all, fields(ledger = %self.ledger, size = tracing::field::Empty))
+    )]
     pub async fn export(
         &self,
         scope: ExportScope,
@@ -1723,6 +1727,8 @@ impl<S: Store<P>, const P: u8> Ledger<S, P> {
             }
             None => size,
         };
+        #[cfg(feature = "tracing")]
+        crate::trace::proved(bound);
         let exporter = Exporter::new(scope)?;
         if let Some(id) = exporter.period()
             && self.reads().period(id, bound).await?.is_none()
@@ -1741,10 +1747,12 @@ impl<S: Store<P>, const P: u8> Ledger<S, P> {
     /// page by page with [`next_page`](BookingPages::next_page).
     ///
     /// Reads the period's entries from the store's period index and the
-    /// accounts they post to, never the rest of the log. Each answer is
-    /// checked, but a store can still leave an entry out: the
-    /// tamper-evident path is `export` and [`verify`](crate::export::verify)
-    /// against a checkpoint.
+    /// accounts they post to, never the rest of the log. Every leaf it uses
+    /// is proven included under the head. A period sealed at the head is
+    /// also proven complete — the last page rebuilds the seal's entry count
+    /// and root ([`is_sealed`](BookingPages::is_sealed)); an open period can
+    /// still grow, so its read cannot be. A head from a trusted checkpoint
+    /// makes the proofs mean the books, not just the store.
     ///
     /// ```
     /// use doubleentry::prelude::*;
@@ -1779,21 +1787,26 @@ impl<S: Store<P>, const P: u8> Ledger<S, P> {
     ///
     /// As [`Journal::bookings`](crate::Journal::bookings), and
     /// [`Error::Backend`].
+    #[cfg_attr(
+        feature = "tracing",
+        tracing::instrument(name = "bookings", target = "doubleentry", level = "debug", skip_all, fields(ledger = %self.ledger, period = %crate::trace::key(period.as_ref()), size = tracing::field::Empty, sealed = tracing::field::Empty))
+    )]
     pub async fn bookings(
         &self,
         period: impl AsRef<str>,
         head: Option<TreeHead>,
     ) -> Result<BookingPages<'_, S, P>, Error> {
-        let size = self.store.size().await?;
-        let bound = match head {
+        let head = match head {
             Some(head) => {
-                within(head.size, size)?;
+                within(head.size, self.store.size().await?)?;
                 self.reads().pinned(head).await?;
-                head.size
+                head
             }
-            None => size,
+            None => self.reads().head().await?,
         };
-        let reader = self.reads().booking_reader(period.as_ref(), bound).await?;
+        let reader = self.reads().booking_reader(period.as_ref(), head).await?;
+        #[cfg(feature = "tracing")]
+        crate::trace::bookings(head.size, reader.is_sealed());
         Ok(BookingPages::new(self, reader))
     }
 }

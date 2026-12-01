@@ -103,7 +103,7 @@ assert!(!report.checks.is_empty());
 ## Schema identifier, no migrations
 
 A SQL store's `meta` table holds one row: the schema identifier
-`doubleentry/3` (`SCHEMA_ID`), the ledger id, the scale `P` and the genesis
+`doubleentry/4` (`SCHEMA_ID`), the ledger id, the scale `P` and the genesis
 leaf hash. `open` reads it before anything else:
 
 | Found | Result |
@@ -134,7 +134,7 @@ let other = Ledger::new(SqlStore::<Sqlite>::sqlite(&url).await?, LedgerId::new("
 assert!(matches!(other, Err(Error::Config(ConfigError::LedgerMismatch { .. }))));
 let finer = Ledger::<_, 4>::with_precision(SqlStore::<Sqlite, 4>::sqlite(&url).await?, LedgerId::new("example.com/acme")?).await;
 assert!(matches!(finer, Err(Error::Config(_))));
-assert_eq!(doubleentry::store::SCHEMA_ID, "doubleentry/3");
+assert_eq!(doubleentry::store::SCHEMA_ID, "doubleentry/4");
 ```
 
 ## Integrity

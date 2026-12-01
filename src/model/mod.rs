@@ -51,7 +51,7 @@
 //! | `0x05` Period | `str(id) ‖ Date start ‖ Date end` |
 //! | `0x06` Entry | `str(key) ‖ Date booking ‖ Date value ‖ opt(CaptureTime) ‖ opt(str(kind)) ‖ opt([32] memo) ‖ seq(Document) ‖ seq(Posting) ‖ opt([16] reverses) ‖ opt(HoldAction) ‖ seq(Rate)`; Posting = `u32 handle ‖ u8 side ‖ i128 amount ‖ str(currency) ‖ u8 layer ‖ Dimensions` |
 //! | `0x07` Clearing | `u8 action ‖ body ‖ Date date`; apply `0`: `str(key) ‖ PostingRef ‖ PostingRef ‖ i128 amount`; reset `1`: `str(key) ‖ u64 position` |
-//! | `0x08` Seal | `str(period) ‖ Date start ‖ Date end ‖ u64 through ‖ u32 accounts ‖ seq(str(currency) ‖ u8 layer ‖ [32] root ‖ Balance)`, ascending by (currency, layer) |
+//! | `0x08` Seal | `str(period) ‖ Date start ‖ Date end ‖ u64 through ‖ u64 entry_count ‖ [32] entries_root ‖ u32 accounts ‖ seq(str(currency) ‖ u8 layer ‖ [32] root ‖ Balance)`, ascending by (currency, layer) |
 //! | `0x81` | balance-tree leaf `Balance` (never a log record) |
 //!
 //! Tagged hashes outside the tree are `SHA-256(u64 len(tag) ‖ tag ‖ payload)`

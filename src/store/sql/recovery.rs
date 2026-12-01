@@ -116,7 +116,7 @@ impl Flavour {
 
     fn turnover_query(self, s: &str) -> String {
         format!(
-            "-- doubleentry/3: posting turnover per account, currency and layer (read-only)\n\
+            "-- doubleentry/4: posting turnover per account, currency and layer (read-only)\n\
              SELECT a.path, t.currency,\n  \
              CASE t.layer WHEN 0 THEN 'settled' ELSE 'pending' END AS layer,\n  \
              t.debit_units, t.credit_units, t.postings,\n  \
@@ -137,7 +137,7 @@ impl Flavour {
             &["debit", "credit"],
         );
         format!(
-            "-- doubleentry/3: balances that differ from their posting turnover (read-only; no rows: all agree)\n\
+            "-- doubleentry/4: balances that differ from their posting turnover (read-only; no rows: all agree)\n\
              SELECT a.path, COALESCE(t.currency, m.currency) AS currency,\n  \
              CASE COALESCE(t.layer, m.layer) WHEN 0 THEN 'settled' ELSE 'pending' END AS layer,\n  \
              t.debit_units AS posted_debit_units, m.debit AS balance_debit_units,\n  \

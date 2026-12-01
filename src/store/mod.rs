@@ -90,7 +90,7 @@ use crate::{HoldCursor, Page, PageRead};
 
 /// The identifier of the schema this crate writes, recorded in every store
 /// it creates; any other identifier is refused.
-pub const SCHEMA_ID: &str = "doubleentry/3";
+pub const SCHEMA_ID: &str = "doubleentry/4";
 
 /// The error of a write whose read plan did not converge — a bug guard,
 /// never a silent "absent".

@@ -51,17 +51,19 @@
 //! Rows follow the log: for each record its [`LeafRow`], then its own rows.
 //! An entry: [`EntryRow`], its [`PostingRow`]s by index, its [`PairRow`]s
 //! by ordinal, its [`DocumentRow`]s, its [`RateRow`]s. A seal: [`SealRow`],
-//! then its [`SealTotalRow`]s by (currency, layer). Account and currency
-//! records: one [`AccountRow`] or [`CurrencyRow`]. Genesis, policy, period
-//! and clearing records have their leaf row only.
+//! then its [`SealTotalRow`]s by (currency, layer). Genesis, account,
+//! currency and period records: one [`GenesisRow`], [`AccountRow`],
+//! [`CurrencyRow`] or [`PeriodRow`]. Policy and clearing records have their
+//! leaf row only.
 //!
 //! # Scope
 //!
 //! [`ExportScope::All`] exports everything. [`ExportScope::Period`] exports
 //! the entries booked in the period (with their child rows) and the
-//! period's seal; [`ExportScope::Positions`] the entries and seals at
-//! positions in the range. Leaf, account and currency rows are always
-//! complete up to the head, so a scoped export verifies like a full one.
+//! period's seal; [`ExportScope::Positions`] the entries at positions in
+//! the range, and no seal (a seal comes with every entry of its period).
+//! Leaf, genesis, account, currency and period rows are always complete up
+//! to the head, so a scoped export verifies like a full one.
 //!
 //! # Row schemas
 //!
@@ -72,6 +74,8 @@
 //! | Row | Fields |
 //! |---|---|
 //! | [`LeafRow`] | `position u64`, `kind` record kind (`u8` 1–8: genesis, account, currency, policy, period, entry, clearing, seal), `leaf_hash [32]` |
+//! | [`GenesisRow`] | `position u64` (0), `ledger text` |
+//! | [`PeriodRow`] | `position u64`, `period text`, `start date`, `end date` |
 //! | [`EntryRow`] | `position u64`, `entry [16]`, `key text`, `booking_date date`, `value_date date`, `captured_at (unix seconds i64, UTC offset minutes i16)?`, `kind text?`, `period text`, `memo_commitment [32]?`, `memo_text text?` (absent once erased), `memo_salt [16]?`, `reverses [16]?`, `hold_action (open, post, void, expire)?`, `hold_target [16]?`, `hold_expires date?`, `post_amount_minor i128?` (a partial post, in the first posting row's exponent), `posting_count u16`, `document_count u16`, `rate_count u16`, `leaf_hash [32]` |
 //! | [`PostingRow`] | `entry [16]`, `position u64`, `index u16`, `account u32`, `path text`, `kind (asset, liability, equity, income, expense)`, `class text?`, `side (debit, credit)`, `minor_units i128 > 0`, `exponent u8`, `currency text(3)`, `layer (settled, pending)`, `dimensions [(axis text, value text)]` ascending by axis, `booking_date date`, `value_date date` |
 //! | [`PairRow`] | `entry [16]`, `position u64`, `currency text(3)`, `layer`, `ordinal u16`, `debit_index u16`, `debit_account u32`, `debit_path text`, `credit_index u16`, `credit_account u32`, `credit_path text`, `minor_units i128 > 0`, `exponent u8` |
@@ -79,7 +83,7 @@
 //! | [`RateRow`] | `entry [16]`, `position u64`, `ordinal u16`, `base text(3)`, `quote text(3)`, `mantissa i128`, `exponent i8` |
 //! | [`AccountRow`] | `position u64`, `handle u32`, `path text`, `kind`, `action` (register: `kind`, `class text?`, `open_from date`, `open_to date?`, `limit`; or change: `open_to date?` \| `limit` \| `class text?`), `effective date`, `actor text` |
 //! | [`CurrencyRow`] | `position u64`, `code text(3)`, `exponent u8`, `effective date`, `actor text` |
-//! | [`SealRow`] | `position u64`, `period text`, `start date`, `end date`, `through u64`, `account_count u32` |
+//! | [`SealRow`] | `position u64`, `period text`, `start date`, `end date`, `through u64`, `entry_count u64`, `entries_root [32]`, `account_count u32` |
 //! | [`SealTotalRow`] | `seal_position u64`, `currency text(3)`, `layer`, `root [32]`, `debit_minor i128`, `credit_minor i128`, `exponent u8`, `postings u64` |
 //!
 //! Text is UTF-8, NFC. A posting row carries the account's path, kind and
@@ -125,8 +129,8 @@ use time::Date;
 pub(crate) use self::bookings::BookingReader;
 pub use self::pairs::{Pair, pairs};
 pub use self::rows::{
-    AccountRow, Booking, CurrencyRow, DocumentRow, EntryRow, ExportRow, HoldKind, LeafRow, PairRow,
-    PostingRow, RateRow, SealRow, SealTotalRow,
+    AccountRow, Booking, CurrencyRow, DocumentRow, EntryRow, ExportRow, GenesisRow, HoldKind,
+    LeafRow, PairRow, PeriodRow, PostingRow, RateRow, SealRow, SealTotalRow,
 };
 use self::verify::to_minor;
 pub use self::verify::{VerifyError, rebuild_entry, verify, verify_with_precision};
@@ -134,13 +138,12 @@ use crate::core::{MemState, MemoPlain};
 use crate::error::{Error, IntegrityError, IntegrityKind, QueryError};
 pub use crate::ledger::{BookingPages, ExportPages};
 use crate::model::{
-    AccountAction, Currency, EntryId, EntryRecord, HoldAction, LedgerId, PeriodId, PostAmount,
-    Record, Seal,
+    Currency, EntryId, EntryRecord, HoldAction, LedgerId, PeriodId, PostAmount, Record, Seal,
 };
 use crate::report::accounts::AccountBook;
 
-/// Which entries and seals an export holds (leaf, account and currency rows
-/// are always complete up to the head).
+/// Which entries and seals an export holds (leaf, genesis, account,
+/// currency and period rows are always complete up to the head).
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum ExportScope {
@@ -150,7 +153,8 @@ pub enum ExportScope {
     /// no period has is [`QueryError::UnknownPeriod`], one that is no label
     /// [`QueryError::InvalidLabel`].
     Period(String),
-    /// The entries and seals at these positions.
+    /// The entries at these positions (no seals: a seal comes with every
+    /// entry of its period).
     Positions(Range<u64>),
 }
 
@@ -232,6 +236,26 @@ impl<const P: u8> Exporter<P> {
         })
     }
 
+    /// An exporter of everything: what `verify` re-derives rows with.
+    pub(crate) fn all() -> Self {
+        Self {
+            scope: Scope::All,
+            next: 0,
+            context: Context::default(),
+        }
+    }
+
+    /// Passes over the record at `position` — the next one, not the
+    /// genesis — without its rows: what `verify` does for a record the
+    /// rows hold only the leaf of. `false` when it is not the next one.
+    pub(crate) fn skip(&mut self, position: u64) -> bool {
+        if position == 0 || position != self.next {
+            return false;
+        }
+        self.next = position.saturating_add(1);
+        true
+    }
+
     /// The period a [`ExportScope::Period`] names.
     pub(crate) const fn period(&self) -> Option<&PeriodId> {
         match &self.scope {
@@ -266,13 +290,16 @@ impl<const P: u8> Exporter<P> {
             leaf_hash: record.leaf_hash(),
         })];
         match record {
-            Record::Genesis(genesis) => self.context.ledger = Some(genesis.ledger.clone()),
+            Record::Genesis(genesis) => {
+                self.context.ledger = Some(genesis.ledger.clone());
+                rows.push(ExportRow::Genesis(GenesisRow {
+                    position,
+                    ledger: genesis.ledger.clone(),
+                }));
+            }
             Record::Account(event) => {
                 self.context.accounts.feed(event);
-                let handle = match &event.action {
-                    AccountAction::Register(registration) => registration.handle,
-                    AccountAction::Change { handle, .. } => *handle,
-                };
+                let handle = event.handle();
                 let account = self
                     .context
                     .accounts
@@ -306,6 +333,12 @@ impl<const P: u8> Exporter<P> {
                 self.context
                     .periods
                     .insert(period.start(), (period.id().clone(), period.end()));
+                rows.push(ExportRow::Period(PeriodRow {
+                    position,
+                    period: period.id().clone(),
+                    start: period.start(),
+                    end: period.end(),
+                }));
             }
             Record::Entry(entry) => {
                 if self.holds_entry(position, entry.parts().booking_date) {
@@ -315,7 +348,7 @@ impl<const P: u8> Exporter<P> {
                 }
             }
             Record::Seal(seal) => {
-                if self.holds_seal(position, seal) {
+                if self.holds_seal(seal) {
                     self.context
                         .seal(position, seal, &mut rows)
                         .ok_or_else(|| broken(IntegrityKind::SealMismatch))?;
@@ -345,11 +378,12 @@ impl<const P: u8> Exporter<P> {
         }
     }
 
-    /// Whether the scope holds the seal at `position`.
-    fn holds_seal(&self, position: u64, seal: &Seal<P>) -> bool {
+    /// Whether the scope holds a seal: one comes with every entry of its
+    /// period, so a range of positions holds none.
+    fn holds_seal(&self, seal: &Seal<P>) -> bool {
         match &self.scope {
             Scope::All => true,
-            Scope::Positions(range) => range.contains(&position),
+            Scope::Positions(_) => false,
             Scope::Period(id) => seal.parts().period == *id,
         }
     }
@@ -517,6 +551,8 @@ impl Context {
             start: parts.start,
             end: parts.end,
             through: parts.through,
+            entry_count: parts.entry_count,
+            entries_root: parts.entries_root,
             account_count: parts.accounts,
         }));
         for tree in &parts.trees {

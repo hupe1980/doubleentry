@@ -12,15 +12,17 @@ weight = 7
   [`next_page`](https://docs.rs/doubleentry/latest/doubleentry/export/struct.ExportPages.html#method.next_page).
 - [`ExportScope`](https://docs.rs/doubleentry/latest/doubleentry/export/enum.ExportScope.html): `All`,
   [`ExportScope::period`](https://docs.rs/doubleentry/latest/doubleentry/export/enum.ExportScope.html#method.period), `Positions`.
-- [`ExportRow`](https://docs.rs/doubleentry/latest/doubleentry/export/enum.ExportRow.html): leaf, entry, posting, pair,
-  document, rate, account, currency, seal and seal-total rows.
+- [`ExportRow`](https://docs.rs/doubleentry/latest/doubleentry/export/enum.ExportRow.html): leaf, genesis, entry,
+  posting, pair, document, rate, account, currency, period, seal and seal-total rows.
 - For the recipient: [`export::verify`](https://docs.rs/doubleentry/latest/doubleentry/export/fn.verify.html)`(rows, &head)`
   ([`verify_with_precision`](https://docs.rs/doubleentry/latest/doubleentry/export/fn.verify_with_precision.html) for `P ≠ 2`),
   [`rebuild_entry`](https://docs.rs/doubleentry/latest/doubleentry/export/fn.rebuild_entry.html),
   [`pairs`](https://docs.rs/doubleentry/latest/doubleentry/export/fn.pairs.html).
 - One period's bookings without the rest of the log:
   [`bookings`](https://docs.rs/doubleentry/latest/doubleentry/struct.Ledger.html#method.bookings)`(period, head)` →
-  [`Booking`](https://docs.rs/doubleentry/latest/doubleentry/export/struct.Booking.html)s.
+  [`Booking`](https://docs.rs/doubleentry/latest/doubleentry/export/struct.Booking.html)s;
+  [`is_sealed`](https://docs.rs/doubleentry/latest/doubleentry/export/struct.BookingPages.html#method.is_sealed)
+  says whether the read is complete.
 
 ## The books as rows
 
@@ -28,6 +30,7 @@ An export is one pass over the log, in position order, up to a tree head (the
 current one or one you pin, such as a signed checkpoint):
 
 - a **leaf row** per record: position, kind, leaf hash;
+- a **genesis row** (the ledger id) and a **period row** per period definition;
 - an **entry row** per entry: id, key, dates, capture time, kind, period, memo
   commitment (and text and salt while not erased), reversal and hold fields;
 - per entry, its **posting rows** (account handle and path, kind and class in
@@ -35,10 +38,11 @@ current one or one you pin, such as a signed checkpoint):
   **pair rows** (Konto/Gegenkonto), **document rows** and **rate rows**;
 - an **account row** per account master-data record and a **currency row** per
   declaration;
-- a **seal row** per seal and a **seal-total row** per (currency, layer):
-  balance-tree root, totals, posting count.
+- a **seal row** per seal — with the period's entry count and the RFC 6962
+  root over its entries' leaves — and a **seal-total row** per (currency,
+  layer): balance-tree root, totals, posting count.
 
-Genesis, policy, period and clearing records have their leaf row only.
+Policy and clearing records have their leaf row only.
 **Amounts are integers**: minor units at the currency's exponent, with the
 exponent beside them (`119.00 EUR` is `11900`, exponent `2`); never a formatted
 decimal or a float.
@@ -105,8 +109,10 @@ layers. `pairs` is a pure function, so the recipient recomputes it.
 ## Scope and paging
 
 `ExportScope::period(id)` exports the entries booked in that period and its seal;
-`Positions(range)` those at the positions. **Leaf, account and currency rows are
-always complete up to the head**, so a scoped export verifies like a full one.
+`Positions(range)` the entries at the positions and no seal (a seal comes with
+every entry of its period). **Leaf, genesis, account, currency and period rows
+are always complete up to the head**, so a scoped export verifies like a full
+one.
 An unknown period is `Error::Query` (`UnknownPeriod`).
 
 On a `Ledger`, `next_page(limit)` reads 1–1 000 rows per page (the limit is
@@ -142,11 +148,14 @@ verify(rows, &head)?;
 
 `verify(rows, &head)` trusts nothing the exporter computed:
 
-- the leaf rows rebuild the head's size and root (`RootMismatch`);
-- every entry rebuilds from its rows to its leaf bytes and hash (`EntryMismatch`);
-- every memo present re-commits to its commitment (`MemoMismatch`);
-- every entry's pair rows are exactly the pairing of its postings (`PairMismatch`);
-- the rows are in order with matching counts (`Malformed`).
+| Check | Error |
+|---|---|
+| every genesis, account, currency, period, entry and seal record rebuilds from its rows to its leaf hash | `RecordMismatch` |
+| every row is the one the exporter derives from those records: account path, kind and class in force, exponents, pairs, periods, entry ids, seal totals | `RowMismatch` |
+| every memo present re-commits to its commitment | `MemoMismatch` |
+| every seal comes with exactly the entries it commits to | `SealIncomplete` |
+| the leaf rows rebuild the head's size and root | `RootMismatch` |
+| the rows are in order, each record with its rows | `Malformed` |
 
 A recipient holding a [signed checkpoint](@/docs/assurance/transparency.md)
 verifies its signature first and passes its head here.
@@ -179,8 +188,11 @@ books
             .credit("Liabilities:VAT", amount!("19.00"), EUR),
     )
     .await?;
+books.seal_period("2026-01").await?;
+books.seal_period("2026-02").await?;
 let head = books.head().await?;
 let mut february = books.bookings("2026-02", Some(head)).await?;
+assert!(february.is_sealed()); // the last page checks the seal
 while let Some(page) = february.next_page(500).await? {
     for booking in page {
         for pair in &booking.pairs {
@@ -191,9 +203,18 @@ while let Some(page) = february.next_page(500).await? {
 }
 ```
 
-Every store answer is checked (an entry of the period, in order, below the
-head, its memo matching its commitment); a store that leaves an entry out is
-not detectable here. For a delivery to an auditor, export and `verify`.
+What the read proves depends on the period:
+
+| Period at the head | Each booking | All of them |
+|---|---|---|
+| sealed (`is_sealed()`) | proven: every leaf it uses is included under the head | proven: the last page rebuilds the seal's entry count and root (`PeriodMismatch` otherwise) |
+| open | proven | not decidable: the period can still grow |
+
+Build a final batch (DATEV Festschreibung) from a sealed period. A head read
+from the store itself proves the store consistent; a head from a
+[signed checkpoint](@/docs/assurance/transparency.md) proves it honest. The
+read trusts the store's indexes to list every account and currency record it
+needs; `export` with `verify` checks those too.
 
 ## Data access (§ 147 Abs. 6 AO)
 

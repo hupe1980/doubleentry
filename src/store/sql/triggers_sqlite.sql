@@ -12,7 +12,8 @@ CREATE TRIGGER entries_fingerprint_erase_only BEFORE UPDATE ON entries
   WHEN OLD.fingerprint IS NULL OR NEW.fingerprint IS NOT NULL
     OR NEW.position IS NOT OLD.position OR NEW.ordinal IS NOT OLD.ordinal
     OR NEW.entry_id IS NOT OLD.entry_id OR NEW.idem_key IS NOT OLD.idem_key
-    OR NEW.reverses IS NOT OLD.reverses
+    OR NEW.reverses IS NOT OLD.reverses OR NEW.kind IS NOT OLD.kind
+    OR NEW.period IS NOT OLD.period
     OR NOT EXISTS (SELECT 1 FROM memos m WHERE m.position = OLD.position AND m.text IS NULL)
   BEGIN SELECT RAISE(ABORT, 'doubleentry: UPDATE on entries refused (fingerprint erase only)'); END;
 CREATE TRIGGER entries_no_delete BEFORE DELETE ON entries

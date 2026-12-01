@@ -129,9 +129,10 @@ service can run as a least-privilege role: `grant_runtime(role)` applies the gra
 from the schema (`runtime_grants(role)` lists them); `turnover_query()` recomputes the totals
 with nothing but `SELECT` after a restore.
 
-For a DATEV or GoBD export, `export(scope, head)` yields verifiable rows; `bookings(period,
-head)` reads one period's entries with their Konto/Gegenkonto pairs from an index, at a cost
-that grows with the period, not the ledger. More in
+For a DATEV or GoBD export, `export(scope, head)` yields rows `export::verify` re-derives
+column by column; `bookings(period, head)` reads one period's entries with their
+Konto/Gegenkonto pairs from an index, at a cost that grows with the period, not the ledger —
+each booking proven under the head, and a sealed period proven complete. More in
 [Getting started](https://hupe1980.github.io/doubleentry/docs/start/getting-started/) and the
 programs in [`examples/`](https://github.com/hupe1980/doubleentry/tree/main/examples).
 
@@ -143,7 +144,7 @@ programs in [`examples/`](https://github.com/hupe1980/doubleentry/tree/main/exam
 | **Exact money** | `Amount<P>` is an `i128` scaled by 10^P. Checked arithmetic returning `Result`, no floats, explicit `Rounding`; excess decimals are refused. |
 | **Deterministic identity** | `EntryId` is SHA-256 over the ledger id and the idempotency key, so a retry replays instead of booking twice. The rule core reads no clock and no randomness. |
 | **Tamper evidence** | Every record is a leaf of one RFC 6962 tree. Inclusion and consistency proofs verify against a `TreeHead`; records are re-hashed on read (`Error::Integrity`). |
-| **Provable balances** | A seal commits, per (currency, layer), to a tree of account balances; `prove_balance` proves one, named, against a head alone. |
+| **Closed periods** | A seal commits to the period's entries (count and RFC 6962 root) and, per (currency, layer), to a tree of account balances; a sealed period's bookings read is checked complete, and `prove_balance` proves one balance against a head alone. |
 | **Witnessable** | `checkpoint` signs a C2SP `tlog-checkpoint`; `WitnessSession` speaks `tlog-witness` to stock witnesses; `Policy` and `Verifier` check cosignatures. Tested against the Go reference implementations. |
 | **Full audit** | `audit()` replays every record through the rule core and compares every table the store keeps, row by row. |
 | **Atomic batches** | `batch` writes entries, clearings and resets in one transaction, each decided against its predecessors; a refusal names the item and writes nothing; a retry replays every receipt. |

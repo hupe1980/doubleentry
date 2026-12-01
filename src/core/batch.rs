@@ -375,6 +375,11 @@ impl<V: StateView<P>, const P: u8> StateView<P> for Pending<'_, V, P> {
         self.base.pnl_slices(through)
     }
 
+    // A batch holds no seal, so the sealing reads see the base only.
+    fn period_leaves(&self, start: Date) -> Vec<crate::log::Hash> {
+        self.base.period_leaves(start)
+    }
+
     fn complete(&self) -> bool {
         self.base.complete()
     }

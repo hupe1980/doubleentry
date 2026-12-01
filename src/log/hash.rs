@@ -154,6 +154,48 @@ pub fn root_of(leaf_hashes: &[Hash]) -> Hash {
     }
 }
 
+/// [`root_of`] built one leaf at a time in O(log n) memory: the compact
+/// range of a growing tree, one perfect subtree per set bit of the count.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct RootBuilder {
+    /// The perfect subtrees, left to right: (height, root).
+    stack: Vec<(u32, Hash)>,
+    count: u64,
+}
+
+impl RootBuilder {
+    /// Appends the next leaf hash.
+    pub(crate) fn push(&mut self, leaf_hash: Hash) {
+        let (mut height, mut node) = (0u32, leaf_hash);
+        while let Some(&(top, left)) = self.stack.last()
+            && top == height
+        {
+            self.stack.pop();
+            node = node_hash(&left, &node);
+            height = height.saturating_add(1);
+        }
+        self.stack.push((height, node));
+        self.count = self.count.saturating_add(1);
+    }
+
+    /// The number of leaves pushed.
+    pub(crate) const fn count(&self) -> u64 {
+        self.count
+    }
+
+    /// The root of the leaves pushed so far: [`root_of`] of them.
+    pub(crate) fn root(&self) -> Hash {
+        let mut subtrees = self.stack.iter().rev();
+        let Some(&(_, mut root)) = subtrees.next() else {
+            return empty_root();
+        };
+        for (_, left) in subtrees {
+            root = node_hash(left, &root);
+        }
+        root
+    }
+}
+
 /// The largest power of two strictly below `n`, for `n ≥ 2`.
 fn largest_power_of_two_below(n: usize) -> usize {
     n.saturating_sub(1)
@@ -250,6 +292,19 @@ mod tests {
             (1 << 20, 1 << 19),
         ] {
             assert_eq!(largest_power_of_two_below(n), k, "n = {n}");
+        }
+    }
+
+    #[test]
+    fn the_root_builder_is_root_of_every_prefix() {
+        let leaves: Vec<Hash> = (0u16..300).map(|i| leaf_hash(&i.to_le_bytes())).collect();
+        let mut builder = RootBuilder::default();
+        assert_eq!(builder.root(), empty_root());
+        for (count, leaf) in (1u64..).zip(&leaves) {
+            builder.push(*leaf);
+            let prefix = usize::try_from(count).unwrap();
+            assert_eq!(builder.count(), count);
+            assert_eq!(builder.root(), root_of(&leaves[..prefix]), "n = {count}");
         }
     }
 }

@@ -1305,3 +1305,86 @@ async fn an_edited_period_index_fails_the_audit() {
     .await;
     assert!(error.contains("the entries table"), "{error}");
 }
+
+/// telco (2026-11-30), 030-verified-reads/SR-002: an entry moved out of a
+/// sealed period's index (triggers dropped) makes the period's bookings
+/// read fail instead of returning one entry short.
+#[tokio::test]
+async fn a_moved_entry_fails_the_sealed_period_read() {
+    let (_dir, path, store) = fresh_file().await;
+    let (books, inv) = populated(store).await;
+    let before = books.bookings("2026-01", None).await.unwrap();
+    assert!(before.is_sealed());
+    let mut db = raw(&path).await;
+    drop_triggers(&mut db).await;
+    execute(
+        &mut db,
+        &format!(
+            "UPDATE entries SET period = (SELECT first_day FROM periods WHERE period_id = '2026-02') \
+             WHERE position = {inv}"
+        ),
+    )
+    .await
+    .unwrap();
+    let mut january = books.bookings("2026-01", None).await.unwrap();
+    let mut error = None;
+    loop {
+        match january.next_page(1).await {
+            Ok(Some(_)) => {}
+            Ok(None) => break,
+            Err(failure) => {
+                error = Some(failure);
+                break;
+            }
+        }
+    }
+    assert!(
+        matches!(&error, Some(Error::Integrity(e)) if e.kind() == doubleentry::error::IntegrityKind::PeriodMismatch),
+        "{error:?}"
+    );
+}
+
+/// telco follow-up (2026-12-01), 030-verified-reads/SR-006: the erasure
+/// update of an entry may change its fingerprint only — every other column
+/// of the catalogue is refused, the erasure alone goes through.
+#[tokio::test]
+async fn the_erasure_update_changes_nothing_but_the_fingerprint() {
+    let (_dir, path, store) = fresh_file().await;
+    let (_books, inv) = populated(store).await;
+    let mut db = raw(&path).await;
+    execute(
+        &mut db,
+        &format!("UPDATE memos SET salt = NULL, text = NULL WHERE position = {inv}"),
+    )
+    .await
+    .unwrap();
+    let columns: Vec<(String, String)> =
+        sqlx::query("SELECT name, type FROM pragma_table_info('entries')")
+            .fetch_all(&mut db)
+            .await
+            .unwrap()
+            .iter()
+            .map(|row| (row.get(0), row.get(1)))
+            .collect();
+    assert!(columns.len() >= 8, "{columns:?}");
+    for (column, kind) in columns.iter().filter(|(name, _)| name != "fingerprint") {
+        let changed = match kind.as_str() {
+            "INTEGER" => format!("COALESCE({column} + 1, 1)"),
+            "BLOB" => format!("COALESCE(randomblob(length({column})), zeroblob(16))"),
+            _ => format!("COALESCE({column} || 'x', 'x')"),
+        };
+        let sql = format!(
+            "UPDATE entries SET fingerprint = NULL, {column} = {changed} WHERE position = {inv}"
+        );
+        refused(execute(&mut db, &sql).await, "UPDATE", "entries");
+    }
+    assert_eq!(
+        execute(
+            &mut db,
+            &format!("UPDATE entries SET fingerprint = NULL WHERE position = {inv}")
+        )
+        .await
+        .unwrap(),
+        1
+    );
+}

@@ -86,7 +86,15 @@ pub(crate) fn cleared(result: Result<&Cleared, &Error>) {
     }
 }
 
-/// Records the size a proof was built for.
+/// Records what a bookings read is pinned to and whether its period is
+/// sealed there (only then is the read complete).
+pub(crate) fn bookings(size: u64, sealed: bool) {
+    let span = Span::current();
+    span.record("size", size);
+    span.record("sealed", sealed);
+}
+
+/// Records the size a proof or an export was built for.
 pub(crate) fn proved(size: u64) {
     Span::current().record("size", size);
 }

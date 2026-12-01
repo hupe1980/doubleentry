@@ -20,6 +20,7 @@ use time::Date;
 
 use super::holds::HoldView;
 use super::writeset::SealReceipt;
+use crate::log::Hash;
 use crate::model::{
     AccountHandle, AccountKind, AccountPath, AccountRegistration, Amount, Balance, BalanceLimit,
     ClearingEvent, Currency, Dimensions, EntryId, EntryRecord, Fingerprint, IdempotencyKey, Label,
@@ -109,6 +110,9 @@ pub trait StateView<const P: u8> {
     fn all_balances(&self) -> Vec<(BalanceKey, Balance<P>)>;
     /// Every posting booked after a date (sealing).
     fn postings_after(&self, date: Date) -> Vec<Movement<P>>;
+    /// The leaf hashes of the entries booked in the period starting on
+    /// `start`, in log order (sealing).
+    fn period_leaves(&self, start: Date) -> Vec<Hash>;
     /// The Settled balance through a date of every (income or expense
     /// account, currency, dimension set) with postings, ascending
     /// (year-end closing).

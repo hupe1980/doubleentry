@@ -1,5 +1,5 @@
 //! What a store holds, as `audit` compares it with a replay of its log: every
-//! table of the `doubleentry/1` schema as a canonical, ordered projection
+//! table of the schema as a canonical, ordered projection
 //! ([`ProjectionPart`], [`ProjectionRow`]).
 //!
 //! A part is one table (the memos part also carries each entry's
@@ -208,7 +208,7 @@ macro_rules! col {
 
 use Ty::{Bytes as B, Int as I, Text as T};
 
-/// One part of a store's projection: one table of the `doubleentry/1`
+/// One part of a store's projection: one table of the
 /// schema.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[non_exhaustive]

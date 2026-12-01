@@ -144,6 +144,17 @@ pub struct AccountEvent {
     pub actor: Label,
 }
 
+impl AccountEvent {
+    /// The account the event registers or changes.
+    #[must_use]
+    pub const fn handle(&self) -> AccountHandle {
+        match &self.action {
+            AccountAction::Register(registration) => registration.handle,
+            AccountAction::Change { handle, .. } => *handle,
+        }
+    }
+}
+
 /// What an [`AccountEvent`] does.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
@@ -551,6 +562,13 @@ pub struct SealParts<const P: u8 = 2> {
     pub end: Date,
     /// The log position of the last record the seal covers.
     pub through: u64,
+    /// The number of entries booked in the period.
+    pub entry_count: u64,
+    /// The RFC 6962 Merkle tree hash over the leaf bytes of the period's
+    /// entries in log order — the root of a log holding exactly those
+    /// leaves; [`empty_root`](crate::log::empty_root) when there are none.
+    /// Nothing can be booked into a sealed period, so the set is final.
+    pub entries_root: Hash,
     /// The number of registered accounts at `through`: the size of every
     /// balance tree.
     pub accounts: u32,
@@ -564,13 +582,16 @@ impl<const P: u8> Encode for SealParts<P> {
         w.date(self.start);
         w.date(self.end);
         w.u64(self.through);
+        w.u64(self.entry_count);
+        w.value(&self.entries_root);
         w.u32(self.accounts);
         w.seq(&self.trees);
     }
 }
 
-/// Record `0x08`: a sealed period, committing per (currency, layer) to a
-/// handle-indexed tree of gross balances. Built only through [`Seal::new`].
+/// Record `0x08`: a sealed period, committing to its entries (count and
+/// root) and, per (currency, layer), to a handle-indexed tree of gross
+/// balances. Built only through [`Seal::new`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Seal<const P: u8 = 2>(SealParts<P>);
 
@@ -606,7 +627,8 @@ pub enum SealOrderError {
 }
 
 /// One line, `seal of 2026-03 (2026-03-01 to 2026-03-31) through position
-/// 40: 6 accounts, 2 balance trees`, honouring width, fill and alignment.
+/// 40: 12 entries, 6 accounts, 2 balance trees`, honouring width, fill and
+/// alignment.
 impl<const P: u8> fmt::Display for Seal<P> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let parts = &self.0;
@@ -614,8 +636,12 @@ impl<const P: u8> fmt::Display for Seal<P> {
             1 => String::from("1 balance tree"),
             count => format!("{count} balance trees"),
         };
+        let entries = match parts.entry_count {
+            1 => String::from("1 entry"),
+            count => format!("{count} entries"),
+        };
         let text = format!(
-            "seal of {} ({} to {}) through position {}: {} accounts, {trees}",
+            "seal of {} ({} to {}) through position {}: {entries}, {} accounts, {trees}",
             parts.period, parts.start, parts.end, parts.through, parts.accounts
         );
         super::encoding::pad(f, &text)
@@ -1032,6 +1058,8 @@ fn decode_seal<const P: u8>(r: &mut Reader<'_>) -> Result<Seal<P>, DecodeError> 
     let start = r.date()?;
     let end = r.date()?;
     let through = r.u64()?;
+    let entry_count = r.u64()?;
+    let entries_root = r.value("entries root")?;
     let accounts = r.u32()?;
     // Each tree head takes at least 82 bytes, so the input bounds the count.
     let max_trees = r.remaining().div_euclid(82);
@@ -1041,6 +1069,8 @@ fn decode_seal<const P: u8>(r: &mut Reader<'_>) -> Result<Seal<P>, DecodeError> 
         start,
         end,
         through,
+        entry_count,
+        entries_root,
         accounts,
         trees,
     })

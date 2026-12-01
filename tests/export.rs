@@ -142,7 +142,7 @@ async fn us6_every_entry_and_the_root_rebuild_from_the_rows() {
     }
     assert!(matches!(
         verify(forged, &head),
-        Err(VerifyError::EntryMismatch { .. })
+        Err(VerifyError::RecordMismatch { .. })
     ));
     let mut forged = all.clone();
     for row in &mut forged {
@@ -165,7 +165,7 @@ async fn us6_every_entry_and_the_root_rebuild_from_the_rows() {
     }
     assert!(matches!(
         verify(forged, &head),
-        Err(VerifyError::PairMismatch { .. })
+        Err(VerifyError::RowMismatch { .. })
     ));
     let other = TreeHead {
         size: head.size,
@@ -514,10 +514,14 @@ async fn us6_scopes_hold_their_entries_and_every_leaf() {
 }
 
 #[test]
-fn us6_a_genesis_only_ledger_exports_one_leaf_row() {
+fn us6_a_genesis_only_ledger_exports_its_leaf_and_ledger() {
     let books = Journal::new(LedgerId::new("example.com/empty").unwrap());
     let all = rows(&books, ExportScope::All);
-    assert!(matches!(all.as_slice(), [ExportRow::Leaf(leaf)] if leaf.kind == RecordKind::Genesis));
+    assert!(matches!(
+        all.as_slice(),
+        [ExportRow::Leaf(leaf), ExportRow::Genesis(genesis)]
+            if leaf.kind == RecordKind::Genesis && genesis.ledger.as_str() == "example.com/empty"
+    ));
     verify(all, &books.head()).unwrap();
 }
 
@@ -1070,4 +1074,522 @@ async fn bookings_check_every_answer() {
         .map(|booking| (booking.entry.memo_text.clone(), booking.entry.memo_salt))
         .collect();
     assert_eq!(erased, [(None, None)]);
+}
+
+fn integrity_kind(error: &Error) -> Option<doubleentry::error::IntegrityKind> {
+    match error {
+        Error::Integrity(error) => Some(error.kind()),
+        _ => None,
+    }
+}
+
+/// telco (2026-11-30), 030-verified-reads/SR-002, SR-007: a sealed period's
+/// read is complete — an answer that leaves out its first or its last
+/// entry fails on the last page with `PeriodMismatch` — and says it is
+/// sealed; an open period's read says it is not, and cannot know.
+#[tokio::test]
+async fn sealed_bookings_are_complete() {
+    use doubleentry::error::IntegrityKind;
+    type Rewrite = counting::Tamper;
+    let (plain, _) = fixture(MemoryStore::new()).await;
+    let head = plain.head().await.unwrap();
+    assert!(
+        plain
+            .bookings("2026-01", Some(head))
+            .await
+            .unwrap()
+            .is_sealed()
+    );
+    assert!(
+        !plain
+            .bookings("2026-03", Some(head))
+            .await
+            .unwrap()
+            .is_sealed()
+    );
+    let rewrites: [(&str, Rewrite); 2] = [
+        ("the first entry of each page left out", |mut page| {
+            if !page.items.is_empty() {
+                page.items.remove(0);
+            }
+            page
+        }),
+        ("the last entry left out", |mut page| {
+            if page.next.is_none() {
+                page.items.pop();
+            }
+            page
+        }),
+    ];
+    for (name, rewrite) in rewrites {
+        let store = counting::Counting::tampered(MemoryStore::new(), rewrite);
+        let (books, _) = fixture(store).await;
+        for limit in [1, 1_000] {
+            let error = booking_pages(&books, "2026-01", None, limit)
+                .await
+                .unwrap_err();
+            assert_eq!(
+                integrity_kind(&error),
+                Some(IntegrityKind::PeriodMismatch),
+                "{name}, page size {limit}: {error}"
+            );
+        }
+        // An open period cannot know what is missing.
+        let honest = booking_pages(&plain, "2026-03", None, 1_000).await.unwrap();
+        let short = booking_pages(&books, "2026-03", None, 1_000).await.unwrap();
+        assert_eq!(short.len() + 1, honest.len(), "{name}");
+        assert!(!books.bookings("2026-03", None).await.unwrap().is_sealed());
+    }
+}
+
+/// 030-verified-reads/SR-002: sealed at the head or not; an empty sealed
+/// period reads as complete.
+#[tokio::test]
+async fn bookings_know_the_seal_at_their_head() {
+    let books = doubleentry::Ledger::new(
+        MemoryStore::new(),
+        LedgerId::new("example.com/acme").unwrap(),
+    )
+    .await
+    .unwrap();
+    books
+        .declare_currency(EUR, 2, date!("2026-01-01"))
+        .await
+        .unwrap();
+    books
+        .open("Assets:Bank", AccountKind::Asset, date!("2026-01-01"))
+        .await
+        .unwrap();
+    books
+        .open("Income:Sales", AccountKind::Income, date!("2026-01-01"))
+        .await
+        .unwrap();
+    books.define_months(2026, 1..=2).await.unwrap();
+    for (key, day) in [("a", 3), ("b", 9)] {
+        books
+            .record(
+                Entry::new(key, date!("2026-01-01").replace_day(day).unwrap())
+                    .debit("Assets:Bank", eur("1.00"), EUR)
+                    .credit("Income:Sales", eur("1.00"), EUR),
+            )
+            .await
+            .unwrap();
+    }
+    let open = books.head().await.unwrap();
+    books.seal_through("2026-02").await.unwrap();
+    let sealed = books.head().await.unwrap();
+    let january = |head| {
+        let books = &books;
+        async move {
+            books
+                .bookings("2026-01", Some(head))
+                .await
+                .unwrap()
+                .is_sealed()
+        }
+    };
+    assert!(!january(open).await);
+    assert!(january(sealed).await);
+    assert_eq!(
+        booking_pages(&books, "2026-01", Some(sealed), 1)
+            .await
+            .unwrap()
+            .len(),
+        2
+    );
+    let mut february = books.bookings("2026-02", None).await.unwrap();
+    assert!(february.is_sealed());
+    assert_eq!(february.next_page(10).await.unwrap(), None);
+    let receipts = books.seals().await.unwrap();
+    let parts = receipts[0].seal.parts();
+    assert_eq!(parts.entry_count, 2);
+    assert_eq!(receipts[1].seal.parts().entry_count, 0);
+    assert_eq!(
+        receipts[1].seal.parts().entries_root,
+        doubleentry::log::empty_root()
+    );
+}
+
+static REWRITTEN_NODE: std::sync::Mutex<Option<(u64, Hash)>> = std::sync::Mutex::new(None);
+
+/// `mar-15` booked under another key, same length.
+fn rename_entry(mut leaf: doubleentry::store::Leaf) -> doubleentry::store::Leaf {
+    if let Some(at) = leaf.bytes.windows(6).position(|w| w == b"mar-15") {
+        leaf.bytes[at + 5] = b'6';
+    }
+    leaf
+}
+
+/// `Income:Sales` renamed in its account record, same length.
+fn rename_account(mut leaf: doubleentry::store::Leaf) -> doubleentry::store::Leaf {
+    if leaf.bytes[0] == 2
+        && let Some(at) = leaf.bytes.windows(12).position(|w| w == b"Income:Sales")
+    {
+        leaf.bytes[at + 11] = b'z';
+    }
+    leaf
+}
+
+/// The level-0 node of the rewritten leaf, rewritten to match it.
+fn rewrite_level_0(id: u64, hash: Hash) -> Hash {
+    match *REWRITTEN_NODE.lock().unwrap() {
+        Some((rewritten, forged)) if rewritten == id => forged,
+        _ => hash,
+    }
+}
+
+/// 030-verified-reads/SR-003: every leaf a bookings read uses is proven
+/// under its head — a rewritten entry leaf fails, also when its level-0
+/// node was rewritten to match, and so does a rewritten account record.
+#[tokio::test]
+async fn bookings_prove_every_leaf() {
+    let (plain, _) = fixture(MemoryStore::new()).await;
+    let head = plain.head().await.unwrap();
+    let march = booking_pages(&plain, "2026-03", Some(head), 1_000)
+        .await
+        .unwrap();
+    let position = march
+        .iter()
+        .find(|booking| booking.entry.key.as_str() == "mar-15")
+        .unwrap()
+        .entry
+        .position;
+    let cases: [(&str, counting::LeafTamper, Option<counting::NodeTamper>); 3] = [
+        ("an entry leaf", rename_entry, None),
+        (
+            "an entry leaf and its level-0 node",
+            rename_entry,
+            Some(rewrite_level_0),
+        ),
+        ("an account record", rename_account, None),
+    ];
+    for (name, leaves, nodes) in cases {
+        let mut store = counting::Counting::new(MemoryStore::new()).leaves(leaves);
+        if let Some(nodes) = nodes {
+            store = store.nodes(nodes);
+        }
+        let (books, _) = fixture(store.clone()).await;
+        let honest = store
+            .inner
+            .read_leaves(&doubleentry::store::LeafRead {
+                from: position,
+                through: Some(position + 1),
+                kinds: None,
+                limit: 1,
+            })
+            .await
+            .unwrap()
+            .items
+            .remove(0);
+        *REWRITTEN_NODE.lock().unwrap() = Some((
+            doubleentry::store::stored_index(0, position).unwrap(),
+            leaf_hash(&rename_entry(honest).bytes),
+        ));
+        let error = booking_pages(&books, "2026-03", None, 1_000)
+            .await
+            .unwrap_err();
+        assert_eq!(
+            integrity_kind(&error),
+            Some(doubleentry::error::IntegrityKind::NodeMismatch),
+            "{name}: {error}"
+        );
+    }
+}
+
+/// 030-verified-reads/SR-008: a page of 100 adjacent bookings in a log of
+/// about 10 000 records proves its leaves with one node read of fewer than
+/// 300 ids.
+#[tokio::test]
+async fn a_bookings_page_proves_in_one_node_read() {
+    let store = counting::Counting::new(MemoryStore::new());
+    let books = doubleentry::Ledger::new(store.clone(), LedgerId::new("example.com/acme").unwrap())
+        .await
+        .unwrap();
+    books
+        .declare_currency(EUR, 2, date!("2026-01-01"))
+        .await
+        .unwrap();
+    books
+        .open("Assets:Bank", AccountKind::Asset, date!("2026-01-01"))
+        .await
+        .unwrap();
+    books
+        .open("Income:Sales", AccountKind::Income, date!("2026-01-01"))
+        .await
+        .unwrap();
+    books.define_months(2026, 1..=2).await.unwrap();
+    let sale = |key: String, on| {
+        Entry::new(key, on)
+            .debit("Assets:Bank", eur("1.00"), EUR)
+            .credit("Income:Sales", eur("1.00"), EUR)
+    };
+    for batch in 0..10 {
+        books
+            .record_batch((0..1_000).map(|i| sale(format!("jan-{batch}-{i}"), date!("2026-01-15"))))
+            .await
+            .unwrap();
+    }
+    books
+        .record_batch((0..100).map(|i| sale(format!("feb-{i}"), date!("2026-02-15"))))
+        .await
+        .unwrap();
+    let mut february = books.bookings("2026-02", None).await.unwrap();
+    store.reset();
+    let page = february.next_page(100).await.unwrap().unwrap();
+    assert_eq!(page.len(), 100);
+    assert_eq!(store.calls("read_nodes"), 1);
+    assert!(store.node_ids() < 300, "{} node ids", store.node_ids());
+}
+
+/// The first row `pick` matches, changed by `change`; `None` when no row
+/// matches or the change leaves it as it was.
+fn forge(
+    rows: &[ExportRow],
+    pick: impl Fn(&ExportRow) -> bool,
+    change: impl Fn(&mut ExportRow),
+) -> Option<Vec<ExportRow>> {
+    let mut forged = rows.to_vec();
+    let row = forged.iter_mut().find(|row| pick(row))?;
+    let before = row.clone();
+    change(row);
+    (*row != before).then_some(forged)
+}
+
+/// telco follow-up (2026-12-01), 030-verified-reads/SR-004: every column of
+/// every row is the log's — a change to any derived column, a record row,
+/// or an inserted or removed row fails `verify`.
+#[tokio::test]
+async fn verify_rederives_every_row() {
+    let (books, _) = journal().await;
+    let head = books.head();
+    let travel: doubleentry::AccountPath = "Expenses:Travel".parse().unwrap();
+    let sales: doubleentry::AccountPath = "Income:Sales".parse().unwrap();
+    for scope in [ExportScope::All, ExportScope::period("2026-03")] {
+        let all = rows(&books, scope.clone());
+        verify(all.clone(), &head).unwrap();
+        let is_posting = |row: &ExportRow| matches!(row, ExportRow::Posting(p) if p.path != sales);
+        let is_pair = |row: &ExportRow| matches!(row, ExportRow::Pair(_));
+        let cases: Vec<(&str, Option<Vec<ExportRow>>)> = vec![
+            (
+                "posting path",
+                forge(&all, is_posting, |row| {
+                    if let ExportRow::Posting(p) = row {
+                        p.path = sales.clone()
+                    }
+                }),
+            ),
+            (
+                "posting kind",
+                forge(&all, is_posting, |row| {
+                    if let ExportRow::Posting(p) = row {
+                        p.kind = AccountKind::Equity
+                    }
+                }),
+            ),
+            (
+                "posting class",
+                forge(&all, is_posting, |row| {
+                    if let ExportRow::Posting(p) = row {
+                        p.class = Some(doubleentry::Label::new("forged").unwrap())
+                    }
+                }),
+            ),
+            (
+                "posting exponent with the same amount",
+                forge(&all, is_posting, |row| {
+                    if let ExportRow::Posting(p) = row {
+                        p.exponent += 1;
+                        p.minor_units *= 10
+                    }
+                }),
+            ),
+            (
+                "pair path",
+                forge(&all, is_pair, |row| {
+                    if let ExportRow::Pair(p) = row {
+                        p.debit_path = travel.clone()
+                    }
+                }),
+            ),
+            (
+                "pair account",
+                forge(&all, is_pair, |row| {
+                    if let ExportRow::Pair(p) = row {
+                        p.credit_account = doubleentry::AccountHandle::new(7).unwrap()
+                    }
+                }),
+            ),
+            (
+                "pair currency",
+                forge(&all, is_pair, |row| {
+                    if let ExportRow::Pair(p) = row {
+                        p.currency = JPY
+                    }
+                }),
+            ),
+            (
+                "entry period",
+                forge(
+                    &all,
+                    |row| matches!(row, ExportRow::Entry(_)),
+                    |row| {
+                        if let ExportRow::Entry(e) = row {
+                            e.period = doubleentry::Label::new("2026-07").unwrap()
+                        }
+                    },
+                ),
+            ),
+            (
+                "entry id",
+                forge(
+                    &all,
+                    |row| matches!(row, ExportRow::Entry(_)),
+                    |row| {
+                        if let ExportRow::Entry(e) = row {
+                            e.entry = doubleentry::EntryId::from_bytes([9; 16])
+                        }
+                    },
+                ),
+            ),
+            (
+                "account path",
+                forge(
+                    &all,
+                    |row| matches!(row, ExportRow::Account(_)),
+                    |row| {
+                        if let ExportRow::Account(a) = row {
+                            a.path = travel.clone()
+                        }
+                    },
+                ),
+            ),
+            (
+                "currency exponent",
+                forge(
+                    &all,
+                    |row| matches!(row, ExportRow::Currency(_)),
+                    |row| {
+                        if let ExportRow::Currency(c) = row {
+                            c.exponent += 1
+                        }
+                    },
+                ),
+            ),
+            (
+                "period end",
+                forge(
+                    &all,
+                    |row| matches!(row, ExportRow::Period(_)),
+                    |row| {
+                        if let ExportRow::Period(p) = row {
+                            p.end = date!("2026-12-31")
+                        }
+                    },
+                ),
+            ),
+            (
+                "ledger",
+                forge(
+                    &all,
+                    |row| matches!(row, ExportRow::Genesis(_)),
+                    |row| {
+                        if let ExportRow::Genesis(g) = row {
+                            g.ledger = LedgerId::new("example.com/other").unwrap()
+                        }
+                    },
+                ),
+            ),
+            ("an inserted posting row", {
+                let mut forged = all.clone();
+                let at = forged
+                    .iter()
+                    .position(|row| matches!(row, ExportRow::Posting(_)))
+                    .unwrap();
+                forged.insert(at, forged[at].clone());
+                Some(forged)
+            }),
+            ("a removed pair row", {
+                let mut forged = all.clone();
+                let at = forged.iter().position(is_pair).unwrap();
+                forged.remove(at);
+                Some(forged)
+            }),
+        ];
+        for (name, forged) in cases {
+            let forged = forged.unwrap_or_else(|| panic!("{name}: nothing to forge"));
+            assert!(verify(forged, &head).is_err(), "{scope:?}: {name}");
+        }
+    }
+    let all = rows(&books, ExportScope::All);
+    let seal_cases: Vec<(&str, Option<Vec<ExportRow>>)> = vec![
+        (
+            "seal total",
+            forge(
+                &all,
+                |row| matches!(row, ExportRow::SealTotal(_)),
+                |row| {
+                    if let ExportRow::SealTotal(t) = row {
+                        t.debit_minor += 1
+                    }
+                },
+            ),
+        ),
+        (
+            "seal entry count",
+            forge(
+                &all,
+                |row| matches!(row, ExportRow::Seal(_)),
+                |row| {
+                    if let ExportRow::Seal(s) = row {
+                        s.entry_count += 1
+                    }
+                },
+            ),
+        ),
+    ];
+    for (name, forged) in seal_cases {
+        assert!(
+            matches!(
+                verify(forged.unwrap(), &head),
+                Err(VerifyError::RecordMismatch { .. })
+            ),
+            "{name}"
+        );
+    }
+}
+
+/// 030-verified-reads/SR-005: a sealed period's export holds every entry
+/// its seal commits to — one left out (its leaf row kept) fails with
+/// `SealIncomplete`; a range of positions carries no seal and verifies.
+#[tokio::test]
+async fn verify_holds_a_sealed_period_to_its_seal() {
+    let (books, _) = journal().await;
+    let head = books.head();
+    let january = rows(&books, ExportScope::period("2026-01"));
+    verify(january.clone(), &head).unwrap();
+    let at = january
+        .iter()
+        .position(|row| matches!(row, ExportRow::Entry(_)))
+        .unwrap();
+    let end = at
+        + january[at..]
+            .iter()
+            .skip(1)
+            .position(|row| matches!(row, ExportRow::Leaf(_)))
+            .unwrap()
+        + 1;
+    let mut short = january.clone();
+    short.drain(at..end);
+    assert!(matches!(
+        verify(short, &head),
+        Err(VerifyError::SealIncomplete { .. })
+    ));
+    let range = rows(&books, ExportScope::Positions(0..head.size));
+    assert!(
+        !range
+            .iter()
+            .any(|row| matches!(row, ExportRow::Seal(_) | ExportRow::SealTotal(_)))
+    );
+    assert!(range.iter().any(|row| matches!(row, ExportRow::Entry(_))));
+    verify(range, &head).unwrap();
 }

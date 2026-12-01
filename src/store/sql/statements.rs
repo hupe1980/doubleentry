@@ -87,6 +87,11 @@ catalogue! {
     postings_after: [Int, Text, Int, Int, Bytes] =
         "SELECT handle, currency, layer, side, amount FROM {{s}}postings WHERE booking > $1 \
          ORDER BY booking, position, idx";
+    /// `PeriodLeaves` (sealing): the leaf bytes of one period's entries
+    /// (`entries_by_period`), hashed by the caller.
+    period_leaves: [Bytes] =
+        "SELECT l.bytes FROM {{s}}entries e JOIN {{s}}leaves l ON l.position = e.position \
+         WHERE e.period = $1 ORDER BY e.position";
     /// `PnlSlices`, first half: the maintained slices of income and expense
     /// accounts.
     pnl_slices: [Int, Text, Text, Bytes, Bytes, Int] =

@@ -131,6 +131,16 @@ pub(crate) async fn load<D: Dialect, const P: u8>(
             }
             Read::AllBalances => facts.push(all_balances(session).await?),
             Read::PostingsAfter(date) => facts.push(postings_after(session, date).await?),
+            Read::PeriodLeaves(start) => {
+                let rows = session
+                    .fetch(&s.period_leaves, vec![codec::date(start)])
+                    .await?;
+                let hashes = rows
+                    .iter()
+                    .map(|row| Ok(leaf_hash(row.bytes(0)?)))
+                    .collect::<Result<Vec<_>, StoreError>>()?;
+                facts.push(Fact::PeriodLeaves(start, hashes));
+            }
             Read::PnlSlices(date) => {
                 facts.push(Fact::PnlSlices(date, pnl_slices(session, date).await?));
             }

@@ -5,7 +5,8 @@ use time::Date;
 use crate::log::Hash;
 use crate::model::{
     AccountAction, AccountHandle, AccountKind, AccountPath, CaptureTime, Currency, Dimensions,
-    EntryId, IdempotencyKey, Label, Layer, MemoCommitment, MemoSalt, PeriodId, RecordKind, Side,
+    EntryId, IdempotencyKey, Label, Layer, LedgerId, MemoCommitment, MemoSalt, PeriodId,
+    RecordKind, Side,
 };
 
 /// One row of the export view.
@@ -14,6 +15,10 @@ use crate::model::{
 pub enum ExportRow {
     /// Every record's leaf hash.
     Leaf(LeafRow),
+    /// The genesis record: the ledger.
+    Genesis(GenesisRow),
+    /// A period definition.
+    Period(PeriodRow),
     /// An entry.
     Entry(EntryRow),
     /// One posting of the entry before it.
@@ -44,6 +49,30 @@ pub struct LeafRow {
     pub kind: RecordKind,
     /// The RFC 6962 leaf hash of its leaf bytes.
     pub leaf_hash: Hash,
+}
+
+/// The genesis record: which ledger the rows are of (position 0).
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct GenesisRow {
+    /// The record's position (0).
+    pub position: u64,
+    /// The ledger: entry ids derive from it.
+    pub ledger: LedgerId,
+}
+
+/// A period definition.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct PeriodRow {
+    /// The record's position.
+    pub position: u64,
+    /// The period.
+    pub period: PeriodId,
+    /// Its first day.
+    pub start: Date,
+    /// Its last day.
+    pub end: Date,
 }
 
 /// What an entry does to a hold.
@@ -270,6 +299,10 @@ pub struct SealRow {
     pub end: Date,
     /// The log position of the last record the seal covers.
     pub through: u64,
+    /// The number of entries booked in the period.
+    pub entry_count: u64,
+    /// The RFC 6962 root over the period's entry leaves in log order.
+    pub entries_root: Hash,
     /// The number of accounts its balance trees hold.
     pub account_count: u32,
 }

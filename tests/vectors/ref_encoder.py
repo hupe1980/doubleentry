@@ -267,16 +267,31 @@ def clearing_reset(key, position, when):
     return u8(7) + u8(1) + text(key) + u64(position) + date(when)
 
 
-def seal(pid, start, end, through, accounts, trees):
+def booking_date(leaf):
+    """The booking date of an entry leaf (kind 6) as encoded bytes, else None."""
+    if leaf[0] != 6:
+        return None
+    (n,) = struct.unpack_from("<Q", leaf, 1)
+    return struct.unpack_from("<i", leaf, 9 + n)[0]
+
+
+def seal(pid, start, end, through, accounts, trees, log):
     def head(t):
         return text(t[0]) + u8(LAYER[t[1]]) + t[2] + balance(t[3])
 
+    first, last = (struct.unpack("<i", date(d))[0] for d in (start, end))
+    # The period's entries in log order: their count and the RFC 6962 root
+    # over their leaves.
+    entries = [leaf_hash(leaf) for _, leaf in log
+               if (day := booking_date(leaf)) is not None and first <= day <= last]
     return (
         u8(8)
         + text(pid)
         + date(start)
         + date(end)
         + u64(through)
+        + u64(len(entries))
+        + mth(entries)
         + u32(accounts)
         + seq(sorted(trees, key=lambda t: (t[0], LAYER[t[1]])), head)
     )
@@ -380,11 +395,11 @@ LOG = [
     ("clearing_apply", clearing_apply("clear-1", (entry_id(LEDGER, "invoice-2026-0001"), 0),
                                       (entry_id(LEDGER, "minimal-1"), 1), 100, "2026-03-20")),
     ("clearing_reset", clearing_reset("clear-1-reset", 14, "2026-03-21")),
-    ("seal", seal("2026-03", "2026-03-01", "2026-03-31", 15, 3, [
-        ("USD", "pending", balance_tree_root(3, USD_PENDING), (5000, 0, 1)),
-        ("EUR", "settled", balance_tree_root(3, EUR_SETTLED), (119000, 119000, 2)),
-    ])),
 ]
+LOG.append(("seal", seal("2026-03", "2026-03-01", "2026-03-31", 15, 3, [
+    ("USD", "pending", balance_tree_root(3, USD_PENDING), (5000, 0, 1)),
+    ("EUR", "settled", balance_tree_root(3, EUR_SETTLED), (119000, 119000, 2)),
+], LOG)))
 
 RFC6962_LEAVES = [bytes.fromhex(h) for h in [
     "", "00", "10", "2021", "3031", "40414243", "5051525354555657", "606162636465666768696a6b6c6d6e6f",

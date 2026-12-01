@@ -85,7 +85,7 @@ async fn canary_no_open_holds_by_account() {
 
 #[test]
 fn every_fault_has_a_canary_test() {
-    assert_eq!(BrokenStore::<2>::ALL.len(), 8);
+    assert_eq!(BrokenStore::<2>::ALL.len(), 10);
 }
 
 /// FR-044: the simulation, retrying definite and indefinite failures, passes
@@ -314,4 +314,55 @@ async fn kind_queries() {
 #[tokio::test]
 async fn payment_run() {
     store_checks::payment_run(MemoryStore::new()).await;
+}
+
+/// 030-verified-reads/SR-001: a seal that does not commit its period's
+/// entries is caught.
+#[tokio::test(flavor = "multi_thread")]
+async fn canary_seal_skips_entries() {
+    caught(Fault::SealSkipsEntries).await;
+}
+
+/// 030-verified-reads/SR-002: a period index that leaves an entry out is
+/// caught.
+#[tokio::test(flavor = "multi_thread")]
+async fn canary_drops_period_entry() {
+    caught(Fault::DropsPeriodEntry).await;
+}
+
+/// 030-verified-reads/SR-001: a seal that does not commit its period's
+/// entries fails the audit's replay.
+#[tokio::test]
+async fn a_seal_without_its_entries_fails_the_audit() {
+    use doubleentry::{AccountKind, Entry, Error, Ledger, LedgerId, amount, currency::EUR, date};
+    let books = Ledger::new(
+        BrokenStore::<2>::new(Fault::SealSkipsEntries),
+        LedgerId::new("example.com/acme").unwrap(),
+    )
+    .await
+    .unwrap();
+    books
+        .declare_currency(EUR, 2, date!("2026-01-01"))
+        .await
+        .unwrap();
+    books
+        .open("Assets:Bank", AccountKind::Asset, date!("2026-01-01"))
+        .await
+        .unwrap();
+    books
+        .open("Income:Sales", AccountKind::Income, date!("2026-01-01"))
+        .await
+        .unwrap();
+    books.define_months(2026, 1..=1).await.unwrap();
+    books
+        .record(
+            Entry::new("sale", date!("2026-01-05"))
+                .debit("Assets:Bank", amount!("1.00"), EUR)
+                .credit("Income:Sales", amount!("1.00"), EUR),
+        )
+        .await
+        .unwrap();
+    let receipt = books.seal_period("2026-01").await.unwrap();
+    assert_eq!(receipt.seal.parts().entry_count, 0);
+    assert!(matches!(books.audit().await, Err(Error::Integrity(_))));
 }

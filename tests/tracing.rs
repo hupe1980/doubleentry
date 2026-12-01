@@ -153,7 +153,9 @@ mod spans {
                 "record",
                 "seal_period",
                 "prove",
-                "audit"
+                "audit",
+                "bookings",
+                "export"
             ],
             "{spans:#?}"
         );
@@ -180,6 +182,10 @@ mod spans {
         assert_eq!(spans[4].fields["kind"], "entry");
         assert_eq!(spans[5].fields["outcome"], "ok");
         assert!(spans[5].fields["records"].parse::<u64>().unwrap() > 1);
+        assert_eq!(fields(&spans[6]), ["ledger", "period", "sealed", "size"]);
+        assert_eq!(spans[6].fields["period"], "2026-03");
+        assert_eq!(spans[6].fields["sealed"], "true");
+        assert_eq!(fields(&spans[7]), ["ledger", "size"]);
         for span in spans {
             assert!([Level::INFO, Level::DEBUG].contains(&span.level));
             for value in span.fields.values() {
@@ -219,6 +225,10 @@ mod spans {
         journal.seal_period("2026-03").unwrap();
         journal.prove_entry(recorded.id).unwrap();
         journal.audit().unwrap();
+        journal.bookings("2026-03", None).unwrap();
+        journal
+            .export(doubleentry::export::ExportScope::All, None)
+            .unwrap();
         check(&collector.facade(), code);
 
         let books = Ledger::new(MemoryStore::new(), id)
@@ -253,6 +263,11 @@ mod spans {
         books.seal_period("2026-03").await.unwrap();
         books.prove_entry(recorded.id).await.unwrap();
         books.audit().await.unwrap();
+        books.bookings("2026-03", None).await.unwrap();
+        books
+            .export(doubleentry::export::ExportScope::All, None)
+            .await
+            .unwrap();
         check(&collector.facade(), code);
 
         let events = collector.events.lock().unwrap();

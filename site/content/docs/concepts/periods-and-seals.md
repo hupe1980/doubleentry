@@ -86,6 +86,7 @@ The seal is a log record (kind `0x08`), provable like any entry.
 |---|---|
 | period, start, end | the sealed period |
 | `through` | the position of the last record the seal covers |
+| `entry_count`, `entries_root` | the period's entries: their number and the RFC 6962 root over their leaves in log order — the root of a log holding exactly those entries |
 | `accounts` | the registered accounts at `through`: the size of every balance tree |
 | `trees` | per (currency, layer) with postings: a balance-tree root and its totals |
 
@@ -95,6 +96,11 @@ Postings in later periods are not counted. Indexing by handle binds every row to
 its account: no account has two rows, and "no balance" is provable. A
 (currency, layer) without a tree is zero for every account. Totals are checked
 sums of the leaves and never decrease from one seal to the next.
+
+Nothing can be booked into a sealed period afterwards, so its entries are
+final: a [bookings read](@/docs/reporting/export.md#one-period-s-bookings) of a
+sealed period rebuilds count and root and fails on a missing or foreign entry,
+and `export::verify` holds a period export to them.
 
 From a seal, `prove_balance(account, currency, layer, period)` returns the leaf,
 the seal's inclusion in the log and the inclusion of the account's register

@@ -18,8 +18,10 @@ Merkle log of typed records**. Every rule is decided by **one pure function**,
 the rule core: a draft and a read-only view of the state in, the records to
 append or a typed `Rejection` out. `Journal` (sync, in memory) and `Ledger<S>`
 (async, over a `Store`, validating inside the store's write transaction) both
-call it. A seal commits per (currency, layer) to an account-indexed tree of
-gross balances, so one balance can be proven to a third party. The log head is
+call it. A seal commits to its period's entries (count and RFC 6962 root),
+so a period read can be checked complete, and per (currency, layer) to an
+account-indexed tree of gross balances, so one balance can be proven to a
+third party. The log head is
 published as a C2SP signed checkpoint that independent witnesses cosign, and
 `audit()` replays the log through the rule core.
 

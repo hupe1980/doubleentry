@@ -511,6 +511,10 @@ impl StateView<2> for Counting<'_> {
         self.count();
         self.state.all_balances()
     }
+    fn period_leaves(&self, start: Date) -> Vec<crate::log::Hash> {
+        self.count();
+        self.state.period_leaves(start)
+    }
     fn postings_after(&self, date: Date) -> Vec<Movement<2>> {
         self.count();
         self.state.postings_after(date)

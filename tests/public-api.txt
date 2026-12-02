@@ -664,11 +664,11 @@ pub const fn doubleentry::export::BookingPages<'a, S, P>::is_sealed(&self) -> bo
 pub async fn doubleentry::export::BookingPages<'a, S, P>::next_page(&mut self, u32) -> core::result::Result<core::option::Option<alloc::vec::Vec<doubleentry::export::Booking>>, doubleentry::Error>
 impl<'a, S: core::fmt::Debug, const P: u8> core::fmt::Debug for doubleentry::export::BookingPages<'a, S, P>
 pub fn doubleentry::export::BookingPages<'a, S, P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl<'a, S, const P: u8> core::marker::Freeze for doubleentry::export::BookingPages<'a, S, P> where &'a doubleentry::Ledger<S, P>: core::marker::Freeze
-impl<'a, S, const P: u8> core::marker::Send for doubleentry::export::BookingPages<'a, S, P> where &'a doubleentry::Ledger<S, P>: core::marker::Send
-impl<'a, S, const P: u8> core::marker::Sync for doubleentry::export::BookingPages<'a, S, P> where &'a doubleentry::Ledger<S, P>: core::marker::Sync
-impl<'a, S, const P: u8> core::marker::Unpin for doubleentry::export::BookingPages<'a, S, P> where &'a doubleentry::Ledger<S, P>: core::marker::Unpin
-impl<'a, S, const P: u8> core::marker::UnsafeUnpin for doubleentry::export::BookingPages<'a, S, P> where &'a doubleentry::Ledger<S, P>: core::marker::UnsafeUnpin
+impl<'a, S, const P: u8> core::marker::Freeze for doubleentry::export::BookingPages<'a, S, P>
+impl<'a, S, const P: u8> core::marker::Send for doubleentry::export::BookingPages<'a, S, P> where S: core::marker::Sync
+impl<'a, S, const P: u8> core::marker::Sync for doubleentry::export::BookingPages<'a, S, P> where S: core::marker::Sync
+impl<'a, S, const P: u8> core::marker::Unpin for doubleentry::export::BookingPages<'a, S, P>
+impl<'a, S, const P: u8> core::marker::UnsafeUnpin for doubleentry::export::BookingPages<'a, S, P>
 impl<'a, S, const P: u8> !core::panic::unwind_safe::RefUnwindSafe for doubleentry::export::BookingPages<'a, S, P>
 impl<'a, S, const P: u8> !core::panic::unwind_safe::UnwindSafe for doubleentry::export::BookingPages<'a, S, P>
 #[non_exhaustive] pub struct doubleentry::export::CurrencyRow
@@ -757,23 +757,23 @@ pub fn doubleentry::export::Export<'a, P>::fmt(&self, &mut core::fmt::Formatter<
 impl<const P: u8> core::iter::traits::iterator::Iterator for doubleentry::export::Export<'_, P>
 pub type doubleentry::export::Export<'_, P>::Item = core::result::Result<doubleentry::export::ExportRow, doubleentry::Error>
 pub fn doubleentry::export::Export<'_, P>::next(&mut self) -> core::option::Option<Self::Item>
-impl<'a, const P: u8> core::marker::Freeze for doubleentry::export::Export<'a, P> where &'a MemState<P>: core::marker::Freeze, doubleentry::export::Exporter<P>: core::marker::Freeze
-impl<'a, const P: u8> core::marker::Send for doubleentry::export::Export<'a, P> where &'a MemState<P>: core::marker::Send, doubleentry::export::Exporter<P>: core::marker::Send
-impl<'a, const P: u8> core::marker::Sync for doubleentry::export::Export<'a, P> where &'a MemState<P>: core::marker::Sync, doubleentry::export::Exporter<P>: core::marker::Sync
-impl<'a, const P: u8> core::marker::Unpin for doubleentry::export::Export<'a, P> where &'a MemState<P>: core::marker::Unpin, doubleentry::export::Exporter<P>: core::marker::Unpin
-impl<'a, const P: u8> core::marker::UnsafeUnpin for doubleentry::export::Export<'a, P> where &'a MemState<P>: core::marker::UnsafeUnpin, doubleentry::export::Exporter<P>: core::marker::UnsafeUnpin
-impl<'a, const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::export::Export<'a, P> where &'a MemState<P>: core::panic::unwind_safe::RefUnwindSafe, doubleentry::export::Exporter<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<'a, const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::export::Export<'a, P> where &'a MemState<P>: core::panic::unwind_safe::UnwindSafe, doubleentry::export::Exporter<P>: core::panic::unwind_safe::UnwindSafe
+impl<'a, const P: u8> core::marker::Freeze for doubleentry::export::Export<'a, P>
+impl<'a, const P: u8> core::marker::Send for doubleentry::export::Export<'a, P>
+impl<'a, const P: u8> core::marker::Sync for doubleentry::export::Export<'a, P>
+impl<'a, const P: u8> core::marker::Unpin for doubleentry::export::Export<'a, P>
+impl<'a, const P: u8> core::marker::UnsafeUnpin for doubleentry::export::Export<'a, P>
+impl<'a, const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::export::Export<'a, P>
+impl<'a, const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::export::Export<'a, P>
 pub struct doubleentry::export::ExportPages<'a, S, const P: u8>
 impl<'a, S: doubleentry::store::Store<P>, const P: u8> doubleentry::export::ExportPages<'a, S, P>
 pub async fn doubleentry::export::ExportPages<'a, S, P>::next_page(&mut self, u32) -> core::result::Result<core::option::Option<alloc::vec::Vec<doubleentry::export::ExportRow>>, doubleentry::Error>
 impl<'a, S: core::fmt::Debug, const P: u8> core::fmt::Debug for doubleentry::export::ExportPages<'a, S, P>
 pub fn doubleentry::export::ExportPages<'a, S, P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl<'a, S, const P: u8> core::marker::Freeze for doubleentry::export::ExportPages<'a, S, P> where &'a doubleentry::Ledger<S, P>: core::marker::Freeze, doubleentry::export::Exporter<P>: core::marker::Freeze
-impl<'a, S, const P: u8> core::marker::Send for doubleentry::export::ExportPages<'a, S, P> where &'a doubleentry::Ledger<S, P>: core::marker::Send, doubleentry::export::Exporter<P>: core::marker::Send
-impl<'a, S, const P: u8> core::marker::Sync for doubleentry::export::ExportPages<'a, S, P> where &'a doubleentry::Ledger<S, P>: core::marker::Sync, doubleentry::export::Exporter<P>: core::marker::Sync
-impl<'a, S, const P: u8> core::marker::Unpin for doubleentry::export::ExportPages<'a, S, P> where &'a doubleentry::Ledger<S, P>: core::marker::Unpin, doubleentry::export::Exporter<P>: core::marker::Unpin
-impl<'a, S, const P: u8> core::marker::UnsafeUnpin for doubleentry::export::ExportPages<'a, S, P> where &'a doubleentry::Ledger<S, P>: core::marker::UnsafeUnpin, doubleentry::export::Exporter<P>: core::marker::UnsafeUnpin
+impl<'a, S, const P: u8> core::marker::Freeze for doubleentry::export::ExportPages<'a, S, P>
+impl<'a, S, const P: u8> core::marker::Send for doubleentry::export::ExportPages<'a, S, P> where S: core::marker::Sync
+impl<'a, S, const P: u8> core::marker::Sync for doubleentry::export::ExportPages<'a, S, P> where S: core::marker::Sync
+impl<'a, S, const P: u8> core::marker::Unpin for doubleentry::export::ExportPages<'a, S, P>
+impl<'a, S, const P: u8> core::marker::UnsafeUnpin for doubleentry::export::ExportPages<'a, S, P>
 impl<'a, S, const P: u8> !core::panic::unwind_safe::RefUnwindSafe for doubleentry::export::ExportPages<'a, S, P>
 impl<'a, S, const P: u8> !core::panic::unwind_safe::UnwindSafe for doubleentry::export::ExportPages<'a, S, P>
 pub struct doubleentry::export::Exporter<const P: u8>
@@ -845,13 +845,13 @@ impl<const P: u8> core::hash::Hash for doubleentry::export::Pair<P>
 pub fn doubleentry::export::Pair<P>::hash<__H: core::hash::Hasher>(&self, &mut __H)
 impl<const P: u8> core::marker::Copy for doubleentry::export::Pair<P>
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::export::Pair<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::export::Pair<P> where doubleentry::Amount<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::export::Pair<P> where doubleentry::Amount<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::export::Pair<P> where doubleentry::Amount<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::export::Pair<P> where doubleentry::Amount<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::export::Pair<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::export::Pair<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::export::Pair<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::export::Pair<P>
+impl<const P: u8> core::marker::Send for doubleentry::export::Pair<P>
+impl<const P: u8> core::marker::Sync for doubleentry::export::Pair<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::export::Pair<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::export::Pair<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::export::Pair<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::export::Pair<P>
 #[non_exhaustive] pub struct doubleentry::export::PairRow
 pub doubleentry::export::PairRow::credit_account: doubleentry::AccountHandle
 pub doubleentry::export::PairRow::credit_index: u16
@@ -1099,13 +1099,13 @@ pub fn doubleentry::log::BalanceProof<P>::fmt(&self, &mut core::fmt::Formatter<'
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::log::BalanceProof<P>
 impl<const P: u8> serde_core::ser::Serialize for doubleentry::log::BalanceProof<P>
 pub fn doubleentry::log::BalanceProof<P>::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
-impl<const P: u8> core::marker::Freeze for doubleentry::log::BalanceProof<P> where doubleentry::Balance<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::log::BalanceProof<P> where doubleentry::Balance<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::log::BalanceProof<P> where doubleentry::Balance<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::log::BalanceProof<P> where doubleentry::Balance<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::log::BalanceProof<P> where doubleentry::Balance<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::log::BalanceProof<P> where doubleentry::Balance<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::log::BalanceProof<P> where doubleentry::Balance<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::log::BalanceProof<P>
+impl<const P: u8> core::marker::Send for doubleentry::log::BalanceProof<P>
+impl<const P: u8> core::marker::Sync for doubleentry::log::BalanceProof<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::log::BalanceProof<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::log::BalanceProof<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::log::BalanceProof<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::log::BalanceProof<P>
 pub struct doubleentry::log::BalanceTree<const P: u8>
 impl<const P: u8> doubleentry::log::BalanceTree<P>
 pub const fn doubleentry::log::BalanceTree<P>::accounts(&self) -> u32
@@ -1125,12 +1125,12 @@ pub fn doubleentry::log::BalanceTree<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::log::BalanceTree<P>
 pub fn doubleentry::log::BalanceTree<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> !core::marker::Freeze for doubleentry::log::BalanceTree<P>
-impl<const P: u8> core::marker::Send for doubleentry::log::BalanceTree<P> where alloc::collections::btree::map::BTreeMap<u32, doubleentry::Balance<P>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::log::BalanceTree<P> where alloc::collections::btree::map::BTreeMap<u32, doubleentry::Balance<P>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::log::BalanceTree<P> where alloc::collections::btree::map::BTreeMap<u32, doubleentry::Balance<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::log::BalanceTree<P> where alloc::collections::btree::map::BTreeMap<u32, doubleentry::Balance<P>>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::log::BalanceTree<P> where alloc::collections::btree::map::BTreeMap<u32, doubleentry::Balance<P>>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::log::BalanceTree<P> where alloc::collections::btree::map::BTreeMap<u32, doubleentry::Balance<P>>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Send for doubleentry::log::BalanceTree<P>
+impl<const P: u8> core::marker::Sync for doubleentry::log::BalanceTree<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::log::BalanceTree<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::log::BalanceTree<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::log::BalanceTree<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::log::BalanceTree<P>
 pub struct doubleentry::log::ConsistencyProof
 pub doubleentry::log::ConsistencyProof::new_size: u64
 pub doubleentry::log::ConsistencyProof::old_size: u64
@@ -1244,13 +1244,13 @@ pub fn doubleentry::log::ProvenBalance<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::log::ProvenBalance<P>
 pub fn doubleentry::log::ProvenBalance<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::log::ProvenBalance<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::log::ProvenBalance<P> where doubleentry::Balance<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::log::ProvenBalance<P> where doubleentry::Balance<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::log::ProvenBalance<P> where doubleentry::Balance<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::log::ProvenBalance<P> where doubleentry::Balance<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::log::ProvenBalance<P> where doubleentry::Balance<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::log::ProvenBalance<P> where doubleentry::Balance<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::log::ProvenBalance<P> where doubleentry::Balance<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::log::ProvenBalance<P>
+impl<const P: u8> core::marker::Send for doubleentry::log::ProvenBalance<P>
+impl<const P: u8> core::marker::Sync for doubleentry::log::ProvenBalance<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::log::ProvenBalance<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::log::ProvenBalance<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::log::ProvenBalance<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::log::ProvenBalance<P>
 pub struct doubleentry::log::SealedBalanceProof<const P: u8>
 pub doubleentry::log::SealedBalanceProof::account_leaf: alloc::vec::Vec<u8>
 pub doubleentry::log::SealedBalanceProof::account_proof: doubleentry::log::InclusionProof
@@ -1274,13 +1274,13 @@ pub fn doubleentry::log::SealedBalanceProof<P>::fmt(&self, &mut core::fmt::Forma
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::log::SealedBalanceProof<P>
 impl<const P: u8> serde_core::ser::Serialize for doubleentry::log::SealedBalanceProof<P>
 pub fn doubleentry::log::SealedBalanceProof<P>::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
-impl<const P: u8> core::marker::Freeze for doubleentry::log::SealedBalanceProof<P> where core::option::Option<doubleentry::log::BalanceProof<P>>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::log::SealedBalanceProof<P> where core::option::Option<doubleentry::log::BalanceProof<P>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::log::SealedBalanceProof<P> where core::option::Option<doubleentry::log::BalanceProof<P>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::log::SealedBalanceProof<P> where core::option::Option<doubleentry::log::BalanceProof<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::log::SealedBalanceProof<P> where core::option::Option<doubleentry::log::BalanceProof<P>>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::log::SealedBalanceProof<P> where core::option::Option<doubleentry::log::BalanceProof<P>>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::log::SealedBalanceProof<P> where core::option::Option<doubleentry::log::BalanceProof<P>>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::log::SealedBalanceProof<P>
+impl<const P: u8> core::marker::Send for doubleentry::log::SealedBalanceProof<P>
+impl<const P: u8> core::marker::Sync for doubleentry::log::SealedBalanceProof<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::log::SealedBalanceProof<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::log::SealedBalanceProof<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::log::SealedBalanceProof<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::log::SealedBalanceProof<P>
 pub const doubleentry::log::BALANCE_LEAF_KIND: u8
 pub const doubleentry::log::MAX_PROOF_HASHES: usize
 pub fn doubleentry::log::balance_leaf_bytes<const P: u8>(&doubleentry::Balance<P>) -> [u8; 41]
@@ -1381,13 +1381,13 @@ pub fn doubleentry::BatchItem<P>::from(doubleentry::Entry<P>) -> Self
 impl<const P: u8> core::fmt::Debug for doubleentry::BatchItem<P>
 pub fn doubleentry::BatchItem<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::BatchItem<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::BatchItem<P> where doubleentry::Entry<P>: core::marker::Freeze, doubleentry::Clearing<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::BatchItem<P> where doubleentry::Entry<P>: core::marker::Send, doubleentry::Clearing<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::BatchItem<P> where doubleentry::Entry<P>: core::marker::Sync, doubleentry::Clearing<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::BatchItem<P> where doubleentry::Entry<P>: core::marker::Unpin, doubleentry::Clearing<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::BatchItem<P> where doubleentry::Entry<P>: core::marker::UnsafeUnpin, doubleentry::Clearing<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::BatchItem<P> where doubleentry::Entry<P>: core::panic::unwind_safe::RefUnwindSafe, doubleentry::Clearing<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::BatchItem<P> where doubleentry::Entry<P>: core::panic::unwind_safe::UnwindSafe, doubleentry::Clearing<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::BatchItem<P>
+impl<const P: u8> core::marker::Send for doubleentry::BatchItem<P>
+impl<const P: u8> core::marker::Sync for doubleentry::BatchItem<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::BatchItem<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::BatchItem<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::BatchItem<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::BatchItem<P>
 #[non_exhaustive] pub enum doubleentry::prelude::Error
 pub doubleentry::prelude::Error::Amount(doubleentry::error::AmountError)
 pub doubleentry::prelude::Error::Backend(doubleentry::error::BackendError)
@@ -1963,13 +1963,13 @@ impl<const P: u8> core::marker::Copy for doubleentry::Balance<P>
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::Balance<P>
 impl<const P: u8> serde_core::ser::Serialize for doubleentry::Balance<P>
 pub fn doubleentry::Balance<P>::serialize<S: serde_core::ser::Serializer>(&self, S) -> core::result::Result<<S as serde_core::ser::Serializer>::Ok, <S as serde_core::ser::Serializer>::Error>
-impl<const P: u8> core::marker::Freeze for doubleentry::Balance<P> where doubleentry::Amount<P>: core::marker::Freeze + core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::Balance<P> where doubleentry::Amount<P>: core::marker::Send + core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::Balance<P> where doubleentry::Amount<P>: core::marker::Sync + core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::Balance<P> where doubleentry::Amount<P>: core::marker::Unpin + core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Balance<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin + core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::Balance<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe + core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::Balance<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe + core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::Balance<P>
+impl<const P: u8> core::marker::Send for doubleentry::Balance<P>
+impl<const P: u8> core::marker::Sync for doubleentry::Balance<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::Balance<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Balance<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::Balance<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::Balance<P>
 pub struct doubleentry::prelude::BalanceQuery
 impl doubleentry::BalanceQuery
 pub fn doubleentry::BalanceQuery::all() -> Self
@@ -2025,13 +2025,13 @@ pub fn doubleentry::BatchItem<P>::from(doubleentry::Clearing<P>) -> Self
 impl<const P: u8> core::fmt::Debug for doubleentry::Clearing<P>
 pub fn doubleentry::Clearing<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::Clearing<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::Clearing<P> where doubleentry::Amount<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::Clearing<P> where doubleentry::Amount<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::Clearing<P> where doubleentry::Amount<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::Clearing<P> where doubleentry::Amount<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Clearing<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::Clearing<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::Clearing<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::Clearing<P>
+impl<const P: u8> core::marker::Send for doubleentry::Clearing<P>
+impl<const P: u8> core::marker::Sync for doubleentry::Clearing<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::Clearing<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Clearing<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::Clearing<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::Clearing<P>
 pub struct doubleentry::prelude::Currency
 impl doubleentry::Currency
 pub fn doubleentry::Currency::as_str(&self) -> &str
@@ -2156,13 +2156,13 @@ pub fn doubleentry::Entry<P>::hash<__H: core::hash::Hasher>(&self, &mut __H)
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::Entry<P>
 impl<const P: u8> serde_core::ser::Serialize for doubleentry::Entry<P>
 pub fn doubleentry::Entry<P>::serialize<S: serde_core::ser::Serializer>(&self, S) -> core::result::Result<<S as serde_core::ser::Serializer>::Ok, <S as serde_core::ser::Serializer>::Error>
-impl<const P: u8> core::marker::Freeze for doubleentry::Entry<P> where alloc::vec::Vec<doubleentry::Posting<P>>: core::marker::Freeze, core::option::Option<doubleentry::record::HoldAction<P>>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::Entry<P> where alloc::vec::Vec<doubleentry::Posting<P>>: core::marker::Send, core::option::Option<doubleentry::record::HoldAction<P>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::Entry<P> where alloc::vec::Vec<doubleentry::Posting<P>>: core::marker::Sync, core::option::Option<doubleentry::record::HoldAction<P>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::Entry<P> where alloc::vec::Vec<doubleentry::Posting<P>>: core::marker::Unpin, core::option::Option<doubleentry::record::HoldAction<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Entry<P> where alloc::vec::Vec<doubleentry::Posting<P>>: core::marker::UnsafeUnpin, core::option::Option<doubleentry::record::HoldAction<P>>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::Entry<P> where alloc::vec::Vec<doubleentry::Posting<P>>: core::panic::unwind_safe::RefUnwindSafe, core::option::Option<doubleentry::record::HoldAction<P>>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::Entry<P> where alloc::vec::Vec<doubleentry::Posting<P>>: core::panic::unwind_safe::UnwindSafe, core::option::Option<doubleentry::record::HoldAction<P>>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::Entry<P>
+impl<const P: u8> core::marker::Send for doubleentry::Entry<P>
+impl<const P: u8> core::marker::Sync for doubleentry::Entry<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::Entry<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Entry<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::Entry<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::Entry<P>
 pub struct doubleentry::prelude::EntryId(_)
 impl doubleentry::EntryId
 pub const fn doubleentry::EntryId::as_bytes(&self) -> &[u8; 16]
@@ -2273,11 +2273,11 @@ impl<const P: u8> core::clone::Clone for doubleentry::Journal<P>
 pub fn doubleentry::Journal<P>::clone(&self) -> Self
 impl<const P: u8> core::fmt::Debug for doubleentry::Journal<P>
 pub fn doubleentry::Journal<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl<const P: u8> core::marker::Freeze for doubleentry::Journal<P> where alloc::rcs::arc::Arc<MemState<P>>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::Journal<P> where alloc::rcs::arc::Arc<MemState<P>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::Journal<P> where alloc::rcs::arc::Arc<MemState<P>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::Journal<P> where alloc::rcs::arc::Arc<MemState<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Journal<P> where alloc::rcs::arc::Arc<MemState<P>>: core::marker::UnsafeUnpin
+impl<const P: u8> core::marker::Freeze for doubleentry::Journal<P>
+impl<const P: u8> core::marker::Send for doubleentry::Journal<P>
+impl<const P: u8> core::marker::Sync for doubleentry::Journal<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::Journal<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Journal<P>
 impl<const P: u8> !core::panic::unwind_safe::RefUnwindSafe for doubleentry::Journal<P>
 impl<const P: u8> !core::panic::unwind_safe::UnwindSafe for doubleentry::Journal<P>
 pub struct doubleentry::prelude::Label(_)
@@ -2606,13 +2606,13 @@ pub fn doubleentry::record::ClearingAction<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::record::ClearingAction<P>
 pub fn doubleentry::record::ClearingAction<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::record::ClearingAction<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::record::ClearingAction<P> where doubleentry::Amount<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::record::ClearingAction<P> where doubleentry::Amount<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::record::ClearingAction<P> where doubleentry::Amount<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::record::ClearingAction<P> where doubleentry::Amount<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::record::ClearingAction<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::record::ClearingAction<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::record::ClearingAction<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::record::ClearingAction<P>
+impl<const P: u8> core::marker::Send for doubleentry::record::ClearingAction<P>
+impl<const P: u8> core::marker::Sync for doubleentry::record::ClearingAction<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::record::ClearingAction<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::record::ClearingAction<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::record::ClearingAction<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::record::ClearingAction<P>
 #[non_exhaustive] pub enum doubleentry::record::DecodeError
 pub doubleentry::record::DecodeError::InvalidDate
 pub doubleentry::record::DecodeError::InvalidDate::julian_day: i32
@@ -2693,13 +2693,13 @@ impl<const P: u8> core::marker::Copy for doubleentry::record::HoldAction<P>
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::record::HoldAction<P>
 impl<const P: u8> serde_core::ser::Serialize for doubleentry::record::HoldAction<P>
 pub fn doubleentry::record::HoldAction<P>::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
-impl<const P: u8> core::marker::Freeze for doubleentry::record::HoldAction<P> where doubleentry::PostAmount<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::record::HoldAction<P> where doubleentry::PostAmount<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::record::HoldAction<P> where doubleentry::PostAmount<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::record::HoldAction<P> where doubleentry::PostAmount<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::record::HoldAction<P> where doubleentry::PostAmount<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::record::HoldAction<P> where doubleentry::PostAmount<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::record::HoldAction<P> where doubleentry::PostAmount<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::record::HoldAction<P>
+impl<const P: u8> core::marker::Send for doubleentry::record::HoldAction<P>
+impl<const P: u8> core::marker::Sync for doubleentry::record::HoldAction<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::record::HoldAction<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::record::HoldAction<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::record::HoldAction<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::record::HoldAction<P>
 #[non_exhaustive] pub enum doubleentry::record::Record<const P: u8>
 pub doubleentry::record::Record::Account(doubleentry::record::AccountEvent)
 pub doubleentry::record::Record::Clearing(doubleentry::record::ClearingEvent<P>)
@@ -2722,13 +2722,13 @@ pub fn doubleentry::record::Record<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::record::Record<P>
 pub fn doubleentry::record::Record<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::record::Record<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::record::Record<P> where doubleentry::EntryRecord<P>: core::marker::Freeze, doubleentry::record::ClearingEvent<P>: core::marker::Freeze, doubleentry::record::Seal<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::record::Record<P> where doubleentry::EntryRecord<P>: core::marker::Send, doubleentry::record::ClearingEvent<P>: core::marker::Send, doubleentry::record::Seal<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::record::Record<P> where doubleentry::EntryRecord<P>: core::marker::Sync, doubleentry::record::ClearingEvent<P>: core::marker::Sync, doubleentry::record::Seal<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::record::Record<P> where doubleentry::EntryRecord<P>: core::marker::Unpin, doubleentry::record::ClearingEvent<P>: core::marker::Unpin, doubleentry::record::Seal<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::record::Record<P> where doubleentry::EntryRecord<P>: core::marker::UnsafeUnpin, doubleentry::record::ClearingEvent<P>: core::marker::UnsafeUnpin, doubleentry::record::Seal<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::record::Record<P> where doubleentry::EntryRecord<P>: core::panic::unwind_safe::RefUnwindSafe, doubleentry::record::ClearingEvent<P>: core::panic::unwind_safe::RefUnwindSafe, doubleentry::record::Seal<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::record::Record<P> where doubleentry::EntryRecord<P>: core::panic::unwind_safe::UnwindSafe, doubleentry::record::ClearingEvent<P>: core::panic::unwind_safe::UnwindSafe, doubleentry::record::Seal<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::record::Record<P>
+impl<const P: u8> core::marker::Send for doubleentry::record::Record<P>
+impl<const P: u8> core::marker::Sync for doubleentry::record::Record<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::record::Record<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::record::Record<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::record::Record<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::record::Record<P>
 #[repr(u8)] pub enum doubleentry::record::RecordKind
 pub doubleentry::record::RecordKind::Account = 2
 pub doubleentry::record::RecordKind::Clearing = 7
@@ -2850,13 +2850,13 @@ pub fn doubleentry::record::ClearingEvent<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::record::ClearingEvent<P>
 pub fn doubleentry::record::ClearingEvent<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::record::ClearingEvent<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::record::ClearingEvent<P> where doubleentry::record::ClearingAction<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::record::ClearingEvent<P> where doubleentry::record::ClearingAction<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::record::ClearingEvent<P> where doubleentry::record::ClearingAction<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::record::ClearingEvent<P> where doubleentry::record::ClearingAction<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::record::ClearingEvent<P> where doubleentry::record::ClearingAction<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::record::ClearingEvent<P> where doubleentry::record::ClearingAction<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::record::ClearingEvent<P> where doubleentry::record::ClearingAction<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::record::ClearingEvent<P>
+impl<const P: u8> core::marker::Send for doubleentry::record::ClearingEvent<P>
+impl<const P: u8> core::marker::Sync for doubleentry::record::ClearingEvent<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::record::ClearingEvent<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::record::ClearingEvent<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::record::ClearingEvent<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::record::ClearingEvent<P>
 pub struct doubleentry::record::CurrencyDeclaration
 pub doubleentry::record::CurrencyDeclaration::actor: doubleentry::Label
 pub doubleentry::record::CurrencyDeclaration::code: doubleentry::Currency
@@ -2897,13 +2897,13 @@ pub fn doubleentry::record::EntryParts<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::record::EntryParts<P>
 pub fn doubleentry::record::EntryParts<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::record::EntryParts<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::record::EntryParts<P> where alloc::vec::Vec<doubleentry::record::PostingRecord<P>>: core::marker::Freeze, core::option::Option<doubleentry::record::HoldAction<P>>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::record::EntryParts<P> where alloc::vec::Vec<doubleentry::record::PostingRecord<P>>: core::marker::Send, core::option::Option<doubleentry::record::HoldAction<P>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::record::EntryParts<P> where alloc::vec::Vec<doubleentry::record::PostingRecord<P>>: core::marker::Sync, core::option::Option<doubleentry::record::HoldAction<P>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::record::EntryParts<P> where alloc::vec::Vec<doubleentry::record::PostingRecord<P>>: core::marker::Unpin, core::option::Option<doubleentry::record::HoldAction<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::record::EntryParts<P> where alloc::vec::Vec<doubleentry::record::PostingRecord<P>>: core::marker::UnsafeUnpin, core::option::Option<doubleentry::record::HoldAction<P>>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::record::EntryParts<P> where alloc::vec::Vec<doubleentry::record::PostingRecord<P>>: core::panic::unwind_safe::RefUnwindSafe, core::option::Option<doubleentry::record::HoldAction<P>>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::record::EntryParts<P> where alloc::vec::Vec<doubleentry::record::PostingRecord<P>>: core::panic::unwind_safe::UnwindSafe, core::option::Option<doubleentry::record::HoldAction<P>>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::record::EntryParts<P>
+impl<const P: u8> core::marker::Send for doubleentry::record::EntryParts<P>
+impl<const P: u8> core::marker::Sync for doubleentry::record::EntryParts<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::record::EntryParts<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::record::EntryParts<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::record::EntryParts<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::record::EntryParts<P>
 pub struct doubleentry::record::Fingerprint(_)
 impl doubleentry::record::Fingerprint
 pub const fn doubleentry::record::Fingerprint::as_bytes(&self) -> &[u8; 32]
@@ -3025,13 +3025,13 @@ pub fn doubleentry::record::PostingRecord<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::record::PostingRecord<P>
 pub fn doubleentry::record::PostingRecord<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::record::PostingRecord<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::record::PostingRecord<P> where doubleentry::Amount<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::record::PostingRecord<P> where doubleentry::Amount<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::record::PostingRecord<P> where doubleentry::Amount<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::record::PostingRecord<P> where doubleentry::Amount<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::record::PostingRecord<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::record::PostingRecord<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::record::PostingRecord<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::record::PostingRecord<P>
+impl<const P: u8> core::marker::Send for doubleentry::record::PostingRecord<P>
+impl<const P: u8> core::marker::Sync for doubleentry::record::PostingRecord<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::record::PostingRecord<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::record::PostingRecord<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::record::PostingRecord<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::record::PostingRecord<P>
 pub struct doubleentry::record::Seal<const P: u8>(_)
 impl<const P: u8> doubleentry::record::Seal<P>
 pub fn doubleentry::record::Seal<P>::check_follows(&self, &Self) -> core::result::Result<(), doubleentry::record::SealOrderError>
@@ -3048,13 +3048,13 @@ pub fn doubleentry::record::Seal<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -
 impl<const P: u8> core::fmt::Display for doubleentry::record::Seal<P>
 pub fn doubleentry::record::Seal<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::record::Seal<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::record::Seal<P> where doubleentry::record::SealParts<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::record::Seal<P> where doubleentry::record::SealParts<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::record::Seal<P> where doubleentry::record::SealParts<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::record::Seal<P> where doubleentry::record::SealParts<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::record::Seal<P> where doubleentry::record::SealParts<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::record::Seal<P> where doubleentry::record::SealParts<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::record::Seal<P> where doubleentry::record::SealParts<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::record::Seal<P>
+impl<const P: u8> core::marker::Send for doubleentry::record::Seal<P>
+impl<const P: u8> core::marker::Sync for doubleentry::record::Seal<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::record::Seal<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::record::Seal<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::record::Seal<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::record::Seal<P>
 pub struct doubleentry::record::SealParts<const P: u8>
 pub doubleentry::record::SealParts::accounts: u32
 pub doubleentry::record::SealParts::end: time::date::Date
@@ -3072,13 +3072,13 @@ pub fn doubleentry::record::SealParts<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::record::SealParts<P>
 pub fn doubleentry::record::SealParts<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::record::SealParts<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::record::SealParts<P> where alloc::vec::Vec<doubleentry::record::TreeHeadEntry<P>>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::record::SealParts<P> where alloc::vec::Vec<doubleentry::record::TreeHeadEntry<P>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::record::SealParts<P> where alloc::vec::Vec<doubleentry::record::TreeHeadEntry<P>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::record::SealParts<P> where alloc::vec::Vec<doubleentry::record::TreeHeadEntry<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::record::SealParts<P> where alloc::vec::Vec<doubleentry::record::TreeHeadEntry<P>>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::record::SealParts<P> where alloc::vec::Vec<doubleentry::record::TreeHeadEntry<P>>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::record::SealParts<P> where alloc::vec::Vec<doubleentry::record::TreeHeadEntry<P>>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::record::SealParts<P>
+impl<const P: u8> core::marker::Send for doubleentry::record::SealParts<P>
+impl<const P: u8> core::marker::Sync for doubleentry::record::SealParts<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::record::SealParts<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::record::SealParts<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::record::SealParts<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::record::SealParts<P>
 pub struct doubleentry::record::TreeHeadEntry<const P: u8>
 pub doubleentry::record::TreeHeadEntry::currency: doubleentry::Currency
 pub doubleentry::record::TreeHeadEntry::layer: doubleentry::Layer
@@ -3093,13 +3093,13 @@ impl<const P: u8> core::fmt::Debug for doubleentry::record::TreeHeadEntry<P>
 pub fn doubleentry::record::TreeHeadEntry<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::Copy for doubleentry::record::TreeHeadEntry<P>
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::record::TreeHeadEntry<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::record::TreeHeadEntry<P> where doubleentry::Balance<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::record::TreeHeadEntry<P> where doubleentry::Balance<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::record::TreeHeadEntry<P> where doubleentry::Balance<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::record::TreeHeadEntry<P> where doubleentry::Balance<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::record::TreeHeadEntry<P> where doubleentry::Balance<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::record::TreeHeadEntry<P> where doubleentry::Balance<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::record::TreeHeadEntry<P> where doubleentry::Balance<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::record::TreeHeadEntry<P>
+impl<const P: u8> core::marker::Send for doubleentry::record::TreeHeadEntry<P>
+impl<const P: u8> core::marker::Sync for doubleentry::record::TreeHeadEntry<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::record::TreeHeadEntry<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::record::TreeHeadEntry<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::record::TreeHeadEntry<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::record::TreeHeadEntry<P>
 pub const doubleentry::record::FORMAT: &str
 pub const doubleentry::record::MAX_LEAF_BYTES: usize
 pub mod doubleentry::report
@@ -3148,13 +3148,13 @@ pub fn doubleentry::report::AssertionOutcome<P>::fmt(&self, &mut core::fmt::Form
 impl<const P: u8> core::fmt::Display for doubleentry::report::AssertionOutcome<P>
 pub fn doubleentry::report::AssertionOutcome<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::report::AssertionOutcome<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::report::AssertionOutcome<P> where doubleentry::Amount<P>: core::marker::Freeze, doubleentry::report::AssertionFailure<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::report::AssertionOutcome<P> where doubleentry::Amount<P>: core::marker::Send, doubleentry::report::AssertionFailure<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::report::AssertionOutcome<P> where doubleentry::Amount<P>: core::marker::Sync, doubleentry::report::AssertionFailure<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::report::AssertionOutcome<P> where doubleentry::Amount<P>: core::marker::Unpin, doubleentry::report::AssertionFailure<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::AssertionOutcome<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin, doubleentry::report::AssertionFailure<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::AssertionOutcome<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe, doubleentry::report::AssertionFailure<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::AssertionOutcome<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe, doubleentry::report::AssertionFailure<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::report::AssertionOutcome<P>
+impl<const P: u8> core::marker::Send for doubleentry::report::AssertionOutcome<P>
+impl<const P: u8> core::marker::Sync for doubleentry::report::AssertionOutcome<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::report::AssertionOutcome<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::AssertionOutcome<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::AssertionOutcome<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::AssertionOutcome<P>
 #[non_exhaustive] pub enum doubleentry::report::DateBasis
 pub doubleentry::report::DateBasis::Booking
 pub doubleentry::report::DateBasis::Value
@@ -3229,13 +3229,13 @@ pub fn doubleentry::report::AssertionFailure<P>::fmt(&self, &mut core::fmt::Form
 impl<const P: u8> core::fmt::Display for doubleentry::report::AssertionFailure<P>
 pub fn doubleentry::report::AssertionFailure<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::report::AssertionFailure<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::report::AssertionFailure<P> where doubleentry::report::BalanceAssertion<P>: core::marker::Freeze, doubleentry::Amount<P>: core::marker::Freeze, doubleentry::report::Difference<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::report::AssertionFailure<P> where doubleentry::report::BalanceAssertion<P>: core::marker::Send, doubleentry::Amount<P>: core::marker::Send, doubleentry::report::Difference<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::report::AssertionFailure<P> where doubleentry::report::BalanceAssertion<P>: core::marker::Sync, doubleentry::Amount<P>: core::marker::Sync, doubleentry::report::Difference<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::report::AssertionFailure<P> where doubleentry::report::BalanceAssertion<P>: core::marker::Unpin, doubleentry::Amount<P>: core::marker::Unpin, doubleentry::report::Difference<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::AssertionFailure<P> where doubleentry::report::BalanceAssertion<P>: core::marker::UnsafeUnpin, doubleentry::Amount<P>: core::marker::UnsafeUnpin, doubleentry::report::Difference<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::AssertionFailure<P> where doubleentry::report::BalanceAssertion<P>: core::panic::unwind_safe::RefUnwindSafe, doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe, doubleentry::report::Difference<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::AssertionFailure<P> where doubleentry::report::BalanceAssertion<P>: core::panic::unwind_safe::UnwindSafe, doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe, doubleentry::report::Difference<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::report::AssertionFailure<P>
+impl<const P: u8> core::marker::Send for doubleentry::report::AssertionFailure<P>
+impl<const P: u8> core::marker::Sync for doubleentry::report::AssertionFailure<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::report::AssertionFailure<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::AssertionFailure<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::AssertionFailure<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::AssertionFailure<P>
 pub struct doubleentry::report::BalanceAssertion<const P: u8>
 impl<const P: u8> doubleentry::report::BalanceAssertion<P>
 pub fn doubleentry::report::BalanceAssertion<P>::account(&self) -> &str
@@ -3254,13 +3254,13 @@ pub fn doubleentry::report::BalanceAssertion<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::report::BalanceAssertion<P>
 pub fn doubleentry::report::BalanceAssertion<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::report::BalanceAssertion<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::report::BalanceAssertion<P> where doubleentry::Amount<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::report::BalanceAssertion<P> where doubleentry::Amount<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::report::BalanceAssertion<P> where doubleentry::Amount<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::report::BalanceAssertion<P> where doubleentry::Amount<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::BalanceAssertion<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::BalanceAssertion<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::BalanceAssertion<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::report::BalanceAssertion<P>
+impl<const P: u8> core::marker::Send for doubleentry::report::BalanceAssertion<P>
+impl<const P: u8> core::marker::Sync for doubleentry::report::BalanceAssertion<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::report::BalanceAssertion<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::BalanceAssertion<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::BalanceAssertion<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::BalanceAssertion<P>
 #[non_exhaustive] pub struct doubleentry::report::Difference<const P: u8>
 pub doubleentry::report::Difference::direction: doubleentry::report::Deviation
 pub doubleentry::report::Difference::units: u128
@@ -3316,13 +3316,13 @@ pub fn doubleentry::report::OpenItem<P>::fmt(&self, &mut core::fmt::Formatter<'_
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::report::OpenItem<P>
 impl<const P: u8> serde_core::ser::Serialize for doubleentry::report::OpenItem<P>
 pub fn doubleentry::report::OpenItem<P>::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
-impl<const P: u8> core::marker::Freeze for doubleentry::report::OpenItem<P> where doubleentry::Amount<P>: core::marker::Freeze + core::marker::Freeze + core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::report::OpenItem<P> where doubleentry::Amount<P>: core::marker::Send + core::marker::Send + core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::report::OpenItem<P> where doubleentry::Amount<P>: core::marker::Sync + core::marker::Sync + core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::report::OpenItem<P> where doubleentry::Amount<P>: core::marker::Unpin + core::marker::Unpin + core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::OpenItem<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin + core::marker::UnsafeUnpin + core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::OpenItem<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe + core::panic::unwind_safe::RefUnwindSafe + core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::OpenItem<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe + core::panic::unwind_safe::UnwindSafe + core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::report::OpenItem<P>
+impl<const P: u8> core::marker::Send for doubleentry::report::OpenItem<P>
+impl<const P: u8> core::marker::Sync for doubleentry::report::OpenItem<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::report::OpenItem<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::OpenItem<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::OpenItem<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::OpenItem<P>
 pub struct doubleentry::report::Rollup<const P: u8>
 impl<const P: u8> doubleentry::report::Rollup<P>
 pub const fn doubleentry::report::Rollup<P>::currency(&self) -> doubleentry::Currency
@@ -3347,13 +3347,13 @@ pub fn doubleentry::report::Rollup<P>::fmt(&self, &mut core::fmt::Formatter<'_>)
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::report::Rollup<P>
 impl<const P: u8> serde_core::ser::Serialize for doubleentry::report::Rollup<P>
 pub fn doubleentry::report::Rollup<P>::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
-impl<const P: u8> core::marker::Freeze for doubleentry::report::Rollup<P> where alloc::vec::Vec<doubleentry::report::RollupNode<P>>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::report::Rollup<P> where alloc::vec::Vec<doubleentry::report::RollupNode<P>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::report::Rollup<P> where alloc::vec::Vec<doubleentry::report::RollupNode<P>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::report::Rollup<P> where alloc::vec::Vec<doubleentry::report::RollupNode<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::Rollup<P> where alloc::vec::Vec<doubleentry::report::RollupNode<P>>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::Rollup<P> where alloc::vec::Vec<doubleentry::report::RollupNode<P>>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::Rollup<P> where alloc::vec::Vec<doubleentry::report::RollupNode<P>>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::report::Rollup<P>
+impl<const P: u8> core::marker::Send for doubleentry::report::Rollup<P>
+impl<const P: u8> core::marker::Sync for doubleentry::report::Rollup<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::report::Rollup<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::Rollup<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::Rollup<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::Rollup<P>
 #[non_exhaustive] pub struct doubleentry::report::RollupNode<const P: u8>
 pub doubleentry::report::RollupNode::account: core::option::Option<doubleentry::AccountHandle>
 pub doubleentry::report::RollupNode::kind: core::option::Option<doubleentry::AccountKind>
@@ -3375,13 +3375,13 @@ pub fn doubleentry::report::RollupNode<P>::fmt(&self, &mut core::fmt::Formatter<
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::report::RollupNode<P>
 impl<const P: u8> serde_core::ser::Serialize for doubleentry::report::RollupNode<P>
 pub fn doubleentry::report::RollupNode<P>::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
-impl<const P: u8> core::marker::Freeze for doubleentry::report::RollupNode<P> where doubleentry::Balance<P>: core::marker::Freeze + core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::report::RollupNode<P> where doubleentry::Balance<P>: core::marker::Send + core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::report::RollupNode<P> where doubleentry::Balance<P>: core::marker::Sync + core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::report::RollupNode<P> where doubleentry::Balance<P>: core::marker::Unpin + core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::RollupNode<P> where doubleentry::Balance<P>: core::marker::UnsafeUnpin + core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::RollupNode<P> where doubleentry::Balance<P>: core::panic::unwind_safe::RefUnwindSafe + core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::RollupNode<P> where doubleentry::Balance<P>: core::panic::unwind_safe::UnwindSafe + core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::report::RollupNode<P>
+impl<const P: u8> core::marker::Send for doubleentry::report::RollupNode<P>
+impl<const P: u8> core::marker::Sync for doubleentry::report::RollupNode<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::report::RollupNode<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::RollupNode<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::RollupNode<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::RollupNode<P>
 #[non_exhaustive] pub struct doubleentry::report::Statement<const P: u8>
 pub doubleentry::report::Statement::account: doubleentry::AccountHandle
 pub doubleentry::report::Statement::basis: doubleentry::report::DateBasis
@@ -3408,13 +3408,13 @@ pub fn doubleentry::report::Statement<P>::fmt(&self, &mut core::fmt::Formatter<'
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::report::Statement<P>
 impl<const P: u8> serde_core::ser::Serialize for doubleentry::report::Statement<P>
 pub fn doubleentry::report::Statement<P>::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
-impl<const P: u8> core::marker::Freeze for doubleentry::report::Statement<P> where doubleentry::Balance<P>: core::marker::Freeze + core::marker::Freeze, alloc::vec::Vec<doubleentry::report::StatementLine<P>>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::report::Statement<P> where doubleentry::Balance<P>: core::marker::Send + core::marker::Send, alloc::vec::Vec<doubleentry::report::StatementLine<P>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::report::Statement<P> where doubleentry::Balance<P>: core::marker::Sync + core::marker::Sync, alloc::vec::Vec<doubleentry::report::StatementLine<P>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::report::Statement<P> where doubleentry::Balance<P>: core::marker::Unpin + core::marker::Unpin, alloc::vec::Vec<doubleentry::report::StatementLine<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::Statement<P> where doubleentry::Balance<P>: core::marker::UnsafeUnpin + core::marker::UnsafeUnpin, alloc::vec::Vec<doubleentry::report::StatementLine<P>>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::Statement<P> where doubleentry::Balance<P>: core::panic::unwind_safe::RefUnwindSafe + core::panic::unwind_safe::RefUnwindSafe, alloc::vec::Vec<doubleentry::report::StatementLine<P>>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::Statement<P> where doubleentry::Balance<P>: core::panic::unwind_safe::UnwindSafe + core::panic::unwind_safe::UnwindSafe, alloc::vec::Vec<doubleentry::report::StatementLine<P>>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::report::Statement<P>
+impl<const P: u8> core::marker::Send for doubleentry::report::Statement<P>
+impl<const P: u8> core::marker::Sync for doubleentry::report::Statement<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::report::Statement<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::Statement<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::Statement<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::Statement<P>
 #[non_exhaustive] pub struct doubleentry::report::StatementLine<const P: u8>
 pub doubleentry::report::StatementLine::amount: doubleentry::Amount<P>
 pub doubleentry::report::StatementLine::booking_date: time::date::Date
@@ -3438,13 +3438,13 @@ pub fn doubleentry::report::StatementLine<P>::fmt(&self, &mut core::fmt::Formatt
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::report::StatementLine<P>
 impl<const P: u8> serde_core::ser::Serialize for doubleentry::report::StatementLine<P>
 pub fn doubleentry::report::StatementLine<P>::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
-impl<const P: u8> core::marker::Freeze for doubleentry::report::StatementLine<P> where doubleentry::Amount<P>: core::marker::Freeze, doubleentry::Balance<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::report::StatementLine<P> where doubleentry::Amount<P>: core::marker::Send, doubleentry::Balance<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::report::StatementLine<P> where doubleentry::Amount<P>: core::marker::Sync, doubleentry::Balance<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::report::StatementLine<P> where doubleentry::Amount<P>: core::marker::Unpin, doubleentry::Balance<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::StatementLine<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin, doubleentry::Balance<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::StatementLine<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe, doubleentry::Balance<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::StatementLine<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe, doubleentry::Balance<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::report::StatementLine<P>
+impl<const P: u8> core::marker::Send for doubleentry::report::StatementLine<P>
+impl<const P: u8> core::marker::Sync for doubleentry::report::StatementLine<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::report::StatementLine<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::StatementLine<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::StatementLine<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::StatementLine<P>
 pub struct doubleentry::report::TrialBalance<const P: u8>
 impl<const P: u8> doubleentry::report::TrialBalance<P>
 pub const fn doubleentry::report::TrialBalance<P>::basis(&self) -> doubleentry::report::DateBasis
@@ -3470,13 +3470,13 @@ pub fn doubleentry::report::TrialBalance<P>::fmt(&self, &mut core::fmt::Formatte
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::report::TrialBalance<P>
 impl<const P: u8> serde_core::ser::Serialize for doubleentry::report::TrialBalance<P>
 pub fn doubleentry::report::TrialBalance<P>::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
-impl<const P: u8> core::marker::Freeze for doubleentry::report::TrialBalance<P> where alloc::vec::Vec<doubleentry::report::TrialBalanceRow<P>>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::report::TrialBalance<P> where alloc::vec::Vec<doubleentry::report::TrialBalanceRow<P>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::report::TrialBalance<P> where alloc::vec::Vec<doubleentry::report::TrialBalanceRow<P>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::report::TrialBalance<P> where alloc::vec::Vec<doubleentry::report::TrialBalanceRow<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::TrialBalance<P> where alloc::vec::Vec<doubleentry::report::TrialBalanceRow<P>>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::TrialBalance<P> where alloc::vec::Vec<doubleentry::report::TrialBalanceRow<P>>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::TrialBalance<P> where alloc::vec::Vec<doubleentry::report::TrialBalanceRow<P>>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::report::TrialBalance<P>
+impl<const P: u8> core::marker::Send for doubleentry::report::TrialBalance<P>
+impl<const P: u8> core::marker::Sync for doubleentry::report::TrialBalance<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::report::TrialBalance<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::TrialBalance<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::TrialBalance<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::TrialBalance<P>
 #[non_exhaustive] pub struct doubleentry::report::TrialBalanceRow<const P: u8>
 pub doubleentry::report::TrialBalanceRow::account: doubleentry::AccountHandle
 pub doubleentry::report::TrialBalanceRow::balance: doubleentry::Balance<P>
@@ -3496,13 +3496,13 @@ pub fn doubleentry::report::TrialBalanceRow<P>::fmt(&self, &mut core::fmt::Forma
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::report::TrialBalanceRow<P>
 impl<const P: u8> serde_core::ser::Serialize for doubleentry::report::TrialBalanceRow<P>
 pub fn doubleentry::report::TrialBalanceRow<P>::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
-impl<const P: u8> core::marker::Freeze for doubleentry::report::TrialBalanceRow<P> where doubleentry::Balance<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::report::TrialBalanceRow<P> where doubleentry::Balance<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::report::TrialBalanceRow<P> where doubleentry::Balance<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::report::TrialBalanceRow<P> where doubleentry::Balance<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::TrialBalanceRow<P> where doubleentry::Balance<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::TrialBalanceRow<P> where doubleentry::Balance<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::TrialBalanceRow<P> where doubleentry::Balance<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::report::TrialBalanceRow<P>
+impl<const P: u8> core::marker::Send for doubleentry::report::TrialBalanceRow<P>
+impl<const P: u8> core::marker::Sync for doubleentry::report::TrialBalanceRow<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::report::TrialBalanceRow<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::report::TrialBalanceRow<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::report::TrialBalanceRow<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::report::TrialBalanceRow<P>
 pub mod doubleentry::store
 #[non_exhaustive] pub enum doubleentry::store::AccountTerm
 pub doubleentry::store::AccountTerm::Class(core::option::Option<doubleentry::Label>)
@@ -3610,13 +3610,13 @@ pub fn doubleentry::store::Done<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::store::Done<P>
 pub fn doubleentry::store::Done<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::store::Done<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::Done<P> where doubleentry::SealReceipt<P>: core::marker::Freeze, alloc::vec::Vec<doubleentry::Entry<P>>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::Done<P> where doubleentry::SealReceipt<P>: core::marker::Send, alloc::vec::Vec<doubleentry::Entry<P>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::Done<P> where doubleentry::SealReceipt<P>: core::marker::Sync, alloc::vec::Vec<doubleentry::Entry<P>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::Done<P> where doubleentry::SealReceipt<P>: core::marker::Unpin, alloc::vec::Vec<doubleentry::Entry<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Done<P> where doubleentry::SealReceipt<P>: core::marker::UnsafeUnpin, alloc::vec::Vec<doubleentry::Entry<P>>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Done<P> where doubleentry::SealReceipt<P>: core::panic::unwind_safe::RefUnwindSafe, alloc::vec::Vec<doubleentry::Entry<P>>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Done<P> where doubleentry::SealReceipt<P>: core::panic::unwind_safe::UnwindSafe, alloc::vec::Vec<doubleentry::Entry<P>>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::Done<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::Done<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::Done<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::Done<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Done<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Done<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Done<P>
 #[non_exhaustive] pub enum doubleentry::store::EntryRef<'a>
 pub doubleentry::store::EntryRef::Id(doubleentry::EntryId)
 pub doubleentry::store::EntryRef::Key(&'a doubleentry::IdempotencyKey)
@@ -3695,13 +3695,13 @@ pub fn doubleentry::store::Fact<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::store::Fact<P>
 pub fn doubleentry::store::Fact<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::store::Fact<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::Fact<P> where core::option::Option<doubleentry::store::PeriodView<P>>: core::marker::Freeze + core::marker::Freeze + core::marker::Freeze, core::option::Option<doubleentry::store::EntryView<P>>: core::marker::Freeze, core::option::Option<doubleentry::store::HoldView<P>>: core::marker::Freeze, doubleentry::Amount<P>: core::marker::Freeze + core::marker::Freeze + core::marker::Freeze, doubleentry::Balance<P>: core::marker::Freeze, core::option::Option<doubleentry::store::ClearingView<P>>: core::marker::Freeze + core::marker::Freeze, alloc::vec::Vec<(doubleentry::store::BalanceKey, doubleentry::Balance<P>)>: core::marker::Freeze, alloc::vec::Vec<doubleentry::store::Movement<P>>: core::marker::Freeze, alloc::vec::Vec<doubleentry::store::Slice<P>>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::Fact<P> where core::option::Option<doubleentry::store::PeriodView<P>>: core::marker::Send + core::marker::Send + core::marker::Send, core::option::Option<doubleentry::store::EntryView<P>>: core::marker::Send, core::option::Option<doubleentry::store::HoldView<P>>: core::marker::Send, doubleentry::Amount<P>: core::marker::Send + core::marker::Send + core::marker::Send, doubleentry::Balance<P>: core::marker::Send, core::option::Option<doubleentry::store::ClearingView<P>>: core::marker::Send + core::marker::Send, alloc::vec::Vec<(doubleentry::store::BalanceKey, doubleentry::Balance<P>)>: core::marker::Send, alloc::vec::Vec<doubleentry::store::Movement<P>>: core::marker::Send, alloc::vec::Vec<doubleentry::store::Slice<P>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::Fact<P> where core::option::Option<doubleentry::store::PeriodView<P>>: core::marker::Sync + core::marker::Sync + core::marker::Sync, core::option::Option<doubleentry::store::EntryView<P>>: core::marker::Sync, core::option::Option<doubleentry::store::HoldView<P>>: core::marker::Sync, doubleentry::Amount<P>: core::marker::Sync + core::marker::Sync + core::marker::Sync, doubleentry::Balance<P>: core::marker::Sync, core::option::Option<doubleentry::store::ClearingView<P>>: core::marker::Sync + core::marker::Sync, alloc::vec::Vec<(doubleentry::store::BalanceKey, doubleentry::Balance<P>)>: core::marker::Sync, alloc::vec::Vec<doubleentry::store::Movement<P>>: core::marker::Sync, alloc::vec::Vec<doubleentry::store::Slice<P>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::Fact<P> where core::option::Option<doubleentry::store::PeriodView<P>>: core::marker::Unpin + core::marker::Unpin + core::marker::Unpin, core::option::Option<doubleentry::store::EntryView<P>>: core::marker::Unpin, core::option::Option<doubleentry::store::HoldView<P>>: core::marker::Unpin, doubleentry::Amount<P>: core::marker::Unpin + core::marker::Unpin + core::marker::Unpin, doubleentry::Balance<P>: core::marker::Unpin, core::option::Option<doubleentry::store::ClearingView<P>>: core::marker::Unpin + core::marker::Unpin, alloc::vec::Vec<(doubleentry::store::BalanceKey, doubleentry::Balance<P>)>: core::marker::Unpin, alloc::vec::Vec<doubleentry::store::Movement<P>>: core::marker::Unpin, alloc::vec::Vec<doubleentry::store::Slice<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Fact<P> where core::option::Option<doubleentry::store::PeriodView<P>>: core::marker::UnsafeUnpin + core::marker::UnsafeUnpin + core::marker::UnsafeUnpin, core::option::Option<doubleentry::store::EntryView<P>>: core::marker::UnsafeUnpin, core::option::Option<doubleentry::store::HoldView<P>>: core::marker::UnsafeUnpin, doubleentry::Amount<P>: core::marker::UnsafeUnpin + core::marker::UnsafeUnpin + core::marker::UnsafeUnpin, doubleentry::Balance<P>: core::marker::UnsafeUnpin, core::option::Option<doubleentry::store::ClearingView<P>>: core::marker::UnsafeUnpin + core::marker::UnsafeUnpin, alloc::vec::Vec<(doubleentry::store::BalanceKey, doubleentry::Balance<P>)>: core::marker::UnsafeUnpin, alloc::vec::Vec<doubleentry::store::Movement<P>>: core::marker::UnsafeUnpin, alloc::vec::Vec<doubleentry::store::Slice<P>>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Fact<P> where core::option::Option<doubleentry::store::PeriodView<P>>: core::panic::unwind_safe::RefUnwindSafe + core::panic::unwind_safe::RefUnwindSafe + core::panic::unwind_safe::RefUnwindSafe, core::option::Option<doubleentry::store::EntryView<P>>: core::panic::unwind_safe::RefUnwindSafe, core::option::Option<doubleentry::store::HoldView<P>>: core::panic::unwind_safe::RefUnwindSafe, doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe + core::panic::unwind_safe::RefUnwindSafe + core::panic::unwind_safe::RefUnwindSafe, doubleentry::Balance<P>: core::panic::unwind_safe::RefUnwindSafe, core::option::Option<doubleentry::store::ClearingView<P>>: core::panic::unwind_safe::RefUnwindSafe + core::panic::unwind_safe::RefUnwindSafe, alloc::vec::Vec<(doubleentry::store::BalanceKey, doubleentry::Balance<P>)>: core::panic::unwind_safe::RefUnwindSafe, alloc::vec::Vec<doubleentry::store::Movement<P>>: core::panic::unwind_safe::RefUnwindSafe, alloc::vec::Vec<doubleentry::store::Slice<P>>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Fact<P> where core::option::Option<doubleentry::store::PeriodView<P>>: core::panic::unwind_safe::UnwindSafe + core::panic::unwind_safe::UnwindSafe + core::panic::unwind_safe::UnwindSafe, core::option::Option<doubleentry::store::EntryView<P>>: core::panic::unwind_safe::UnwindSafe, core::option::Option<doubleentry::store::HoldView<P>>: core::panic::unwind_safe::UnwindSafe, doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe + core::panic::unwind_safe::UnwindSafe + core::panic::unwind_safe::UnwindSafe, doubleentry::Balance<P>: core::panic::unwind_safe::UnwindSafe, core::option::Option<doubleentry::store::ClearingView<P>>: core::panic::unwind_safe::UnwindSafe + core::panic::unwind_safe::UnwindSafe, alloc::vec::Vec<(doubleentry::store::BalanceKey, doubleentry::Balance<P>)>: core::panic::unwind_safe::UnwindSafe, alloc::vec::Vec<doubleentry::store::Movement<P>>: core::panic::unwind_safe::UnwindSafe, alloc::vec::Vec<doubleentry::store::Slice<P>>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::Fact<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::Fact<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::Fact<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::Fact<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Fact<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Fact<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Fact<P>
 #[non_exhaustive] pub enum doubleentry::store::HoldEffect<const P: u8>
 pub doubleentry::store::HoldEffect::Opened(doubleentry::store::HoldView<P>)
 pub doubleentry::store::HoldEffect::Resolved
@@ -3716,13 +3716,13 @@ pub fn doubleentry::store::HoldEffect<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::store::HoldEffect<P>
 pub fn doubleentry::store::HoldEffect<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::store::HoldEffect<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::HoldEffect<P> where doubleentry::store::HoldView<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::HoldEffect<P> where doubleentry::store::HoldView<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::HoldEffect<P> where doubleentry::store::HoldView<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::HoldEffect<P> where doubleentry::store::HoldView<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::HoldEffect<P> where doubleentry::store::HoldView<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::HoldEffect<P> where doubleentry::store::HoldView<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::HoldEffect<P> where doubleentry::store::HoldView<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::HoldEffect<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::HoldEffect<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::HoldEffect<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::HoldEffect<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::HoldEffect<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::HoldEffect<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::HoldEffect<P>
 #[non_exhaustive] pub enum doubleentry::store::HoldRead
 pub doubleentry::store::HoldRead::ById
 pub doubleentry::store::HoldRead::ById::id: doubleentry::EntryId
@@ -3805,13 +3805,13 @@ pub fn doubleentry::store::IndexRow<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::store::IndexRow<P>
 pub fn doubleentry::store::IndexRow<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::store::IndexRow<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::IndexRow<P> where alloc::vec::Vec<(doubleentry::AccountHandle, doubleentry::Balance<P>)>: core::marker::Freeze, doubleentry::Amount<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::IndexRow<P> where alloc::vec::Vec<(doubleentry::AccountHandle, doubleentry::Balance<P>)>: core::marker::Send, doubleentry::Amount<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::IndexRow<P> where alloc::vec::Vec<(doubleentry::AccountHandle, doubleentry::Balance<P>)>: core::marker::Sync, doubleentry::Amount<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::IndexRow<P> where alloc::vec::Vec<(doubleentry::AccountHandle, doubleentry::Balance<P>)>: core::marker::Unpin, doubleentry::Amount<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::IndexRow<P> where alloc::vec::Vec<(doubleentry::AccountHandle, doubleentry::Balance<P>)>: core::marker::UnsafeUnpin, doubleentry::Amount<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::IndexRow<P> where alloc::vec::Vec<(doubleentry::AccountHandle, doubleentry::Balance<P>)>: core::panic::unwind_safe::RefUnwindSafe, doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::IndexRow<P> where alloc::vec::Vec<(doubleentry::AccountHandle, doubleentry::Balance<P>)>: core::panic::unwind_safe::UnwindSafe, doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::IndexRow<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::IndexRow<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::IndexRow<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::IndexRow<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::IndexRow<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::IndexRow<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::IndexRow<P>
 #[non_exhaustive] pub enum doubleentry::store::KindFilter
 pub doubleentry::store::KindFilter::Any
 pub doubleentry::store::KindFilter::OneOf(alloc::vec::Vec<doubleentry::Label>)
@@ -3909,13 +3909,13 @@ pub fn doubleentry::store::Op<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::store::Op<P>
 pub fn doubleentry::store::Op<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::store::Op<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::Op<P> where alloc::boxed::Box<doubleentry::Entry<P>>: core::marker::Freeze, alloc::vec::Vec<doubleentry::BatchItem<P>>: core::marker::Freeze, doubleentry::Amount<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::Op<P> where alloc::boxed::Box<doubleentry::Entry<P>>: core::marker::Send, alloc::vec::Vec<doubleentry::BatchItem<P>>: core::marker::Send, doubleentry::Amount<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::Op<P> where alloc::boxed::Box<doubleentry::Entry<P>>: core::marker::Sync, alloc::vec::Vec<doubleentry::BatchItem<P>>: core::marker::Sync, doubleentry::Amount<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::Op<P> where alloc::boxed::Box<doubleentry::Entry<P>>: core::marker::Unpin, alloc::vec::Vec<doubleentry::BatchItem<P>>: core::marker::Unpin, doubleentry::Amount<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Op<P> where alloc::boxed::Box<doubleentry::Entry<P>>: core::marker::UnsafeUnpin, alloc::vec::Vec<doubleentry::BatchItem<P>>: core::marker::UnsafeUnpin, doubleentry::Amount<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Op<P> where alloc::boxed::Box<doubleentry::Entry<P>>: core::panic::unwind_safe::RefUnwindSafe, alloc::vec::Vec<doubleentry::BatchItem<P>>: core::panic::unwind_safe::RefUnwindSafe, doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Op<P> where alloc::boxed::Box<doubleentry::Entry<P>>: core::panic::unwind_safe::UnwindSafe, alloc::vec::Vec<doubleentry::BatchItem<P>>: core::panic::unwind_safe::UnwindSafe, doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::Op<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::Op<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::Op<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::Op<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Op<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Op<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Op<P>
 #[non_exhaustive] pub enum doubleentry::store::Outcome<const P: u8>
 pub doubleentry::store::Outcome::Append(alloc::boxed::Box<doubleentry::store::WriteSet<P>>)
 pub doubleentry::store::Outcome::Batch
@@ -3934,13 +3934,13 @@ pub fn doubleentry::store::Outcome<P>::from(doubleentry::store::WriteSet<P>) -> 
 impl<const P: u8> core::fmt::Debug for doubleentry::store::Outcome<P>
 pub fn doubleentry::store::Outcome<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::store::Outcome<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::Outcome<P> where alloc::boxed::Box<doubleentry::store::WriteSet<P>>: core::marker::Freeze, doubleentry::store::Done<P>: core::marker::Freeze + core::marker::Freeze, alloc::vec::Vec<doubleentry::store::WriteSet<P>>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::Outcome<P> where alloc::boxed::Box<doubleentry::store::WriteSet<P>>: core::marker::Send, doubleentry::store::Done<P>: core::marker::Send + core::marker::Send, alloc::vec::Vec<doubleentry::store::WriteSet<P>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::Outcome<P> where alloc::boxed::Box<doubleentry::store::WriteSet<P>>: core::marker::Sync, doubleentry::store::Done<P>: core::marker::Sync + core::marker::Sync, alloc::vec::Vec<doubleentry::store::WriteSet<P>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::Outcome<P> where alloc::boxed::Box<doubleentry::store::WriteSet<P>>: core::marker::Unpin, doubleentry::store::Done<P>: core::marker::Unpin + core::marker::Unpin, alloc::vec::Vec<doubleentry::store::WriteSet<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Outcome<P> where alloc::boxed::Box<doubleentry::store::WriteSet<P>>: core::marker::UnsafeUnpin, doubleentry::store::Done<P>: core::marker::UnsafeUnpin + core::marker::UnsafeUnpin, alloc::vec::Vec<doubleentry::store::WriteSet<P>>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Outcome<P> where alloc::boxed::Box<doubleentry::store::WriteSet<P>>: core::panic::unwind_safe::RefUnwindSafe, doubleentry::store::Done<P>: core::panic::unwind_safe::RefUnwindSafe + core::panic::unwind_safe::RefUnwindSafe, alloc::vec::Vec<doubleentry::store::WriteSet<P>>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Outcome<P> where alloc::boxed::Box<doubleentry::store::WriteSet<P>>: core::panic::unwind_safe::UnwindSafe, doubleentry::store::Done<P>: core::panic::unwind_safe::UnwindSafe + core::panic::unwind_safe::UnwindSafe, alloc::vec::Vec<doubleentry::store::WriteSet<P>>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::Outcome<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::Outcome<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::Outcome<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::Outcome<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Outcome<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Outcome<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Outcome<P>
 #[non_exhaustive] pub enum doubleentry::store::PostingOrder
 pub doubleentry::store::PostingOrder::Booking
 pub doubleentry::store::PostingOrder::Position
@@ -4166,13 +4166,13 @@ impl<const P: u8> core::fmt::Debug for doubleentry::store::BalanceDelta<P>
 pub fn doubleentry::store::BalanceDelta<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::Copy for doubleentry::store::BalanceDelta<P>
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::store::BalanceDelta<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::BalanceDelta<P> where doubleentry::Balance<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::BalanceDelta<P> where doubleentry::Balance<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::BalanceDelta<P> where doubleentry::Balance<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::BalanceDelta<P> where doubleentry::Balance<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::BalanceDelta<P> where doubleentry::Balance<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::BalanceDelta<P> where doubleentry::Balance<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::BalanceDelta<P> where doubleentry::Balance<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::BalanceDelta<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::BalanceDelta<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::BalanceDelta<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::BalanceDelta<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::BalanceDelta<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::BalanceDelta<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::BalanceDelta<P>
 pub struct doubleentry::store::BalanceKey
 pub doubleentry::store::BalanceKey::currency: doubleentry::Currency
 pub doubleentry::store::BalanceKey::handle: doubleentry::AccountHandle
@@ -4236,13 +4236,13 @@ pub fn doubleentry::store::ClearingView<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::store::ClearingView<P>
 pub fn doubleentry::store::ClearingView<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::store::ClearingView<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::ClearingView<P> where doubleentry::record::ClearingEvent<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::ClearingView<P> where doubleentry::record::ClearingEvent<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::ClearingView<P> where doubleentry::record::ClearingEvent<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::ClearingView<P> where doubleentry::record::ClearingEvent<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::ClearingView<P> where doubleentry::record::ClearingEvent<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::ClearingView<P> where doubleentry::record::ClearingEvent<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::ClearingView<P> where doubleentry::record::ClearingEvent<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::ClearingView<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::ClearingView<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::ClearingView<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::ClearingView<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::ClearingView<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::ClearingView<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::ClearingView<P>
 pub struct doubleentry::store::ConsistencyPlan
 impl doubleentry::store::ConsistencyPlan
 pub fn doubleentry::store::ConsistencyPlan::assemble(&self, &[doubleentry::log::Hash]) -> core::result::Result<doubleentry::log::ConsistencyProof, doubleentry::log::ProofError>
@@ -4294,13 +4294,13 @@ pub fn doubleentry::store::EntryView<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::store::EntryView<P>
 pub fn doubleentry::store::EntryView<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::store::EntryView<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::EntryView<P> where doubleentry::EntryRecord<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::EntryView<P> where doubleentry::EntryRecord<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::EntryView<P> where doubleentry::EntryRecord<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::EntryView<P> where doubleentry::EntryRecord<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::EntryView<P> where doubleentry::EntryRecord<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::EntryView<P> where doubleentry::EntryRecord<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::EntryView<P> where doubleentry::EntryRecord<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::EntryView<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::EntryView<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::EntryView<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::EntryView<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::EntryView<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::EntryView<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::EntryView<P>
 pub struct doubleentry::store::Header<const P: u8>
 pub doubleentry::store::Header::accounts: u32
 pub doubleentry::store::Header::entries: u64
@@ -4317,13 +4317,13 @@ pub fn doubleentry::store::Header<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::store::Header<P>
 pub fn doubleentry::store::Header<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::store::Header<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::Header<P> where core::option::Option<doubleentry::store::PeriodView<P>>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::Header<P> where core::option::Option<doubleentry::store::PeriodView<P>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::Header<P> where core::option::Option<doubleentry::store::PeriodView<P>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::Header<P> where core::option::Option<doubleentry::store::PeriodView<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Header<P> where core::option::Option<doubleentry::store::PeriodView<P>>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Header<P> where core::option::Option<doubleentry::store::PeriodView<P>>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Header<P> where core::option::Option<doubleentry::store::PeriodView<P>>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::Header<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::Header<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::Header<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::Header<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Header<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Header<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Header<P>
 pub struct doubleentry::store::HoldRow<const P: u8>
 pub doubleentry::store::HoldRow::amount: doubleentry::Amount<P>
 pub doubleentry::store::HoldRow::booking: time::date::Date
@@ -4342,13 +4342,13 @@ pub fn doubleentry::store::HoldRow<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::store::HoldRow<P>
 pub fn doubleentry::store::HoldRow<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::store::HoldRow<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::HoldRow<P> where doubleentry::Amount<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::HoldRow<P> where doubleentry::Amount<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::HoldRow<P> where doubleentry::Amount<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::HoldRow<P> where doubleentry::Amount<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::HoldRow<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::HoldRow<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::HoldRow<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::HoldRow<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::HoldRow<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::HoldRow<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::HoldRow<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::HoldRow<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::HoldRow<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::HoldRow<P>
 pub struct doubleentry::store::HoldView<const P: u8>
 pub doubleentry::store::HoldView::booking: time::date::Date
 pub doubleentry::store::HoldView::expires: core::option::Option<time::date::Date>
@@ -4372,13 +4372,13 @@ pub fn doubleentry::store::HoldView<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::store::HoldView<P>
 pub fn doubleentry::store::HoldView<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::store::HoldView<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::HoldView<P> where [doubleentry::record::PostingRecord<P>; 2]: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::HoldView<P> where [doubleentry::record::PostingRecord<P>; 2]: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::HoldView<P> where [doubleentry::record::PostingRecord<P>; 2]: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::HoldView<P> where [doubleentry::record::PostingRecord<P>; 2]: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::HoldView<P> where [doubleentry::record::PostingRecord<P>; 2]: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::HoldView<P> where [doubleentry::record::PostingRecord<P>; 2]: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::HoldView<P> where [doubleentry::record::PostingRecord<P>; 2]: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::HoldView<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::HoldView<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::HoldView<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::HoldView<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::HoldView<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::HoldView<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::HoldView<P>
 pub struct doubleentry::store::InclusionPlan
 impl doubleentry::store::InclusionPlan
 pub fn doubleentry::store::InclusionPlan::assemble(&self, &[doubleentry::log::Hash]) -> core::result::Result<doubleentry::log::InclusionProof, doubleentry::log::ProofError>
@@ -4528,13 +4528,13 @@ pub async fn doubleentry::store::MemoryStore<P>::seal_nodes(&self, &doubleentry:
 pub async fn doubleentry::store::MemoryStore<P>::seals(&self, core::option::Option<u64>) -> core::result::Result<alloc::vec::Vec<doubleentry::store::SealRow>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::MemoryStore<P>::size(&self) -> core::result::Result<u64, doubleentry::store::StoreError>
 pub async fn doubleentry::store::MemoryStore<P>::write(&self, &doubleentry::store::Op<P>) -> core::result::Result<core::result::Result<doubleentry::store::Done<P>, doubleentry::Rejection>, doubleentry::store::StoreError>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::MemoryStore<P> where alloc::rcs::arc::Arc<std::sync::poison::mutex::Mutex<core::option::Option<MemState<P>>>>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::MemoryStore<P> where alloc::rcs::arc::Arc<std::sync::poison::mutex::Mutex<core::option::Option<MemState<P>>>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::MemoryStore<P> where alloc::rcs::arc::Arc<std::sync::poison::mutex::Mutex<core::option::Option<MemState<P>>>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::MemoryStore<P> where alloc::rcs::arc::Arc<std::sync::poison::mutex::Mutex<core::option::Option<MemState<P>>>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::MemoryStore<P> where alloc::rcs::arc::Arc<std::sync::poison::mutex::Mutex<core::option::Option<MemState<P>>>>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::MemoryStore<P> where alloc::rcs::arc::Arc<std::sync::poison::mutex::Mutex<core::option::Option<MemState<P>>>>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::MemoryStore<P> where alloc::rcs::arc::Arc<std::sync::poison::mutex::Mutex<core::option::Option<MemState<P>>>>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::MemoryStore<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::MemoryStore<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::MemoryStore<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::MemoryStore<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::MemoryStore<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::MemoryStore<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::MemoryStore<P>
 pub struct doubleentry::store::Movement<const P: u8>
 pub doubleentry::store::Movement::amount: doubleentry::Amount<P>
 pub doubleentry::store::Movement::key: doubleentry::store::BalanceKey
@@ -4548,13 +4548,13 @@ impl<const P: u8> core::fmt::Debug for doubleentry::store::Movement<P>
 pub fn doubleentry::store::Movement<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::Copy for doubleentry::store::Movement<P>
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::store::Movement<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::Movement<P> where doubleentry::Amount<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::Movement<P> where doubleentry::Amount<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::Movement<P> where doubleentry::Amount<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::Movement<P> where doubleentry::Amount<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Movement<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Movement<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Movement<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::Movement<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::Movement<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::Movement<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::Movement<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Movement<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Movement<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Movement<P>
 pub struct doubleentry::store::Outstanding<const P: u8>
 pub doubleentry::store::Outstanding::credits: doubleentry::Amount<P>
 pub doubleentry::store::Outstanding::currency: doubleentry::Currency
@@ -4571,13 +4571,13 @@ impl<const P: u8> core::fmt::Debug for doubleentry::store::Outstanding<P>
 pub fn doubleentry::store::Outstanding<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::Copy for doubleentry::store::Outstanding<P>
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::store::Outstanding<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::Outstanding<P> where doubleentry::Amount<P>: core::marker::Freeze + core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::Outstanding<P> where doubleentry::Amount<P>: core::marker::Send + core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::Outstanding<P> where doubleentry::Amount<P>: core::marker::Sync + core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::Outstanding<P> where doubleentry::Amount<P>: core::marker::Unpin + core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Outstanding<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin + core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Outstanding<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe + core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Outstanding<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe + core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::Outstanding<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::Outstanding<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::Outstanding<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::Outstanding<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Outstanding<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Outstanding<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Outstanding<P>
 pub struct doubleentry::store::PeriodEntry
 pub doubleentry::store::PeriodEntry::leaf: doubleentry::store::Leaf
 pub doubleentry::store::PeriodEntry::memo: doubleentry::store::Memo
@@ -4630,13 +4630,13 @@ pub fn doubleentry::store::PeriodView<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::store::PeriodView<P>
 pub fn doubleentry::store::PeriodView<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::store::PeriodView<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::PeriodView<P> where core::option::Option<doubleentry::SealReceipt<P>>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::PeriodView<P> where core::option::Option<doubleentry::SealReceipt<P>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::PeriodView<P> where core::option::Option<doubleentry::SealReceipt<P>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::PeriodView<P> where core::option::Option<doubleentry::SealReceipt<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::PeriodView<P> where core::option::Option<doubleentry::SealReceipt<P>>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::PeriodView<P> where core::option::Option<doubleentry::SealReceipt<P>>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::PeriodView<P> where core::option::Option<doubleentry::SealReceipt<P>>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::PeriodView<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::PeriodView<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::PeriodView<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::PeriodView<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::PeriodView<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::PeriodView<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::PeriodView<P>
 pub struct doubleentry::store::Postgres
 impl doubleentry::store::Postgres
 pub fn doubleentry::store::Postgres::balance_check_query(&str) -> core::result::Result<alloc::string::String, doubleentry::store::StoreError>
@@ -4701,13 +4701,13 @@ pub fn doubleentry::store::PostingLine<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::store::PostingLine<P>
 pub fn doubleentry::store::PostingLine<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::store::PostingLine<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::PostingLine<P> where doubleentry::Amount<P>: core::marker::Freeze + core::marker::Freeze, doubleentry::Balance<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::PostingLine<P> where doubleentry::Amount<P>: core::marker::Send + core::marker::Send, doubleentry::Balance<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::PostingLine<P> where doubleentry::Amount<P>: core::marker::Sync + core::marker::Sync, doubleentry::Balance<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::PostingLine<P> where doubleentry::Amount<P>: core::marker::Unpin + core::marker::Unpin, doubleentry::Balance<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::PostingLine<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin + core::marker::UnsafeUnpin, doubleentry::Balance<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::PostingLine<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe + core::panic::unwind_safe::RefUnwindSafe, doubleentry::Balance<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::PostingLine<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe + core::panic::unwind_safe::UnwindSafe, doubleentry::Balance<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::PostingLine<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::PostingLine<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::PostingLine<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::PostingLine<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::PostingLine<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::PostingLine<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::PostingLine<P>
 pub struct doubleentry::store::PostingRead
 pub doubleentry::store::PostingRead::booking: core::option::Option<core::ops::range::RangeInclusive<time::date::Date>>
 pub doubleentry::store::PostingRead::dimensions: alloc::vec::Vec<(doubleentry::Label, doubleentry::DimensionValue)>
@@ -4750,13 +4750,13 @@ pub fn doubleentry::store::PostingRow<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::store::PostingRow<P>
 pub fn doubleentry::store::PostingRow<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::store::PostingRow<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::PostingRow<P> where doubleentry::Amount<P>: core::marker::Freeze, doubleentry::Balance<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::PostingRow<P> where doubleentry::Amount<P>: core::marker::Send, doubleentry::Balance<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::PostingRow<P> where doubleentry::Amount<P>: core::marker::Sync, doubleentry::Balance<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::PostingRow<P> where doubleentry::Amount<P>: core::marker::Unpin, doubleentry::Balance<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::PostingRow<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin, doubleentry::Balance<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::PostingRow<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe, doubleentry::Balance<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::PostingRow<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe, doubleentry::Balance<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::PostingRow<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::PostingRow<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::PostingRow<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::PostingRow<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::PostingRow<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::PostingRow<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::PostingRow<P>
 pub struct doubleentry::store::ProjectionRead
 pub doubleentry::store::ProjectionRead::page: doubleentry::PageRead<alloc::vec::Vec<u8>>
 pub doubleentry::store::ProjectionRead::part: doubleentry::store::ProjectionPart
@@ -4817,13 +4817,13 @@ impl<const P: u8> core::clone::Clone for doubleentry::store::Replayer<P>
 pub fn doubleentry::store::Replayer<P>::clone(&self) -> Self
 impl<const P: u8> core::fmt::Debug for doubleentry::store::Replayer<P>
 pub fn doubleentry::store::Replayer<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl<const P: u8> core::marker::Freeze for doubleentry::store::Replayer<P> where MemState<P>: core::marker::Freeze, core::option::Option<doubleentry::record::Seal<P>>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::Replayer<P> where MemState<P>: core::marker::Send, core::option::Option<doubleentry::record::Seal<P>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::Replayer<P> where MemState<P>: core::marker::Sync, core::option::Option<doubleentry::record::Seal<P>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::Replayer<P> where MemState<P>: core::marker::Unpin, core::option::Option<doubleentry::record::Seal<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Replayer<P> where MemState<P>: core::marker::UnsafeUnpin, core::option::Option<doubleentry::record::Seal<P>>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Replayer<P> where MemState<P>: core::panic::unwind_safe::RefUnwindSafe, core::option::Option<doubleentry::record::Seal<P>>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Replayer<P> where MemState<P>: core::panic::unwind_safe::UnwindSafe, core::option::Option<doubleentry::record::Seal<P>>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::Replayer<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::Replayer<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::Replayer<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::Replayer<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Replayer<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Replayer<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Replayer<P>
 pub struct doubleentry::store::RootPlan
 impl doubleentry::store::RootPlan
 pub fn doubleentry::store::RootPlan::assemble(&self, &[doubleentry::log::Hash]) -> core::result::Result<doubleentry::log::Hash, doubleentry::log::ProofError>
@@ -4876,13 +4876,13 @@ pub fn doubleentry::store::Slice<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::store::Slice<P>
 pub fn doubleentry::store::Slice<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::store::Slice<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::Slice<P> where doubleentry::Balance<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::Slice<P> where doubleentry::Balance<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::Slice<P> where doubleentry::Balance<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::Slice<P> where doubleentry::Balance<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Slice<P> where doubleentry::Balance<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Slice<P> where doubleentry::Balance<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Slice<P> where doubleentry::Balance<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::Slice<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::Slice<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::Slice<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::Slice<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Slice<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Slice<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Slice<P>
 pub struct doubleentry::store::Snapshot<const P: u8>
 impl<const P: u8> doubleentry::store::Snapshot<P>
 pub fn doubleentry::store::Snapshot<P>::insert(&mut self, doubleentry::store::Fact<P>)
@@ -4917,12 +4917,12 @@ pub fn doubleentry::store::Snapshot<P>::policy_latest(&self) -> core::option::Op
 pub fn doubleentry::store::Snapshot<P>::postings_after(&self, time::date::Date) -> alloc::vec::Vec<doubleentry::store::Movement<P>>
 pub fn doubleentry::store::Snapshot<P>::reversed_by(&self, doubleentry::EntryId) -> core::option::Option<doubleentry::EntryId>
 impl<const P: u8> !core::marker::Freeze for doubleentry::store::Snapshot<P>
-impl<const P: u8> core::marker::Send for doubleentry::store::Snapshot<P> where doubleentry::store::Header<P>: core::marker::Send, alloc::collections::btree::map::BTreeMap<doubleentry::store::Read, doubleentry::store::Fact<P>>: core::marker::Send
+impl<const P: u8> core::marker::Send for doubleentry::store::Snapshot<P>
 impl<const P: u8> !core::marker::Sync for doubleentry::store::Snapshot<P>
-impl<const P: u8> core::marker::Unpin for doubleentry::store::Snapshot<P> where doubleentry::store::Header<P>: core::marker::Unpin, alloc::collections::btree::map::BTreeMap<doubleentry::store::Read, doubleentry::store::Fact<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Snapshot<P> where doubleentry::store::Header<P>: core::marker::UnsafeUnpin, alloc::collections::btree::map::BTreeMap<doubleentry::store::Read, doubleentry::store::Fact<P>>: core::marker::UnsafeUnpin
+impl<const P: u8> core::marker::Unpin for doubleentry::store::Snapshot<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::Snapshot<P>
 impl<const P: u8> !core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::Snapshot<P>
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Snapshot<P> where doubleentry::store::Header<P>: core::panic::unwind_safe::UnwindSafe, alloc::collections::btree::map::BTreeMap<doubleentry::store::Read, doubleentry::store::Fact<P>>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::Snapshot<P>
 pub struct doubleentry::store::SqlOptions
 pub doubleentry::store::SqlOptions::busy_timeout: core::time::Duration
 pub doubleentry::store::SqlOptions::max_connections: u32
@@ -4985,13 +4985,13 @@ pub async fn doubleentry::store::SqlStore<D, P>::seal_nodes(&self, &doubleentry:
 pub async fn doubleentry::store::SqlStore<D, P>::seals(&self, core::option::Option<u64>) -> core::result::Result<alloc::vec::Vec<doubleentry::store::SealRow>, doubleentry::store::StoreError>
 pub async fn doubleentry::store::SqlStore<D, P>::size(&self) -> core::result::Result<u64, doubleentry::store::StoreError>
 pub async fn doubleentry::store::SqlStore<D, P>::write(&self, &doubleentry::store::Op<P>) -> core::result::Result<core::result::Result<doubleentry::store::Done<P>, doubleentry::Rejection>, doubleentry::store::StoreError>
-impl<D, const P: u8> core::marker::Freeze for doubleentry::store::SqlStore<D, P> where alloc::rcs::arc::Arc<Inner<D>>: core::marker::Freeze
-impl<D, const P: u8> core::marker::Send for doubleentry::store::SqlStore<D, P> where alloc::rcs::arc::Arc<Inner<D>>: core::marker::Send
-impl<D, const P: u8> core::marker::Sync for doubleentry::store::SqlStore<D, P> where alloc::rcs::arc::Arc<Inner<D>>: core::marker::Sync
-impl<D, const P: u8> core::marker::Unpin for doubleentry::store::SqlStore<D, P> where alloc::rcs::arc::Arc<Inner<D>>: core::marker::Unpin
-impl<D, const P: u8> core::marker::UnsafeUnpin for doubleentry::store::SqlStore<D, P> where alloc::rcs::arc::Arc<Inner<D>>: core::marker::UnsafeUnpin
-impl<D, const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::SqlStore<D, P> where alloc::rcs::arc::Arc<Inner<D>>: core::panic::unwind_safe::RefUnwindSafe
-impl<D, const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::SqlStore<D, P> where alloc::rcs::arc::Arc<Inner<D>>: core::panic::unwind_safe::UnwindSafe
+impl<D, const P: u8> core::marker::Freeze for doubleentry::store::SqlStore<D, P>
+impl<D, const P: u8> core::marker::Send for doubleentry::store::SqlStore<D, P>
+impl<D, const P: u8> core::marker::Sync for doubleentry::store::SqlStore<D, P>
+impl<D, const P: u8> core::marker::Unpin for doubleentry::store::SqlStore<D, P>
+impl<D, const P: u8> core::marker::UnsafeUnpin for doubleentry::store::SqlStore<D, P>
+impl<D, const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::SqlStore<D, P> where <D as doubleentry::store::sql::dialect::sealed::Driver>::Pool: core::panic::unwind_safe::RefUnwindSafe
+impl<D, const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::SqlStore<D, P> where <D as doubleentry::store::sql::dialect::sealed::Driver>::Pool: core::panic::unwind_safe::RefUnwindSafe
 pub struct doubleentry::store::Sqlite
 impl doubleentry::store::Sqlite
 pub fn doubleentry::store::Sqlite::balance_check_query() -> alloc::string::String
@@ -5194,13 +5194,13 @@ pub fn doubleentry::store::Outcome<P>::from(doubleentry::store::WriteSet<P>) -> 
 impl<const P: u8> core::fmt::Debug for doubleentry::store::WriteSet<P>
 pub fn doubleentry::store::WriteSet<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::store::WriteSet<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::store::WriteSet<P> where doubleentry::record::Record<P>: core::marker::Freeze, doubleentry::store::Done<P>: core::marker::Freeze, alloc::vec::Vec<doubleentry::store::PostingRow<P>>: core::marker::Freeze, alloc::vec::Vec<doubleentry::store::BalanceDelta<P>>: core::marker::Freeze, alloc::vec::Vec<doubleentry::store::IndexRow<P>>: core::marker::Freeze, core::option::Option<doubleentry::store::HoldEffect<P>>: core::marker::Freeze, alloc::vec::Vec<doubleentry::store::Outstanding<P>>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::store::WriteSet<P> where doubleentry::record::Record<P>: core::marker::Send, doubleentry::store::Done<P>: core::marker::Send, alloc::vec::Vec<doubleentry::store::PostingRow<P>>: core::marker::Send, alloc::vec::Vec<doubleentry::store::BalanceDelta<P>>: core::marker::Send, alloc::vec::Vec<doubleentry::store::IndexRow<P>>: core::marker::Send, core::option::Option<doubleentry::store::HoldEffect<P>>: core::marker::Send, alloc::vec::Vec<doubleentry::store::Outstanding<P>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::store::WriteSet<P> where doubleentry::record::Record<P>: core::marker::Sync, doubleentry::store::Done<P>: core::marker::Sync, alloc::vec::Vec<doubleentry::store::PostingRow<P>>: core::marker::Sync, alloc::vec::Vec<doubleentry::store::BalanceDelta<P>>: core::marker::Sync, alloc::vec::Vec<doubleentry::store::IndexRow<P>>: core::marker::Sync, core::option::Option<doubleentry::store::HoldEffect<P>>: core::marker::Sync, alloc::vec::Vec<doubleentry::store::Outstanding<P>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::store::WriteSet<P> where doubleentry::record::Record<P>: core::marker::Unpin, doubleentry::store::Done<P>: core::marker::Unpin, alloc::vec::Vec<doubleentry::store::PostingRow<P>>: core::marker::Unpin, alloc::vec::Vec<doubleentry::store::BalanceDelta<P>>: core::marker::Unpin, alloc::vec::Vec<doubleentry::store::IndexRow<P>>: core::marker::Unpin, core::option::Option<doubleentry::store::HoldEffect<P>>: core::marker::Unpin, alloc::vec::Vec<doubleentry::store::Outstanding<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::WriteSet<P> where doubleentry::record::Record<P>: core::marker::UnsafeUnpin, doubleentry::store::Done<P>: core::marker::UnsafeUnpin, alloc::vec::Vec<doubleentry::store::PostingRow<P>>: core::marker::UnsafeUnpin, alloc::vec::Vec<doubleentry::store::BalanceDelta<P>>: core::marker::UnsafeUnpin, alloc::vec::Vec<doubleentry::store::IndexRow<P>>: core::marker::UnsafeUnpin, core::option::Option<doubleentry::store::HoldEffect<P>>: core::marker::UnsafeUnpin, alloc::vec::Vec<doubleentry::store::Outstanding<P>>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::WriteSet<P> where doubleentry::record::Record<P>: core::panic::unwind_safe::RefUnwindSafe, doubleentry::store::Done<P>: core::panic::unwind_safe::RefUnwindSafe, alloc::vec::Vec<doubleentry::store::PostingRow<P>>: core::panic::unwind_safe::RefUnwindSafe, alloc::vec::Vec<doubleentry::store::BalanceDelta<P>>: core::panic::unwind_safe::RefUnwindSafe, alloc::vec::Vec<doubleentry::store::IndexRow<P>>: core::panic::unwind_safe::RefUnwindSafe, core::option::Option<doubleentry::store::HoldEffect<P>>: core::panic::unwind_safe::RefUnwindSafe, alloc::vec::Vec<doubleentry::store::Outstanding<P>>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::WriteSet<P> where doubleentry::record::Record<P>: core::panic::unwind_safe::UnwindSafe, doubleentry::store::Done<P>: core::panic::unwind_safe::UnwindSafe, alloc::vec::Vec<doubleentry::store::PostingRow<P>>: core::panic::unwind_safe::UnwindSafe, alloc::vec::Vec<doubleentry::store::BalanceDelta<P>>: core::panic::unwind_safe::UnwindSafe, alloc::vec::Vec<doubleentry::store::IndexRow<P>>: core::panic::unwind_safe::UnwindSafe, core::option::Option<doubleentry::store::HoldEffect<P>>: core::panic::unwind_safe::UnwindSafe, alloc::vec::Vec<doubleentry::store::Outstanding<P>>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::store::WriteSet<P>
+impl<const P: u8> core::marker::Send for doubleentry::store::WriteSet<P>
+impl<const P: u8> core::marker::Sync for doubleentry::store::WriteSet<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::store::WriteSet<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::store::WriteSet<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::store::WriteSet<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::store::WriteSet<P>
 pub const doubleentry::store::MAX_TREE_SIZE: u64
 pub const doubleentry::store::SCHEMA_ID: &str
 pub trait doubleentry::store::Dialect: doubleentry::store::sql::dialect::sealed::Driver
@@ -5425,13 +5425,13 @@ pub async fn doubleentry::testing::BrokenStore<P>::seal_nodes(&self, &doubleentr
 pub async fn doubleentry::testing::BrokenStore<P>::seals(&self, core::option::Option<u64>) -> core::result::Result<alloc::vec::Vec<doubleentry::store::SealRow>, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::BrokenStore<P>::size(&self) -> core::result::Result<u64, doubleentry::store::StoreError>
 pub async fn doubleentry::testing::BrokenStore<P>::write(&self, &doubleentry::store::Op<P>) -> core::result::Result<core::result::Result<doubleentry::store::Done<P>, doubleentry::Rejection>, doubleentry::store::StoreError>
-impl<const P: u8> core::marker::Freeze for doubleentry::testing::BrokenStore<P> where doubleentry::store::MemoryStore<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::testing::BrokenStore<P> where doubleentry::store::MemoryStore<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::testing::BrokenStore<P> where doubleentry::store::MemoryStore<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::testing::BrokenStore<P> where doubleentry::store::MemoryStore<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::testing::BrokenStore<P> where doubleentry::store::MemoryStore<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::testing::BrokenStore<P> where doubleentry::store::MemoryStore<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::testing::BrokenStore<P> where doubleentry::store::MemoryStore<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::testing::BrokenStore<P>
+impl<const P: u8> core::marker::Send for doubleentry::testing::BrokenStore<P>
+impl<const P: u8> core::marker::Sync for doubleentry::testing::BrokenStore<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::testing::BrokenStore<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::testing::BrokenStore<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::testing::BrokenStore<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::testing::BrokenStore<P>
 pub struct doubleentry::testing::Config
 pub doubleentry::testing::Config::check: core::option::Option<alloc::string::String>
 pub doubleentry::testing::Config::seeds: alloc::vec::Vec<u64>
@@ -5765,13 +5765,13 @@ pub fn doubleentry::transparency::Proven<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::transparency::Proven<P>
 pub fn doubleentry::transparency::Proven<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::transparency::Proven<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::transparency::Proven<P> where doubleentry::transparency::ProvenRecord<P>: core::marker::Freeze, doubleentry::log::ProvenBalance<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::transparency::Proven<P> where doubleentry::transparency::ProvenRecord<P>: core::marker::Send, doubleentry::log::ProvenBalance<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::transparency::Proven<P> where doubleentry::transparency::ProvenRecord<P>: core::marker::Sync, doubleentry::log::ProvenBalance<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::transparency::Proven<P> where doubleentry::transparency::ProvenRecord<P>: core::marker::Unpin, doubleentry::log::ProvenBalance<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::transparency::Proven<P> where doubleentry::transparency::ProvenRecord<P>: core::marker::UnsafeUnpin, doubleentry::log::ProvenBalance<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::transparency::Proven<P> where doubleentry::transparency::ProvenRecord<P>: core::panic::unwind_safe::RefUnwindSafe, doubleentry::log::ProvenBalance<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::transparency::Proven<P> where doubleentry::transparency::ProvenRecord<P>: core::panic::unwind_safe::UnwindSafe, doubleentry::log::ProvenBalance<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::transparency::Proven<P>
+impl<const P: u8> core::marker::Send for doubleentry::transparency::Proven<P>
+impl<const P: u8> core::marker::Sync for doubleentry::transparency::Proven<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::transparency::Proven<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::transparency::Proven<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::transparency::Proven<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::transparency::Proven<P>
 #[non_exhaustive] pub enum doubleentry::transparency::Syntax
 pub doubleentry::transparency::Syntax::Base64
 pub doubleentry::transparency::Syntax::ControlChar
@@ -6252,13 +6252,13 @@ pub fn doubleentry::transparency::ProvenRecord<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::transparency::ProvenRecord<P>
 pub fn doubleentry::transparency::ProvenRecord<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::transparency::ProvenRecord<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::transparency::ProvenRecord<P> where doubleentry::record::Record<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::transparency::ProvenRecord<P> where doubleentry::record::Record<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::transparency::ProvenRecord<P> where doubleentry::record::Record<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::transparency::ProvenRecord<P> where doubleentry::record::Record<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::transparency::ProvenRecord<P> where doubleentry::record::Record<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::transparency::ProvenRecord<P> where doubleentry::record::Record<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::transparency::ProvenRecord<P> where doubleentry::record::Record<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::transparency::ProvenRecord<P>
+impl<const P: u8> core::marker::Send for doubleentry::transparency::ProvenRecord<P>
+impl<const P: u8> core::marker::Sync for doubleentry::transparency::ProvenRecord<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::transparency::ProvenRecord<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::transparency::ProvenRecord<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::transparency::ProvenRecord<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::transparency::ProvenRecord<P>
 pub struct doubleentry::transparency::SignedCheckpoint
 impl doubleentry::transparency::SignedCheckpoint
 pub const fn doubleentry::transparency::SignedCheckpoint::checkpoint(&self) -> &doubleentry::transparency::Checkpoint
@@ -6553,13 +6553,13 @@ pub fn doubleentry::BatchItem<P>::from(doubleentry::Entry<P>) -> Self
 impl<const P: u8> core::fmt::Debug for doubleentry::BatchItem<P>
 pub fn doubleentry::BatchItem<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::BatchItem<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::BatchItem<P> where doubleentry::Entry<P>: core::marker::Freeze, doubleentry::Clearing<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::BatchItem<P> where doubleentry::Entry<P>: core::marker::Send, doubleentry::Clearing<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::BatchItem<P> where doubleentry::Entry<P>: core::marker::Sync, doubleentry::Clearing<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::BatchItem<P> where doubleentry::Entry<P>: core::marker::Unpin, doubleentry::Clearing<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::BatchItem<P> where doubleentry::Entry<P>: core::marker::UnsafeUnpin, doubleentry::Clearing<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::BatchItem<P> where doubleentry::Entry<P>: core::panic::unwind_safe::RefUnwindSafe, doubleentry::Clearing<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::BatchItem<P> where doubleentry::Entry<P>: core::panic::unwind_safe::UnwindSafe, doubleentry::Clearing<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::BatchItem<P>
+impl<const P: u8> core::marker::Send for doubleentry::BatchItem<P>
+impl<const P: u8> core::marker::Sync for doubleentry::BatchItem<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::BatchItem<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::BatchItem<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::BatchItem<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::BatchItem<P>
 #[non_exhaustive] pub enum doubleentry::BatchReceipt
 pub doubleentry::BatchReceipt::Cleared(doubleentry::Cleared)
 pub doubleentry::BatchReceipt::Recorded(doubleentry::Recorded)
@@ -6676,13 +6676,13 @@ impl<const P: u8> core::marker::Copy for doubleentry::HoldStatus<P>
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::HoldStatus<P>
 impl<const P: u8> serde_core::ser::Serialize for doubleentry::HoldStatus<P>
 pub fn doubleentry::HoldStatus<P>::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
-impl<const P: u8> core::marker::Freeze for doubleentry::HoldStatus<P> where doubleentry::Amount<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::HoldStatus<P> where doubleentry::Amount<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::HoldStatus<P> where doubleentry::Amount<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::HoldStatus<P> where doubleentry::Amount<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::HoldStatus<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::HoldStatus<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::HoldStatus<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::HoldStatus<P>
+impl<const P: u8> core::marker::Send for doubleentry::HoldStatus<P>
+impl<const P: u8> core::marker::Sync for doubleentry::HoldStatus<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::HoldStatus<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::HoldStatus<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::HoldStatus<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::HoldStatus<P>
 pub enum doubleentry::Layer
 pub doubleentry::Layer::Pending
 pub doubleentry::Layer::Settled
@@ -6732,13 +6732,13 @@ impl<const P: u8> core::marker::Copy for doubleentry::PostAmount<P>
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::PostAmount<P>
 impl<const P: u8> serde_core::ser::Serialize for doubleentry::PostAmount<P>
 pub fn doubleentry::PostAmount<P>::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
-impl<const P: u8> core::marker::Freeze for doubleentry::PostAmount<P> where doubleentry::Amount<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::PostAmount<P> where doubleentry::Amount<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::PostAmount<P> where doubleentry::Amount<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::PostAmount<P> where doubleentry::Amount<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::PostAmount<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::PostAmount<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::PostAmount<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::PostAmount<P>
+impl<const P: u8> core::marker::Send for doubleentry::PostAmount<P>
+impl<const P: u8> core::marker::Sync for doubleentry::PostAmount<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::PostAmount<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::PostAmount<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::PostAmount<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::PostAmount<P>
 #[non_exhaustive] pub enum doubleentry::Rejection
 pub doubleentry::Rejection::AccountExists
 pub doubleentry::Rejection::AccountExists::handle: doubleentry::AccountHandle
@@ -7323,13 +7323,13 @@ impl<const P: u8> core::marker::Copy for doubleentry::Balance<P>
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::Balance<P>
 impl<const P: u8> serde_core::ser::Serialize for doubleentry::Balance<P>
 pub fn doubleentry::Balance<P>::serialize<S: serde_core::ser::Serializer>(&self, S) -> core::result::Result<<S as serde_core::ser::Serializer>::Ok, <S as serde_core::ser::Serializer>::Error>
-impl<const P: u8> core::marker::Freeze for doubleentry::Balance<P> where doubleentry::Amount<P>: core::marker::Freeze + core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::Balance<P> where doubleentry::Amount<P>: core::marker::Send + core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::Balance<P> where doubleentry::Amount<P>: core::marker::Sync + core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::Balance<P> where doubleentry::Amount<P>: core::marker::Unpin + core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Balance<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin + core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::Balance<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe + core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::Balance<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe + core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::Balance<P>
+impl<const P: u8> core::marker::Send for doubleentry::Balance<P>
+impl<const P: u8> core::marker::Sync for doubleentry::Balance<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::Balance<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Balance<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::Balance<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::Balance<P>
 pub struct doubleentry::BalanceQuery
 impl doubleentry::BalanceQuery
 pub fn doubleentry::BalanceQuery::all() -> Self
@@ -7439,13 +7439,13 @@ pub fn doubleentry::BatchItem<P>::from(doubleentry::Clearing<P>) -> Self
 impl<const P: u8> core::fmt::Debug for doubleentry::Clearing<P>
 pub fn doubleentry::Clearing<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::Clearing<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::Clearing<P> where doubleentry::Amount<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::Clearing<P> where doubleentry::Amount<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::Clearing<P> where doubleentry::Amount<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::Clearing<P> where doubleentry::Amount<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Clearing<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::Clearing<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::Clearing<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::Clearing<P>
+impl<const P: u8> core::marker::Send for doubleentry::Clearing<P>
+impl<const P: u8> core::marker::Sync for doubleentry::Clearing<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::Clearing<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Clearing<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::Clearing<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::Clearing<P>
 pub struct doubleentry::Currency
 impl doubleentry::Currency
 pub fn doubleentry::Currency::as_str(&self) -> &str
@@ -7653,13 +7653,13 @@ pub fn doubleentry::Entry<P>::hash<__H: core::hash::Hasher>(&self, &mut __H)
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::Entry<P>
 impl<const P: u8> serde_core::ser::Serialize for doubleentry::Entry<P>
 pub fn doubleentry::Entry<P>::serialize<S: serde_core::ser::Serializer>(&self, S) -> core::result::Result<<S as serde_core::ser::Serializer>::Ok, <S as serde_core::ser::Serializer>::Error>
-impl<const P: u8> core::marker::Freeze for doubleentry::Entry<P> where alloc::vec::Vec<doubleentry::Posting<P>>: core::marker::Freeze, core::option::Option<doubleentry::record::HoldAction<P>>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::Entry<P> where alloc::vec::Vec<doubleentry::Posting<P>>: core::marker::Send, core::option::Option<doubleentry::record::HoldAction<P>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::Entry<P> where alloc::vec::Vec<doubleentry::Posting<P>>: core::marker::Sync, core::option::Option<doubleentry::record::HoldAction<P>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::Entry<P> where alloc::vec::Vec<doubleentry::Posting<P>>: core::marker::Unpin, core::option::Option<doubleentry::record::HoldAction<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Entry<P> where alloc::vec::Vec<doubleentry::Posting<P>>: core::marker::UnsafeUnpin, core::option::Option<doubleentry::record::HoldAction<P>>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::Entry<P> where alloc::vec::Vec<doubleentry::Posting<P>>: core::panic::unwind_safe::RefUnwindSafe, core::option::Option<doubleentry::record::HoldAction<P>>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::Entry<P> where alloc::vec::Vec<doubleentry::Posting<P>>: core::panic::unwind_safe::UnwindSafe, core::option::Option<doubleentry::record::HoldAction<P>>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::Entry<P>
+impl<const P: u8> core::marker::Send for doubleentry::Entry<P>
+impl<const P: u8> core::marker::Sync for doubleentry::Entry<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::Entry<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Entry<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::Entry<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::Entry<P>
 pub struct doubleentry::EntryId(_)
 impl doubleentry::EntryId
 pub const fn doubleentry::EntryId::as_bytes(&self) -> &[u8; 16]
@@ -7710,13 +7710,13 @@ pub fn doubleentry::EntryRecord<P>::eq(&self, &Self) -> bool
 impl<const P: u8> core::fmt::Debug for doubleentry::EntryRecord<P>
 pub fn doubleentry::EntryRecord<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::EntryRecord<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::EntryRecord<P> where doubleentry::record::EntryParts<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::EntryRecord<P> where doubleentry::record::EntryParts<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::EntryRecord<P> where doubleentry::record::EntryParts<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::EntryRecord<P> where doubleentry::record::EntryParts<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::EntryRecord<P> where doubleentry::record::EntryParts<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::EntryRecord<P> where doubleentry::record::EntryParts<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::EntryRecord<P> where doubleentry::record::EntryParts<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::EntryRecord<P>
+impl<const P: u8> core::marker::Send for doubleentry::EntryRecord<P>
+impl<const P: u8> core::marker::Sync for doubleentry::EntryRecord<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::EntryRecord<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::EntryRecord<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::EntryRecord<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::EntryRecord<P>
 #[non_exhaustive] pub struct doubleentry::HoldState<const P: u8>
 pub doubleentry::HoldState::amount: doubleentry::Amount<P>
 pub doubleentry::HoldState::booking: time::date::Date
@@ -7747,13 +7747,13 @@ pub fn doubleentry::HoldState<P>::hash<__H: core::hash::Hasher>(&self, &mut __H)
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::HoldState<P>
 impl<const P: u8> serde_core::ser::Serialize for doubleentry::HoldState<P>
 pub fn doubleentry::HoldState<P>::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
-impl<const P: u8> core::marker::Freeze for doubleentry::HoldState<P> where doubleentry::Amount<P>: core::marker::Freeze, doubleentry::HoldStatus<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::HoldState<P> where doubleentry::Amount<P>: core::marker::Send, doubleentry::HoldStatus<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::HoldState<P> where doubleentry::Amount<P>: core::marker::Sync, doubleentry::HoldStatus<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::HoldState<P> where doubleentry::Amount<P>: core::marker::Unpin, doubleentry::HoldStatus<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::HoldState<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin, doubleentry::HoldStatus<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::HoldState<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe, doubleentry::HoldStatus<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::HoldState<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe, doubleentry::HoldStatus<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::HoldState<P>
+impl<const P: u8> core::marker::Send for doubleentry::HoldState<P>
+impl<const P: u8> core::marker::Sync for doubleentry::HoldState<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::HoldState<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::HoldState<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::HoldState<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::HoldState<P>
 pub struct doubleentry::IdempotencyKey(_)
 impl doubleentry::IdempotencyKey
 pub const doubleentry::IdempotencyKey::MAX_BYTES: usize
@@ -7871,11 +7871,11 @@ impl<const P: u8> core::clone::Clone for doubleentry::Journal<P>
 pub fn doubleentry::Journal<P>::clone(&self) -> Self
 impl<const P: u8> core::fmt::Debug for doubleentry::Journal<P>
 pub fn doubleentry::Journal<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl<const P: u8> core::marker::Freeze for doubleentry::Journal<P> where alloc::rcs::arc::Arc<MemState<P>>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::Journal<P> where alloc::rcs::arc::Arc<MemState<P>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::Journal<P> where alloc::rcs::arc::Arc<MemState<P>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::Journal<P> where alloc::rcs::arc::Arc<MemState<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Journal<P> where alloc::rcs::arc::Arc<MemState<P>>: core::marker::UnsafeUnpin
+impl<const P: u8> core::marker::Freeze for doubleentry::Journal<P>
+impl<const P: u8> core::marker::Send for doubleentry::Journal<P>
+impl<const P: u8> core::marker::Sync for doubleentry::Journal<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::Journal<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Journal<P>
 impl<const P: u8> !core::panic::unwind_safe::RefUnwindSafe for doubleentry::Journal<P>
 impl<const P: u8> !core::panic::unwind_safe::UnwindSafe for doubleentry::Journal<P>
 pub struct doubleentry::Label(_)
@@ -8114,13 +8114,13 @@ pub fn doubleentry::Page<T, C>::eq(&self, &Self) -> bool
 impl<T: core::cmp::PartialEq, C: core::cmp::PartialEq> core::marker::StructuralPartialEq for doubleentry::Page<T, C>
 impl<T: core::fmt::Debug, C: core::fmt::Debug> core::fmt::Debug for doubleentry::Page<T, C>
 pub fn doubleentry::Page<T, C>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl<T, C> core::marker::Freeze for doubleentry::Page<T, C> where alloc::vec::Vec<T>: core::marker::Freeze, core::option::Option<C>: core::marker::Freeze
-impl<T, C> core::marker::Send for doubleentry::Page<T, C> where alloc::vec::Vec<T>: core::marker::Send, core::option::Option<C>: core::marker::Send
-impl<T, C> core::marker::Sync for doubleentry::Page<T, C> where alloc::vec::Vec<T>: core::marker::Sync, core::option::Option<C>: core::marker::Sync
-impl<T, C> core::marker::Unpin for doubleentry::Page<T, C> where alloc::vec::Vec<T>: core::marker::Unpin, core::option::Option<C>: core::marker::Unpin
-impl<T, C> core::marker::UnsafeUnpin for doubleentry::Page<T, C> where alloc::vec::Vec<T>: core::marker::UnsafeUnpin, core::option::Option<C>: core::marker::UnsafeUnpin
-impl<T, C> core::panic::unwind_safe::RefUnwindSafe for doubleentry::Page<T, C> where alloc::vec::Vec<T>: core::panic::unwind_safe::RefUnwindSafe, core::option::Option<C>: core::panic::unwind_safe::RefUnwindSafe
-impl<T, C> core::panic::unwind_safe::UnwindSafe for doubleentry::Page<T, C> where alloc::vec::Vec<T>: core::panic::unwind_safe::UnwindSafe, core::option::Option<C>: core::panic::unwind_safe::UnwindSafe
+impl<T, C> core::marker::Freeze for doubleentry::Page<T, C> where C: core::marker::Freeze
+impl<T, C> core::marker::Send for doubleentry::Page<T, C> where C: core::marker::Send, T: core::marker::Send
+impl<T, C> core::marker::Sync for doubleentry::Page<T, C> where C: core::marker::Sync, T: core::marker::Sync
+impl<T, C> core::marker::Unpin for doubleentry::Page<T, C> where C: core::marker::Unpin, T: core::marker::Unpin
+impl<T, C> core::marker::UnsafeUnpin for doubleentry::Page<T, C> where C: core::marker::UnsafeUnpin
+impl<T, C> core::panic::unwind_safe::RefUnwindSafe for doubleentry::Page<T, C> where C: core::panic::unwind_safe::RefUnwindSafe, T: core::panic::unwind_safe::RefUnwindSafe
+impl<T, C> core::panic::unwind_safe::UnwindSafe for doubleentry::Page<T, C> where C: core::panic::unwind_safe::UnwindSafe, T: core::panic::unwind_safe::UnwindSafe
 pub struct doubleentry::PageRead<C>
 pub doubleentry::PageRead::after: core::option::Option<C>
 pub doubleentry::PageRead::limit: u32
@@ -8138,13 +8138,13 @@ pub fn doubleentry::PageRead<C>::eq(&self, &Self) -> bool
 impl<C: core::cmp::PartialEq> core::marker::StructuralPartialEq for doubleentry::PageRead<C>
 impl<C: core::fmt::Debug> core::fmt::Debug for doubleentry::PageRead<C>
 pub fn doubleentry::PageRead<C>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl<C> core::marker::Freeze for doubleentry::PageRead<C> where core::option::Option<C>: core::marker::Freeze
-impl<C> core::marker::Send for doubleentry::PageRead<C> where core::option::Option<C>: core::marker::Send
-impl<C> core::marker::Sync for doubleentry::PageRead<C> where core::option::Option<C>: core::marker::Sync
-impl<C> core::marker::Unpin for doubleentry::PageRead<C> where core::option::Option<C>: core::marker::Unpin
-impl<C> core::marker::UnsafeUnpin for doubleentry::PageRead<C> where core::option::Option<C>: core::marker::UnsafeUnpin
-impl<C> core::panic::unwind_safe::RefUnwindSafe for doubleentry::PageRead<C> where core::option::Option<C>: core::panic::unwind_safe::RefUnwindSafe
-impl<C> core::panic::unwind_safe::UnwindSafe for doubleentry::PageRead<C> where core::option::Option<C>: core::panic::unwind_safe::UnwindSafe
+impl<C> core::marker::Freeze for doubleentry::PageRead<C> where C: core::marker::Freeze
+impl<C> core::marker::Send for doubleentry::PageRead<C> where C: core::marker::Send
+impl<C> core::marker::Sync for doubleentry::PageRead<C> where C: core::marker::Sync
+impl<C> core::marker::Unpin for doubleentry::PageRead<C> where C: core::marker::Unpin
+impl<C> core::marker::UnsafeUnpin for doubleentry::PageRead<C> where C: core::marker::UnsafeUnpin
+impl<C> core::panic::unwind_safe::RefUnwindSafe for doubleentry::PageRead<C> where C: core::panic::unwind_safe::RefUnwindSafe
+impl<C> core::panic::unwind_safe::UnwindSafe for doubleentry::PageRead<C> where C: core::panic::unwind_safe::UnwindSafe
 #[non_exhaustive] pub struct doubleentry::Period<const P: u8>
 pub doubleentry::Period::end: time::date::Date
 pub doubleentry::Period::id: doubleentry::PeriodId
@@ -8163,13 +8163,13 @@ pub fn doubleentry::Period<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core
 impl<const P: u8> core::fmt::Display for doubleentry::Period<P>
 pub fn doubleentry::Period<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::Period<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::Period<P> where core::option::Option<doubleentry::SealReceipt<P>>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::Period<P> where core::option::Option<doubleentry::SealReceipt<P>>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::Period<P> where core::option::Option<doubleentry::SealReceipt<P>>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::Period<P> where core::option::Option<doubleentry::SealReceipt<P>>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Period<P> where core::option::Option<doubleentry::SealReceipt<P>>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::Period<P> where core::option::Option<doubleentry::SealReceipt<P>>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::Period<P> where core::option::Option<doubleentry::SealReceipt<P>>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::Period<P>
+impl<const P: u8> core::marker::Send for doubleentry::Period<P>
+impl<const P: u8> core::marker::Sync for doubleentry::Period<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::Period<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Period<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::Period<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::Period<P>
 pub struct doubleentry::Posting<const P: u8>
 impl<const P: u8> doubleentry::Posting<P>
 pub fn doubleentry::Posting<P>::account(&self) -> core::option::Option<&doubleentry::AccountRef>
@@ -8196,13 +8196,13 @@ pub fn doubleentry::Posting<P>::hash<__H: core::hash::Hasher>(&self, &mut __H)
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::Posting<P>
 impl<const P: u8> serde_core::ser::Serialize for doubleentry::Posting<P>
 pub fn doubleentry::Posting<P>::serialize<S: serde_core::ser::Serializer>(&self, S) -> core::result::Result<<S as serde_core::ser::Serializer>::Ok, <S as serde_core::ser::Serializer>::Error>
-impl<const P: u8> core::marker::Freeze for doubleentry::Posting<P> where doubleentry::Amount<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::Posting<P> where doubleentry::Amount<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::Posting<P> where doubleentry::Amount<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::Posting<P> where doubleentry::Amount<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Posting<P> where doubleentry::Amount<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::Posting<P> where doubleentry::Amount<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::Posting<P> where doubleentry::Amount<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::Posting<P>
+impl<const P: u8> core::marker::Send for doubleentry::Posting<P>
+impl<const P: u8> core::marker::Sync for doubleentry::Posting<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::Posting<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::Posting<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::Posting<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::Posting<P>
 pub struct doubleentry::PostingRef
 pub doubleentry::PostingRef::entry: doubleentry::EntryId
 pub doubleentry::PostingRef::index: u16
@@ -8337,13 +8337,13 @@ pub fn doubleentry::SealReceipt<P>::fmt(&self, &mut core::fmt::Formatter<'_>) ->
 impl<const P: u8> core::fmt::Display for doubleentry::SealReceipt<P>
 pub fn doubleentry::SealReceipt<P>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const P: u8> core::marker::StructuralPartialEq for doubleentry::SealReceipt<P>
-impl<const P: u8> core::marker::Freeze for doubleentry::SealReceipt<P> where doubleentry::record::Seal<P>: core::marker::Freeze
-impl<const P: u8> core::marker::Send for doubleentry::SealReceipt<P> where doubleentry::record::Seal<P>: core::marker::Send
-impl<const P: u8> core::marker::Sync for doubleentry::SealReceipt<P> where doubleentry::record::Seal<P>: core::marker::Sync
-impl<const P: u8> core::marker::Unpin for doubleentry::SealReceipt<P> where doubleentry::record::Seal<P>: core::marker::Unpin
-impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::SealReceipt<P> where doubleentry::record::Seal<P>: core::marker::UnsafeUnpin
-impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::SealReceipt<P> where doubleentry::record::Seal<P>: core::panic::unwind_safe::RefUnwindSafe
-impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::SealReceipt<P> where doubleentry::record::Seal<P>: core::panic::unwind_safe::UnwindSafe
+impl<const P: u8> core::marker::Freeze for doubleentry::SealReceipt<P>
+impl<const P: u8> core::marker::Send for doubleentry::SealReceipt<P>
+impl<const P: u8> core::marker::Sync for doubleentry::SealReceipt<P>
+impl<const P: u8> core::marker::Unpin for doubleentry::SealReceipt<P>
+impl<const P: u8> core::marker::UnsafeUnpin for doubleentry::SealReceipt<P>
+impl<const P: u8> core::panic::unwind_safe::RefUnwindSafe for doubleentry::SealReceipt<P>
+impl<const P: u8> core::panic::unwind_safe::UnwindSafe for doubleentry::SealReceipt<P>
 pub struct doubleentry::TreeHead
 pub doubleentry::TreeHead::root: doubleentry::log::Hash
 pub doubleentry::TreeHead::size: u64
